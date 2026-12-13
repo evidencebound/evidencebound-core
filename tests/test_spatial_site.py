@@ -1,4 +1,4 @@
-"""Deterministic showroom structure, search preservation and buyer-scope gates.
+"""Deterministic Living Intelligence Board structure, search and buyer-scope gates.
 
 No aesthetic similarity is asserted by these tests. Visual resemblance requires
 separate retained browser screenshots and a human review.
@@ -58,56 +58,70 @@ class Elements(HTMLParser):
 
 
 class SpatialSiteTests(unittest.TestCase):
-    def test_thirty_screens_across_seven_aisles(self):
-        parser = Elements()
-        parser.feed(read("index.html"))
-        self.assertEqual(len(parser.displays), 30)
-        self.assertEqual(
-            [sum(("eb-lane-" + str(lane)) in (screen.get("class") or "").split()
-                 for screen in parser.displays) for lane in range(7)],
-            [5, 5, 5, 4, 4, 4, 3],
+    def directory(self):
+        return re.findall(
+            r'<li data-showroom-group="(\d+)" data-showroom-state="(public|planned)">'
+            r'<a href="([^"]+)">.*?<span>(.*?)</span><small>(.*?)</small></a></li>',
+            read("index.html"), re.S,
         )
-        self.assertEqual(len({
-            d.get("aria-label") for d in parser.displays
-        }), 30)
+
+    def test_thirty_entries_across_seven_disciplines(self):
+        entries = self.directory()
+        self.assertEqual(len(entries), 30)
+        self.assertEqual([sum(e[0] == str(lane) for e in entries)
+                          for lane in range(7)], [5, 5, 5, 4, 4, 4, 3])
+        self.assertEqual(len({e[3] for e in entries}), 30)
+        self.assertEqual(sum(e[1] == "public" for e in entries), 25)
+        self.assertEqual(sum(e[1] == "planned" for e in entries), 5)
 
     def test_native_links_resolve_to_real_public_page(self):
         parser = Elements()
         parser.feed(read("index.html"))
-        for display in parser.displays:
-            url = display.get("href") or ""
+        for url in {e[2] for e in self.directory()} | {
+            d.get("href") or "" for d in parser.links
+            if (d.get("href") or "").startswith("/")
+        }:
             self.assertTrue(url.startswith("/") and url.endswith("/"), url)
             self.assertTrue((SITE / url.lstrip("/") / "index.html").is_file(), url)
             self.assertNotIn("xoyk", url)
 
-    def test_theme_sidebar_and_fullscreen_floor(self):
-        html, css = read("index.html"), read("showroom.css")
-        for marker in (
-            'class="eb-side"', 'id="eb-search"', 'id="eb-stage"',
-            'class="eb-ground"', 'id="eb-displays"', 'class="eb-floor-labels"',
-            'class="eb-intro"', 'class="eb-statusline"',
-            'class="eb-mobile-tabs"', 'id="eb-mobile-list"',
-        ):
+    def test_topology_and_physical_board(self):
+        html, css = read("index.html"), read("living-board.css")
+        self.assertEqual(set(re.findall(r'data-node="([^"]+)"', html)), {
+            "core", "discovery", "composition", "native", "harness",
+            "synthesis", "learning", "verification",
+        })
+        self.assertEqual(len(re.findall(r'class="lb-wire" data-route=', html)), 7)
+        self.assertEqual(len(re.findall(r'class="lb-pulse" data-route=', html)), 7)
+        self.assertEqual(len(re.findall(r'class="lb-terminal" data-route=', html)), 14)
+        self.assertEqual(len(re.findall(r'class="lb-module [^"]+"', html)), 5)
+        self.assertEqual(len(re.findall(r'class="lb-rail-item [^"]*"', html)), 7)
+        self.assertEqual(len(re.findall(r'class="lb-slot [^"]*"', html)), 5)
+        for marker in ('lb-network', 'lb-board-traces', 'lb-directory',
+                       'lb-inspection', 'lb-theme', 'lb-pause'):
             self.assertIn(marker, html)
-        for pattern in ("perspective(930px)", "rotateX(68deg)", "--size:126px",
-                        ".eb-display-foot", ".eb-stage-corner", ".eb-list-group"):
-            self.assertIn(pattern, css)
-        self.assertIn("@media(max-width:700px)", css)
-        self.assertIn("@media(prefers-reduced-motion:reduce)", css)
+        self.assertIn("Conceptual architecture visualization.", html)
+        self.assertIn("not live runtime telemetry", html)
+        for marker in ("grid-template-columns", "lb-flow", "lb-breathe",
+                       "prefers-reduced-motion:reduce", 'data-paused="true"'):
+            self.assertIn(marker, css)
 
-    def test_search_filter_buttons_are_semantic_and_stateful(self):
-        parser = Elements()
-        parser.feed(read("index.html"))
-        self.assertEqual([b.get("data-eb-status") for b in parser.buttons
-                          if b.get("data-eb-status") is not None],
-                         ["all", "public", "planned"])
-        self.assertEqual([b.get("data-eb-group") for b in parser.buttons
-                          if b.get("data-eb-group") is not None],
-                         ["all", "0", "1", "2", "3", "4", "5", "6"])
-        self.assertTrue(all(
-            b.get("aria-pressed") in {"true", "false"} for b in parser.buttons
-            if b.get("data-eb-group") is not None or b.get("data-eb-status") is not None
-        ))
+    def test_search_filter_controls_are_semantic_and_stateful(self):
+        html = read("index.html")
+        for name, values in [
+            ("lb-status-filter", ["all", "public", "planned"]),
+            ("lb-group-filter", ["all", "0", "1", "2", "3", "4", "5", "6"]),
+        ]:
+            self.assertIn(f'<label for="{name}">', html)
+            block = re.search(r'<select id="' + name + r'"[^>]*>(.*?)</select>',
+                              html, re.S)
+            self.assertIsNotNone(block)
+            self.assertEqual(re.findall(r'<option value="([^"]+)"', block[1]), values)
+        self.assertIn('id="lb-filter"', html)
+        self.assertIn('id="lb-count" role="status"', html)
+        for name in ("lb-theme", "lb-pause"):
+            self.assertRegex(html, r'id="' + name + r'"[^>]*aria-pressed="false"')
+        self.assertIn('<dialog class="lb-inspection"', html)
 
     def test_development_status_remains_explicit(self):
         home = read("index.html")
@@ -169,16 +183,16 @@ class SpatialSiteTests(unittest.TestCase):
         parser = Elements()
         parser.feed(read("index.html"))
         self.assertEqual(parser.inline_styles, [])
-        self.assertIn('<script type="module" src="/showroom.mjs"></script>', read("index.html"))
+        self.assertIn('<script type="module" src="/living-board.mjs"></script>', read("index.html"))
         self.assertNotIn("xoyk.dev", read("index.html"))
-        js = read("showroom.mjs")
+        js = read("living-board.mjs")
         for prohibited in ("fetch(", "XMLHttpRequest", "WebSocket", "eval(",
                            "localStorage", "innerHTML"):
             self.assertNotIn(prohibited, js)
 
     def test_fallback_indexable_beneath_spatial_stage(self):
         html = read("index.html")
-        self.assertLess(html.index("eb-showroom"), html.index('id="pricing"'))
+        self.assertLess(html.index("lb-network"), html.index('id="pricing"'))
         self.assertIn("What we test", html)
         self.assertIn("Five steps from scope to evidence-backed findings.", html)
         self.assertIn("Prove your AI agent is still authorized", html)
@@ -189,13 +203,12 @@ class SpatialSiteTests(unittest.TestCase):
         self.assertTrue((SITE / "agent/index.html").is_file())
         self.assertTrue((SITE / "technology/index.html").is_file())
 
-    def test_light_branding_and_30_screen_inventory(self):
-        css = read("showroom.css")
-        self.assertIn("background:#f6faff", css)
-        self.assertIn("background:#f7fbff", css)
-        self.assertIn("30 screens", read("index.html"))
-        self.assertIn("PUBLISHED 25", read("index.html"))
-        self.assertIn("PLANNED 5", read("index.html"))
+    def test_light_branding_and_30_entry_inventory(self):
+        css = read("living-board.css")
+        self.assertIn("--lb-bg:#eaf3f9", css)
+        self.assertIn('data-theme="night"', css)
+        self.assertIn("30 functional entries", read("index.html"))
+        self.assertIn("25 published entries / 5 planned research entries", read("index.html"))
 
 
 if __name__ == "__main__":
