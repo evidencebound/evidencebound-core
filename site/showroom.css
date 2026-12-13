@@ -291,3 +291,86 @@ body.eb-night .eb-mobile-tabs a{color:#b8d5ee}
  .eb-mobile-actions{top:auto;bottom:56px}
 }
 
+/* Readable showroom: preserve the blue display-wall identity without shrinking
+   the interactive information with perspective. All 30 cards remain native links. */
+.eb-showroom .eb-shell{
+ display:grid;grid-template-columns:304px minmax(0,1fr);
+ grid-template-rows:auto 1fr;height:auto;min-height:0;max-height:none;
+ align-items:start;gap:0
+}
+.eb-side{grid-column:1;grid-row:1 / 3;position:sticky;top:59px;height:calc(100svh - 59px);min-height:420px}
+.eb-side-search label,.eb-sidebar-heading{font-size:12px}
+.eb-search-field input{font-size:16px}
+.eb-filterbar button,.eb-lane-filters button{font-size:12px;min-height:36px}
+.eb-list-group h3{font-size:14px}
+.eb-list-group p{font-size:13px}
+.eb-list-group li a{font-size:14px;line-height:1.35;min-height:44px}
+.eb-list-group li small{font-size:10px}
+.eb-intro{grid-column:2;grid-row:1;position:relative;inset:auto;width:auto;max-width:none;
+ margin:20px 24px 8px;padding:24px 28px;border-radius:12px;box-shadow:0 6px 26px rgba(38,78,140,.09)}
+.eb-intro-mini{font-size:12px}
+.eb-intro h1{font-size:clamp(28px,3vw,42px);line-height:1.13;margin:9px 0 12px}
+.eb-intro p{font-size:16px;line-height:1.55}
+.eb-intro-price span,.eb-intro .eb-intro-agent,.eb-intro small{font-size:14px;line-height:1.5}
+.eb-intro-actions a{font-size:14px;min-height:44px;padding:9px 15px;border-radius:6px}
+.eb-stage{grid-column:2;grid-row:2;height:auto;min-height:0;overflow:visible;perspective:none;
+ padding:18px 24px 34px;background:linear-gradient(180deg,#f4f9ff,#e8f3fd)}
+.eb-ground{opacity:.15;background-size:100% 760px;background-position:top}
+.eb-displays{position:relative;inset:auto;display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:16px;pointer-events:auto}
+.eb-display,.eb-display:hover,.eb-display:focus-visible{
+ position:relative;inset:auto;width:100%;transform:none;opacity:1;filter:none;z-index:auto;
+ transition:box-shadow .18s ease,border-color .18s ease}
+.eb-display-shell{height:100%;min-height:176px;aspect-ratio:auto;border-radius:8px;border-width:2px;
+ border-bottom-width:4px;box-shadow:0 4px 0 #a3bcd7,0 8px 16px rgba(21,72,138,.10)}
+.eb-display-face,.eb-depth-2 .eb-display-face,.eb-depth-3 .eb-display-face,.eb-depth-4 .eb-display-face{
+ position:relative;inset:auto;min-height:174px;height:100%;padding:14px 15px;gap:9px;overflow:visible;justify-content:flex-start}
+.eb-display-face .eb-display-caption,.eb-depth-4 .eb-display-face .eb-display-caption{font-size:10px;line-height:1.4}
+.eb-display-caption span{display:inline}
+.eb-display-caption i{height:7px;width:7px}
+.eb-display-face strong,.eb-depth-2 .eb-display-face strong,.eb-depth-3 .eb-display-face strong,.eb-depth-4 .eb-display-face strong{
+ font-size:18px;line-height:1.25;letter-spacing:-.018em;overflow-wrap:normal}
+.eb-display-face small,.eb-depth-3 .eb-display-face small,.eb-depth-4 .eb-display-face small{
+ display:block;font-size:14px;line-height:1.4;opacity:1;font-weight:600}
+.eb-display-face b,.eb-depth-2 .eb-display-face b,.eb-depth-3 .eb-display-face b,.eb-depth-4 .eb-display-face b{
+ display:block;font-size:12px;line-height:1.25;margin-top:auto;text-align:left;letter-spacing:0}
+.eb-display.eb-planned .eb-display-face{filter:none}
+.eb-display.eb-dimmed{display:none}
+.eb-display-neck,.eb-display-foot,.eb-floor-labels{display:none}
+.eb-stage-corner{position:relative;inset:auto;margin-top:18px;font-size:12px}
+.eb-display:hover .eb-display-shell,.eb-display:focus-visible .eb-display-shell{box-shadow:0 0 0 3px #598ac8,0 8px 16px rgba(21,72,138,.18)}
+body.eb-night .eb-stage{background:linear-gradient(180deg,#0b1829,#071321)}
+body.eb-night .eb-display,body.eb-night .eb-display.eb-planned{opacity:1;filter:none}
+body.eb-night .eb-display.eb-dimmed{display:none}
+body.eb-night .eb-ground{opacity:.12}
+.eb-statusline{font-size:12px}
+@media(max-width:1100px) and (min-width:701px){
+ .eb-showroom .eb-shell{grid-template-columns:250px minmax(0,1fr)}
+ .eb-intro{margin:16px 18px 6px;padding:20px}
+ .eb-stage{padding:16px 18px 28px}
+}
+@media(max-width:700px){
+ .eb-showroom .eb-shell{display:flex;flex-direction:column;align-items:stretch;gap:0;height:auto}
+ .eb-intro{order:0;inset:auto;margin:0;padding:20px 18px;max-width:none;border-radius:0}
+ .eb-intro h1{font-size:30px}
+ .eb-intro p{font-size:16px}
+ .eb-intro-actions{gap:8px}
+ .eb-mobile-actions{order:1;position:relative;inset:auto;transform:none;display:flex;width:100%;padding:12px 16px;
+  background:#e9f3ff;border-bottom:1px solid #cbdcf1}
+ .eb-mobile-actions button{font-size:15px;min-height:44px}
+ .eb-side{order:2;display:none;position:relative;inset:auto;width:100%;height:auto;min-height:0;max-height:65svh}
+ .eb-side.eb-open{display:flex}
+ .eb-stage{order:3;height:auto;min-height:0;overflow:visible;padding:12px 12px 22px}
+ .eb-displays{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .eb-display-shell{min-height:180px}
+ .eb-display-face,.eb-depth-2 .eb-display-face,.eb-depth-3 .eb-display-face,.eb-depth-4 .eb-display-face{min-height:178px;padding:12px 10px;gap:8px}
+ .eb-display-face strong,.eb-depth-2 .eb-display-face strong,.eb-depth-3 .eb-display-face strong,.eb-depth-4 .eb-display-face strong{
+  font-size:17px;line-height:1.25;overflow-wrap:break-word}
+ .eb-display-face small,.eb-depth-3 .eb-display-face small,.eb-depth-4 .eb-display-face small{font-size:14px}
+ .eb-display-face b,.eb-depth-2 .eb-display-face b,.eb-depth-3 .eb-display-face b,.eb-depth-4 .eb-display-face b{font-size:12px}
+ body.eb-night .eb-mobile-actions{background:#0b1829;border-color:#2b4663}
+ .eb-list-close{min-height:44px}
+ .eb-mobile-tabs a{font-size:14px;min-height:44px}
+}
+@media(max-width:350px){.eb-displays{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.eb-display{transition:none}}

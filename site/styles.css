@@ -262,3 +262,10 @@ td{color:#435f81;border-color:#d8e5f3}
 .agent-page .agent-button{color:#fff}
 .agent-page .agent-button-quiet{color:#174b94}
 .skip:focus{background:#fff;color:#153d71}
+
+/* Compact shared navigation on narrow screens, without changing desktop branding. */
+@media(max-width:700px){
+ body:not(.eb-showroom-homepage) .navin{min-height:0;gap:8px;padding:10px 0}
+ body:not(.eb-showroom-homepage) .navlinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;width:100%}
+ body:not(.eb-showroom-homepage) .navlinks a{font-size:13px;line-height:1.25;display:flex;align-items:center;min-height:38px}
+}

@@ -98,7 +98,10 @@ def test_primary_navigation_includes_research_and_services() -> None:
     nav = re.search(r'<div class="navlinks">(.*?)</div>', html, re.S)
     assert nav
     labels = re.findall(r">([^<]+)</a>", nav.group(1))
-    assert labels == ["Technology", "Applications", "Research &amp; Evidence", "Services", "Partners", "Contact"]
+    assert labels == [
+        "Technology", "Applications", "Research &amp; Evidence",
+        "Services", "Partners", "Contact",
+    ]
 
 
 def test_corporate_descriptor_is_synchronized() -> None:
