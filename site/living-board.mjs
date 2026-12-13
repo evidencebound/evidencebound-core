@@ -53,68 +53,105 @@ function coordinates(el, box) {
 function setPath(svg, selector, d) {
   for (const path of svg.querySelectorAll(selector)) path.setAttribute('d', d);
 }
-function traces() {
-  const svg = network.querySelector('svg');
-  const box = network.getBoundingClientRect();
+const desktop = matchMedia('(min-width: 801px)');
+
+function setBus(svg, lanes) {
+  svg.querySelector('.lb-bus').setAttribute('d', lanes.join(' '));
+  svg.querySelector('.lb-backbone-packet').setAttribute('d', lanes[2]);
+}
+
+function layoutCircuit(container, layout) {
+  const svg = container.querySelector('svg');
+  const box = container.getBoundingClientRect();
   if (!box.width || !box.height) return;
-  svg.setAttribute('viewBox', '0 0 ' + box.width + ' ' + box.height);
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  layout(svg, box);
+}
+
+function traces(svg, box) {
   const core = coordinates(network.querySelector('[data-node="core"]'), box);
-  const routes = {
-    discovery:[-1,.17,.22], harness:[-1,.46,.50], learning:[-1,.78,.78],
-    native:[1,.17,.22], synthesis:[1,.46,.50], verification:[1,.78,.78]
+  const lanes = [-12, -6, 0, 6, 12];
+  setBus(svg, lanes.map(offset =>
+    `M 14 ${core.y + offset} H ${box.width - 14}`
+  ));
+  const ports = {
+    discovery: [-1, .2], harness: [-1, .5], learning: [-1, .8],
+    native: [1, .2], synthesis: [1, .5], verification: [1, .8]
   };
   for (const node of network.querySelectorAll('[data-node]:not([data-node="core"])')) {
-    const r = coordinates(node, box);
+    const target = coordinates(node, box);
     const id = node.dataset.node;
-    let sx, sy, tx, ty, d;
-    if (id === 'composition') {
-      sx = core.x - 13; sy = core.top;
-      tx = r.x + 13; ty = r.bottom;
-      const channel = (sy+ty)/2;
-      d = 'M '+sx+' '+sy+' V '+channel+' H '+tx+' V '+ty;
-    } else {
-      const [side, port, lane] = routes[id];
-      sx = side < 0 ? core.left : core.right;
-      sy = core.top + core.height * port;
-      tx = side < 0 ? r.right : r.left;
-      ty = r.y;
-      const channel = sx + (tx-sx)*lane;
-      d = 'M '+sx+' '+sy+' H '+channel+' V '+ty+' H '+tx;
-    }
-    setPath(svg, 'path[data-route="'+id+'"]', d);
-    for (const terminal of svg.querySelectorAll('circle[data-route="'+id+'"]')) {
+    const vertical = id === 'composition';
+    const [side, port] = ports[id] || [0, 0];
+    const sx = vertical ? core.x : side < 0 ? core.left : core.right;
+    const sy = vertical ? core.bottom : core.top + core.height * port;
+    const tx = vertical ? target.x : side < 0 ? target.right : target.left;
+    const ty = vertical ? target.top : target.y;
+    const route = offset => {
+      if (vertical) return `M ${sx + offset} ${sy} V ${ty}`;
+      const bend = (sx + tx) / 2 + offset;
+      return `M ${sx} ${sy + offset} H ${bend} V ${ty + offset} H ${tx}`;
+    };
+    setPath(svg, `.lb-wire[data-route="${id}"]`, [-7, 0, 7].map(route).join(' '));
+    setPath(svg, `.lb-pulse[data-route="${id}"]`, route(0));
+    for (const terminal of svg.querySelectorAll(`circle[data-route="${id}"]`)) {
       const source = terminal.dataset.end === 'source';
       terminal.setAttribute('cx', source ? sx : tx);
       terminal.setAttribute('cy', source ? sy : ty);
     }
   }
 }
-function boardTraces() {
-  const svg = board.querySelector('svg');
-  const box = board.getBoundingClientRect();
-  if (!box.width || !box.height) return;
-  svg.setAttribute('viewBox', '0 0 '+box.width+' '+box.height);
-  const energy = coordinates(board.querySelector('[data-module="energy"]'), box);
-  const business = coordinates(board.querySelector('[data-module="business"]'), box);
-  const y = (energy.bottom+business.top)/2;
-  svg.querySelector('.lb-bus').setAttribute('d','M 8 '+y+' H '+(box.width-8));
+
+function boardTraces(svg, box) {
+  const lanes = [-12, -6, 0, 6, 12];
+  const y = 25;
+  setBus(svg, lanes.map(offset => `M 14 ${y + offset} H ${box.width - 14}`));
   for (const item of board.querySelectorAll('[data-module]')) {
-    const r = coordinates(item,box);
-    const edge = r.y < y ? r.bottom : r.top;
-    const x = r.x;
-    const direction = r.y < y ? -1 : 1;
-    const bend = y + direction * 8;
-    const port = x + Math.min(24,r.width/8);
-    setPath(svg,'path[data-module-route="'+item.dataset.module+'"]',
-            'M '+x+' '+y+' V '+bend+' H '+port+' V '+edge);
+    const {x, top} = coordinates(item, box);
+    const id = item.dataset.module;
+    const route = offset => `M ${x + offset} ${y} V ${top}`;
+    setPath(svg, `.lb-wire[data-module-route="${id}"]`, [-7, 0, 7].map(route).join(' '));
+    setPath(svg, `.lb-pulse[data-module-route="${id}"]`, route(0));
   }
 }
-function updateTraces() { traces(); boardTraces(); }
+
+// Narrow layouts use a separate five-channel vertical backplane.
+function mobileTraces(container, svg, box) {
+  const lanes = [12, 18, 24, 30, 36];
+  setBus(svg, lanes.map(x => `M ${x} 8 V ${box.height - 8}`));
+  const isNetwork = container === network;
+  if (isNetwork) {
+    const core = coordinates(container.querySelector('[data-node="core"]'), box);
+    svg.querySelector('.lb-bus').setAttribute('d',
+      svg.querySelector('.lb-bus').getAttribute('d') + ` M 24 ${core.y} H ${core.left}`);
+  }
+  const attr = isNetwork ? 'data-route' : 'data-module-route';
+  const nodes = container.querySelectorAll(isNetwork ?
+    '[data-node]:not([data-node="core"])' : '[data-module]');
+  for (const node of nodes) {
+    const target = coordinates(node, box);
+    const id = isNetwork ? node.dataset.node : node.dataset.module;
+    const route = offset => `M ${24 + offset} ${target.y + offset} H ${target.left}`;
+    setPath(svg, `.lb-wire[${attr}="${id}"]`, [-6, 0, 6].map(route).join(' '));
+    setPath(svg, `.lb-pulse[${attr}="${id}"]`, route(0));
+    for (const terminal of svg.querySelectorAll(`circle[${attr}="${id}"]`)) {
+      terminal.setAttribute('cx', terminal.dataset.end === 'source' ? 24 : target.left);
+      terminal.setAttribute('cy', target.y);
+    }
+  }
+}
+
+function updateTraces() {
+  layoutCircuit(network, desktop.matches ? traces : (svg, box) => mobileTraces(network, svg, box));
+  layoutCircuit(board, desktop.matches ? boardTraces : (svg, box) => mobileTraces(board, svg, box));
+}
+
 if ('ResizeObserver' in window) {
   const observer = new ResizeObserver(updateTraces);
   observer.observe(network);
   observer.observe(board);
 } else window.addEventListener('resize', updateTraces);
+desktop.addEventListener('change', updateTraces);
 updateTraces();
 function active(id) {
   network.querySelectorAll('.lb-wire').forEach(path => path.classList.toggle('is-active', id === 'core' || path.dataset.route === id));
@@ -150,6 +187,11 @@ function showInspection(button) {
   activeModule(selectedModule);
   panel.querySelector('#lb-inspect-title').textContent = title.textContent;
   panel.querySelector('#lb-inspect-description').textContent = description.textContent;
+  const details = panel.querySelector('#lb-inspect-details');
+  details.replaceChildren();
+  for (const extra of item.querySelectorAll(':scope > ul, :scope > .lb-metric')) {
+    details.append(extra.cloneNode(true));
+  }
   panel.querySelector('#lb-inspect-purpose').textContent = item.dataset.purpose;
   panel.querySelector('#lb-inspect-status').textContent = state.textContent;
   panel.querySelector('#lb-inspect-limits').textContent = item.dataset.limits;
@@ -202,11 +244,15 @@ function filterDirectory() {
 filter.addEventListener('input', filterDirectory);
 status.addEventListener('change', filterDirectory);
 discipline.addEventListener('change', filterDirectory);
-document.addEventListener('keydown', event => {
-  if (event.key === '/' && panel.hidden && !event.ctrlKey && !event.metaKey &&
-      !event.altKey && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) {
-    event.preventDefault();
-    filter.focus();
+// Native dialog focus stays within the inspection controls.
+panel.addEventListener('keydown', event => {
+  if (event.key !== 'Tab') return;
+  const controls = [...panel.querySelectorAll('button:not([disabled]), a[href]')];
+  const first = controls[0], last = controls[controls.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault(); last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault(); first.focus();
   }
 });
 document.querySelector('.lb-filter').hidden = false;
