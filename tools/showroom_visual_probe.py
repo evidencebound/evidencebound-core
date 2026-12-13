@@ -28,6 +28,36 @@ async def main():
             "(el) => Math.round(el.getBoundingClientRect().width)"
         )
         assert sidebar_width == 304, f"unexpected sidebar width: {sidebar_width}"
+        for width in (360, 390, 768, 1024, 1440):
+            page = await browser.new_page(viewport={"width": width, "height": 900},
+                                          reduced_motion="reduce")
+            await page.goto(BASE, wait_until="domcontentloaded")
+            cards = await page.locator(".eb-display").evaluate_all(
+                """els => els.map(el => {
+                    const title = el.querySelector('strong');
+                    const desc = el.querySelector('small');
+                    const r = el.getBoundingClientRect();
+                    const face = el.querySelector('.eb-display-face');
+                    return {w:r.width,h:r.height,x:r.x,right:r.right,
+                        title:parseFloat(getComputedStyle(title).fontSize),
+                        desc:parseFloat(getComputedStyle(desc).fontSize),
+                        faceFits:face.scrollHeight <= face.clientHeight + 2,
+                        shown:getComputedStyle(desc).display !== 'none'};
+                })"""
+            )
+            assert len(cards) == 30
+            assert all(c["title"] >= 17 and c["desc"] >= 14 for c in cards), cards
+            assert all(c["w"] >= 145 and c["h"] >= 150 for c in cards), cards
+            assert all(c["x"] >= -1 and c["right"] <= width + 1 for c in cards), cards
+            assert all(c["faceFits"] and c["shown"] for c in cards), cards
+            assert await page.evaluate(
+                "document.documentElement.scrollWidth <= innerWidth + 1"
+            )
+            assert await page.locator(".eb-display").nth(1).get_attribute(
+                "href"
+            ) == "/technology/ebci/"
+            await page.screenshot(path=str(ROOT / f"readable-{width}.png"))
+            await page.close()
         await desktop.locator('[data-eb-night-toggle]:visible').first.click()
         assert await desktop.locator("body.eb-night").count() == 1
         assert await desktop.locator(

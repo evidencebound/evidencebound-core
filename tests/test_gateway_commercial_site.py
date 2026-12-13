@@ -86,7 +86,7 @@ def test_local_navigation_and_anchors() -> None:
         parse = Links()
         parse.feed(html)
         assert parse.ids
-        assert "/assessment/" in parse.hrefs
+        assert "/services/" in parse.hrefs
         assert "<h1" in html
         for href in parse.hrefs:
             if not href.startswith("/") or href.startswith("//"):
