@@ -147,8 +147,8 @@ class SpatialSiteTests(unittest.TestCase):
         urls = [loc.text for loc in tree.findall(
             ".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
         )]
-        self.assertEqual(set(urls), ORIGINAL_URLS)
-        self.assertEqual(len(urls), 16)
+        self.assertEqual(set(urls), ORIGINAL_URLS | {'https://evidencebound.org/partners/', 'https://evidencebound.org/applications/', 'https://evidencebound.org/applications/business-execution/', 'https://evidencebound.org/services/', 'https://evidencebound.org/applications/industrial-integration/', 'https://evidencebound.org/applications/energy-resilience/', 'https://evidencebound.org/technology/ebci/'})
+        self.assertEqual(len(urls), 23)
         self.assertEqual(read("robots.txt"),
                          "User-agent: *\nAllow: /\n\n"
                          "Sitemap: https://evidencebound.org/sitemap.xml\n")

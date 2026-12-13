@@ -284,3 +284,10 @@ body.eb-night .eb-mobile-tabs a{color:#b8d5ee}
   border:1px solid #9fbee1;font:800 12px Inter,system-ui,sans-serif;border-radius:3px}
  body.eb-night .eb-list-close{background:#17314b;color:#e7f3ff;border-color:#4b6c8c}
 }
+
+/* Keep the research introduction visible on small screens. */
+@media(max-width:700px){
+ .eb-intro{order:-1}
+ .eb-mobile-actions{top:auto;bottom:56px}
+}
+

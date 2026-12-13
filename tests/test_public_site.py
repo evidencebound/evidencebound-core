@@ -93,12 +93,12 @@ def test_commercial_routes_and_disclosure_boundary() -> None:
         assert forbidden.lower() not in partner.lower(), forbidden
 
 
-def test_primary_navigation_is_five_item_buyer_navigation() -> None:
+def test_primary_navigation_includes_research_and_services() -> None:
     html = read("index.html")
     nav = re.search(r'<div class="navlinks">(.*?)</div>', html, re.S)
     assert nav
     labels = re.findall(r">([^<]+)</a>", nav.group(1))
-    assert labels == ["Assessment", "Evidence", "Technology", "Partners", "Contact"]
+    assert labels == ["Technology", "Applications", "Research &amp; Evidence", "Services", "Partners", "Contact"]
 
 
 def test_corporate_descriptor_is_synchronized() -> None:
@@ -283,7 +283,7 @@ def test_stage2_navigation_and_favicon_are_consistent() -> None:
     ]
     for route in branded_routes:
         html = read(route)
-        for path in ("/assessment/", "/technology/", "/partners/oem/", "/rab1/"):
+        for path in ("/technology/", "/applications/", "/research/", "/services/", "/partners/"):
             assert 'href="' + path + '"' in html, (route, path)
         assert "evidencebound-icon-primary.png" in html, route
 

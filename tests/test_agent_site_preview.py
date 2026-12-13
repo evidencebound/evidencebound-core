@@ -43,7 +43,7 @@ class AgentSitePreviewTest(unittest.TestCase):
             ".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
         )]
         self.assertEqual(len(urls), len(set(urls)))
-        self.assertEqual(set(urls), BASELINE_URLS | {"https://evidencebound.org/agent/"})
+        self.assertEqual(set(urls), BASELINE_URLS | {"https://evidencebound.org/agent/"} | {'https://evidencebound.org/partners/', 'https://evidencebound.org/applications/', 'https://evidencebound.org/applications/business-execution/', 'https://evidencebound.org/services/', 'https://evidencebound.org/applications/industrial-integration/', 'https://evidencebound.org/applications/energy-resilience/', 'https://evidencebound.org/technology/ebci/'})
 
     def test_robots_txt_preserved_byte_for_byte(self):
         self.assertEqual(
@@ -116,13 +116,13 @@ class AgentSitePreviewTest(unittest.TestCase):
         self.assertEqual(record["url"], "https://evidencebound.org/agent/")
         self.assertIn("in development", record["description"])
 
-    def test_primary_navigation_is_unchanged_for_all_existing_pages(self):
+    def test_primary_navigation_is_consistent_for_existing_pages(self):
         for path in ("index.html", "assessment/index.html", "agent/index.html"):
             html = read(path)
             nav = re.search(r'<div class="navlinks">(.*?)</div>', html, re.S)
             self.assertIsNotNone(nav)
             self.assertEqual(re.findall(r">([^<]+)</a>", nav.group(1)), [
-                "Assessment", "Evidence", "Technology", "Partners", "Contact"
+                "Technology", "Applications", "Research &amp; Evidence", "Services", "Partners", "Contact"
             ])
 
     def test_no_new_scripts_inline_styles_or_personal_data_capture(self):
