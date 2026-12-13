@@ -197,6 +197,7 @@ def main():
                 page.keyboard.press("Escape")
                 check(not page.locator("#lb-inspection").is_visible(), f"{w}: panel close")
                 check(trigger.evaluate("el=>el===document.activeElement"), f"{w}: focus return")
+                page.locator("#lb-catalog-fold > summary").click()
                 page.locator("#lb-status-filter").select_option("planned")
                 check(
                     page.locator("#lb-count").inner_text() == "5 of 30 entries",
@@ -244,7 +245,8 @@ def main():
                 "manual pause all motion",
             )
             page.locator("#lb-pause").click()
-            page.locator(".lb-slots").scroll_into_view_if_needed()
+            page.locator("#lb-service-fold > summary").click()
+            page.locator(".footer").scroll_into_view_if_needed()
             page.wait_for_timeout(200)
             check(
                 page.locator(".lb-network").get_attribute("data-offscreen") == "true",
@@ -260,6 +262,7 @@ def main():
             )
             page = ctx.new_page()
             page.goto(base)
+            page.locator("#lb-catalog-fold > summary").click()
             check(page.locator(".lb-directory li:visible").count() == 30, "no JS inventory")
             check(page.locator(".navlinks a:visible").count() == 6, "no JS navigation")
             page.locator(".lb-node h3 a").first.click()

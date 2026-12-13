@@ -14,13 +14,15 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 function setTheme(night) {
   body.dataset.theme = night ? 'night' : 'day';
   theme.setAttribute('aria-pressed', String(night));
-  theme.textContent = night ? 'Day mode' : 'Night mode';
+  theme.textContent = night ? 'Day' : 'Night';
+  theme.setAttribute('aria-label', night ? 'Switch to day mode' : 'Switch to night mode');
 }
 function setPause(value) {
   paused = value;
   body.dataset.paused = String(paused || reduce.matches);
   pause.setAttribute('aria-pressed', String(paused || reduce.matches));
-  pause.textContent = reduce.matches ? 'Motion reduced' : paused ? 'Resume motion' : 'Pause motion';
+  pause.textContent = reduce.matches ? 'Motion off' : paused ? 'Resume' : 'Pause';
+  pause.setAttribute('aria-label', reduce.matches ? 'Motion reduced' : paused ? 'Resume motion' : 'Pause motion');
   pause.disabled = reduce.matches;
 }
 setTheme(false);
@@ -103,13 +105,12 @@ function traces(svg, box) {
 }
 
 function boardTraces(svg, box) {
-  const lanes = [-12, -6, 0, 6, 12];
-  const y = 25;
-  setBus(svg, lanes.map(offset => `M 14 ${y + offset} H ${box.width - 14}`));
+  const lanes = [10, 18, 26, 34, 42];
+  setBus(svg, lanes.map(x => `M ${x} 9 V ${box.height - 9}`));
   for (const item of board.querySelectorAll('[data-module]')) {
-    const {x, top} = coordinates(item, box);
+    const {left, y} = coordinates(item, box);
     const id = item.dataset.module;
-    const route = offset => `M ${x + offset} ${y} V ${top}`;
+    const route = offset => `M ${26 + offset} ${y + offset} H ${left}`;
     setPath(svg, `.lb-wire[data-module-route="${id}"]`, [-7, 0, 7].map(route).join(' '));
     setPath(svg, `.lb-pulse[data-module-route="${id}"]`, route(0));
   }
@@ -256,3 +257,17 @@ panel.addEventListener('keydown', event => {
   }
 });
 document.querySelector('.lb-filter').hidden = false;
+
+// Native disclosures keep the main board compact without removing any content.
+function revealAnchor() {
+  const id = location.hash.slice(1);
+  if (!id) return;
+  const target = document.getElementById(id);
+  const fold = target?.closest('details');
+  if (fold) {
+    fold.open = true;
+    target.scrollIntoView({block:'start'});
+  }
+}
+window.addEventListener('hashchange', revealAnchor);
+revealAnchor();
