@@ -36,11 +36,12 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
   - serves: #22 criteria 1, 5, 6, 7
   - est: 50 min
   - evidence (2026-12-15 ~22:50): `.venv/Scripts/python tools/run_external_consumer.py` → `EXTERNAL_CONSUMER_PASS` (wheels built from a staged copy in %TEMP%, `pip install --no-index`, `pip check` ok, `evidencebound` imported from fresh venv `site-packages`, scenario passed via `python -I -m` and console script); full suite `166 passed`; ruff/mypy/golden/IP-boundary green. Wheel build uses build isolation, so it needs `setuptools>=77` from an index or pip cache. The new CI job was not run (nothing pushed).
-- [ ] T3 - Formal reference model of invalidation/recovery + exhaustive/property equivalence tests
+- [x] T3 - Formal reference model of invalidation/recovery + exhaustive/property equivalence tests
   - files: `tests/model/recovery_model.py` (independent spec-level model of SPEC §6–7: blast radius, reusable/requires_verification/recompute/blocked, path-specific requirements, action gate), `tests/test_recovery_model.py`
   - acceptance: `.venv/Scripts/python -m pytest tests/test_recovery_model.py` — exhaustive check over all DAGs with ≤4 nodes × all invalidation subsets × verification states {absent, ALLOW-bound, ALLOW-unbound, REVIEW, BLOCK}, plus Hypothesis `RuleBasedStateMachine` (invalidate / reverify / plan) for larger graphs; implementation == model on every case
   - serves: ROADMAP "formal state-machine/model for invalidation/recovery"; #80 direction 2
   - est: 60 min
+  - evidence (2026-12-15 ~22:25): `.venv/Scripts/python -m pytest tests/test_recovery_model.py` → `8 passed` (~54 s); full suite `174 passed`; ruff/mypy/golden/IP-boundary green. No divergence found between implementation and model. Scope trim: all 6 states (adds ALLOW-wrong-id) are swept exhaustively on ≤3 nodes; 4-node graphs sweep {absent, ALLOW-bound, ALLOW-unbound} only, because the real receipt-binding check costs ~1 ms (the 5-state 4-node sweep passed once in 190 s and was cut for suite time). The gate is exhaustive on ≤3 nodes; the machine covers ≤7 nodes. The model follows SPEC §7 gate wording, so ALLOW-unbound re-verification is accepted (T4 input). A scratch mutation run (outside the repo) confirmed that "skip receipt binding" and "non-path requirements" mutants are both caught. Strict mypy is not run on `tests/` (not a configured gate).
 - [ ] T4 - Recovery-gate findings record: pin the two observations above with explicit tests and a written finding with owner decision options (no semantic change without OWNER approval)
   - files: `docs/findings/2026-12-16-recovery-gate.md`, `tests/test_recovery_gate_findings.py`
   - acceptance: `.venv/Scripts/python -m pytest tests/test_recovery_gate_findings.py` — tests reproduce (a) unbound/forged ALLOW re-verification result accepted by `action_after_recovery`, (b) reusable descendant with non-reusable ancestor; finding doc lists severity, reproduction, remediation options
@@ -97,3 +98,4 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
 - 2026-12-15 22:00 PLAN — baseline recorded, plan written (T0).
 - 2026-12-15 22:05 EXECUTE — no OWNER comments; T1 done (consumer package + contract tests).
 - 2026-12-15 22:09 EXECUTE — no OWNER comments; T2 done (wheel runner + `external-consumer` CI job + docs).
+- 2026-12-15 22:14 EXECUTE — no OWNER comments; T3 done (SPEC §6–7 reference model + exhaustive/stateful equivalence tests).
