@@ -187,7 +187,8 @@ def verify_checkpoint(
     )
     review_evidence = bool(states & {EvidenceState.CHANGED, EvidenceState.STALE, EvidenceState.NEW})
 
-    if integrity is IntegrityStatus.FAILED or blocked_evidence or (
+    # SPEC §4: "no evidence → BLOCK" holds whatever the policy's require_provenance says.
+    if integrity is IntegrityStatus.FAILED or blocked_evidence or not checkpoint.evidence or (
         checkpoint.policy.require_provenance and not provenance_complete
     ):
         applicability = ApplicabilityStatus.BLOCKED
