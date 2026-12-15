@@ -94,6 +94,8 @@ Unknown versions fail closed with `UnsupportedPersistenceSchema`. The alpha impl
 
 Future migrations must be explicit, versioned and covered by reconstruction/integrity tests.
 
+`conformance/persistence-v1/` holds a frozen schema-v1 golden database (a deterministic SQL dump plus a manifest of expected digests, actions, replay state and recovery plans). `tests/test_persistence_schema_v1.py` checks that it still loads identically and that version-2 and other unknown or incomplete variants fail closed without any schema or row being changed. One known side effect: a refused open still switches the file to WAL journal mode, because the pragma runs before the version check.
+
 ## Corruption and external modification
 
 The SQLite adapter is not an authenticated database. A process or attacker with database write access can change bytes. EvidenceBound therefore re-checks deterministic receipt/result binding on load.
