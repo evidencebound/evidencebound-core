@@ -1,18 +1,20 @@
-"""Executable documentation: run the Python code blocks in README.md and docs/INTEGRATION.md.
+"""Executable documentation: run the Python code blocks in README.md, docs/INTEGRATION.md,
+docs/PERSISTENCE.md and docs/SIGNED_RECEIPTS.md.
 
-Every ```python block in those two files must be registered below. A block that is
+Every ```python block in those files must be registered below. A block that is
 self-contained runs as written. A block that is a fragment (it uses names it does not
 define, such as ``checkpoint`` or ``session``) runs as written against a namespace that
 supplies only those names, built through the public API. The surrounding prose claims
 about each block are then checked against the resulting state.
 
-Also checked: every public API name that the prose of these two documents points users
+Also checked: every public API name that the prose of these documents points users
 to resolves to a real object in the installed package.
 """
 
 from __future__ import annotations
 
 import ast
+import builtins
 import importlib
 import re
 from collections.abc import Callable
@@ -34,6 +36,8 @@ from evidencebound import (
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 INTEGRATION = ROOT / "docs" / "INTEGRATION.md"
+PERSISTENCE = ROOT / "docs" / "PERSISTENCE.md"
+SIGNED_RECEIPTS = ROOT / "docs" / "SIGNED_RECEIPTS.md"
 
 _FENCE = re.compile(r"^```python[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 
@@ -53,7 +57,7 @@ def run_block(path: Path, index: int, namespace: dict[str, Any]) -> dict[str, An
 
 # Number of ```python blocks per document. A new block must be added here and given a
 # test below, so documentation code cannot silently go unexecuted.
-EXPECTED_BLOCKS = {README: 2, INTEGRATION: 1}
+EXPECTED_BLOCKS = {README: 2, INTEGRATION: 1, PERSISTENCE: 3, SIGNED_RECEIPTS: 2}
 
 
 @pytest.mark.parametrize("path", sorted(EXPECTED_BLOCKS), ids=lambda p: p.name)
@@ -251,7 +255,77 @@ DOCUMENTED_NAMES: list[tuple[Path, str]] = [
     (INTEGRATION, "PersistenceStore"),
     (INTEGRATION, "evidencebound.providers.sqlite.SQLiteStore"),
     (INTEGRATION, "evidencebound.__all__"),
+    (PERSISTENCE, "PersistenceStore"),
+    (PERSISTENCE, "evidencebound.providers.sqlite.SQLiteStore"),
+    (PERSISTENCE, "verify_verification_receipt"),
+    (PERSISTENCE, "DependencyGraph"),
+    (PERSISTENCE, "SQLiteReplayGuard"),
+    (PERSISTENCE, "ReplayConflict"),
+    (PERSISTENCE, "UnsupportedPersistenceSchema"),
+    (SIGNED_RECEIPTS, "ProofReceipt"),
+    (SIGNED_RECEIPTS, "ReceiptSigner"),
+    (SIGNED_RECEIPTS, "ReceiptVerifier"),
+    (SIGNED_RECEIPTS, "SignatureCheck"),
+    (SIGNED_RECEIPTS, "verify_signed_receipt"),
 ]
+
+# Prose tokens written without their owner (`load_graph()`, `ACTIVE`), with the qualified
+# object each one refers to. The token must appear in backticks in the document.
+_STORE = "evidencebound.providers.sqlite.SQLiteStore"
+_SRV = "evidencebound.SignedReceiptVerification"
+_SRS = "evidencebound.SignedReceiptStatus"
+
+DOCUMENTED_MEMBERS: list[tuple[Path, str, str]] = [
+    (PERSISTENCE, "SQLiteStore.load_verification()", f"{_STORE}.load_verification"),
+    (PERSISTENCE, "load_checkpoint()", f"{_STORE}.load_checkpoint"),
+    (PERSISTENCE, "commit_bundle()", f"{_STORE}.commit_bundle"),
+    (PERSISTENCE, "load_graph()", f"{_STORE}.load_graph"),
+    (PERSISTENCE, "load_recovery_state()", f"{_STORE}.load_recovery_state"),
+    (PERSISTENCE, "verify_verification_receipt()", "evidencebound.verify_verification_receipt"),
+    (PERSISTENCE, "ALREADY_APPLIED", "evidencebound.ReplayStatus.ALREADY_APPLIED"),
+    (PERSISTENCE, "run_conformance(make_harness)", "persistence_conformance.run_conformance"),
+    (PERSISTENCE, 'SQLiteStore(":memory:")', _STORE),
+    (SIGNED_RECEIPTS, "verify_signed_receipt()", "evidencebound.verify_signed_receipt"),
+    (SIGNED_RECEIPTS, "ACTIVE", "evidencebound.KeyState.ACTIVE"),
+    (SIGNED_RECEIPTS, "RETIRED", "evidencebound.KeyState.RETIRED"),
+    (SIGNED_RECEIPTS, "REVOKED", "evidencebound.KeyState.REVOKED"),
+    (SIGNED_RECEIPTS, "UNKNOWN", "evidencebound.KeyState.UNKNOWN"),
+    (
+        SIGNED_RECEIPTS,
+        "UNSUPPORTED_ALGORITHM",
+        "evidencebound.SignatureCheckStatus.UNSUPPORTED_ALGORITHM",
+    ),
+    (SIGNED_RECEIPTS, "PROVIDER_ERROR", f"{_SRS}.PROVIDER_ERROR"),
+    (SIGNED_RECEIPTS, "INVALID_BINDING", f"{_SRS}.INVALID_BINDING"),
+    (SIGNED_RECEIPTS, "status=UNSIGNED", f"{_SRS}.UNSIGNED"),
+    (SIGNED_RECEIPTS, "binding_valid=True", f"{_SRV}.binding_valid"),
+    (SIGNED_RECEIPTS, "verified=False", f"{_SRV}.verified"),
+    (SIGNED_RECEIPTS, "signature_valid=False", f"{_SRV}.signature_valid"),
+]
+
+
+def _resolve_qualified(name: str) -> object:
+    parts = name.split(".")
+    for split in range(len(parts), 0, -1):
+        try:
+            obj: object = importlib.import_module(".".join(parts[:split]))
+        except ModuleNotFoundError:
+            continue
+        for attr in parts[split:]:
+            obj = getattr(obj, attr)
+        return obj
+    raise AssertionError(f"cannot resolve {name}")
+
+
+@pytest.mark.parametrize(
+    ("path", "written", "qualified"),
+    DOCUMENTED_MEMBERS,
+    ids=[f"{p.name}:{w}" for p, w, _ in DOCUMENTED_MEMBERS],
+)
+def test_documented_member_resolves(path: Path, written: str, qualified: str) -> None:
+    assert f"`{written}`" in path.read_text(encoding="utf-8"), f"{written} not in {path.name}"
+    assert _resolve_qualified(qualified) is not None
+
 
 # Short names that live outside the top-level package, mapped to their module.
 _HOME = {
@@ -290,6 +364,401 @@ def test_documented_name_resolves(path: Path, name: str) -> None:
     assert _resolve(name) is not None
 
 
+def _free_names(source: str) -> set[str]:
+    tree = ast.parse(source)
+    bound: set[str] = set()
+    loaded: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name):
+            (bound if isinstance(node.ctx, ast.Store) else loaded).add(node.id)
+        elif isinstance(node, ast.alias):
+            bound.add(node.asname or node.name.split(".")[0])
+        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            bound.add(node.name)
+        elif isinstance(node, ast.arg):
+            bound.add(node.arg)
+    return loaded - bound - set(dir(builtins))
+
+
+def test_free_name_helper_reports_only_undefined_names() -> None:
+    sample = "import os\ndef f(a):\n    return a + b + len(os.sep)\nclass C: pass\nC(); x = y\n"
+    assert _free_names(sample) == {"b", "y"}
+
+
+# --- docs/PERSISTENCE.md block 0: restart and recovery -----------------------------------
+
+
+def _two_step_workflow() -> tuple[EvidenceBound, Any, Any]:
+    eb = EvidenceBound(policy=PolicyBinding("docs-policy", "1"))
+    parent = eb.checkpoint(
+        agent="researcher",
+        evidence=[
+            EvidenceRecord(
+                evidence_id="paper-1",
+                payload={"claim": "observed"},
+                provenance=ProvenanceRecord("paper", "doi:10.0000/example"),
+            )
+        ],
+        output={"summary": "supported"},
+    )
+    child = eb.checkpoint(
+        agent="writer",
+        evidence=[
+            EvidenceRecord(
+                evidence_id="draft-1",
+                payload={"draft": "uses paper-1"},
+                provenance=ProvenanceRecord("draft", "internal:draft-1"),
+            )
+        ],
+        output={"report": "final"},
+        depends_on=[parent.checkpoint_id],
+    )
+    return eb, parent, child
+
+
+def test_persistence_restart_block_needs_only_documented_inputs() -> None:
+    assert _free_names(python_blocks(PERSISTENCE)[0]) == {
+        "checkpoint",
+        "verification",
+        "invalidations",
+        "consequential_checkpoint_ids",
+    }
+
+
+def test_persistence_restart_block_reconstructs_and_plans_like_in_memory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from evidencebound import InvalidationReason, plan_recovery
+    from evidencebound.providers.sqlite import SQLiteStore
+
+    monkeypatch.chdir(tmp_path)
+    eb, parent, child = _two_step_workflow()
+    parent_result = eb.verify(parent)
+    child_result = eb.verify(child)
+    assert parent_result.action is ActionDecision.ALLOW
+    assert child_result.action is ActionDecision.ALLOW
+    # An earlier process persisted the parent; the documented block commits the child.
+    with SQLiteStore("agent-state.sqlite3") as store:
+        store.commit_bundle(parent, parent_result)
+
+    invalidations = {parent.checkpoint_id: InvalidationReason.EVIDENCE_CHANGED}
+    consequential = {child.checkpoint_id}
+    ns = run_block(
+        PERSISTENCE,
+        0,
+        {
+            "__name__": "__docs__",
+            "checkpoint": child,
+            "verification": child_result,
+            "invalidations": invalidations,
+            "consequential_checkpoint_ids": consequential,
+        },
+    )
+
+    graph = ns["graph"]
+    verification_by_id = ns["verification_by_id"]
+    assert graph.topological_order() == (parent.checkpoint_id, child.checkpoint_id)
+    assert {k: v.to_dict() for k, v in verification_by_id.items()} == {
+        parent.checkpoint_id: parent_result.to_dict(),
+        child.checkpoint_id: child_result.to_dict(),
+    }
+    expected = plan_recovery(
+        eb.graph(),
+        invalidations,
+        verification={parent.checkpoint_id: parent_result, child.checkpoint_id: child_result},
+        consequential=consequential,
+    )
+    assert ns["plan"].to_dict() == expected.to_dict()
+    # The invalidated parent's consequential descendant is not reusable after restart.
+    assert child.checkpoint_id not in ns["plan"].reusable
+    assert parent.checkpoint_id in ns["plan"].recompute
+
+
+# --- docs/PERSISTENCE.md block 1: replay after restart -----------------------------------
+
+
+def test_persistence_replay_block_runs_as_written_and_holds_after_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from evidencebound import ReplayConflict, ReplayStatus
+    from evidencebound.providers.sqlite import SQLiteReplayGuard, SQLiteStore
+
+    monkeypatch.chdir(tmp_path)
+    source = python_blocks(PERSISTENCE)[1]
+    assert _free_names(source) == set()
+    ns = run_block(PERSISTENCE, 1, {"__name__": "__docs__"})
+    assert ns["store"].__class__ is SQLiteStore
+
+    # "After restart: same operation ID + same payload → ALREADY_APPLIED"
+    with SQLiteStore("agent-state.sqlite3") as store:
+        guard = SQLiteReplayGuard(store)
+        assert guard.apply("operation-42", {"request": "payload"}) is ReplayStatus.ALREADY_APPLIED
+    # "same operation ID + different payload → ReplayConflict"
+    with SQLiteStore("agent-state.sqlite3") as store:
+        guard = SQLiteReplayGuard(store)
+        with pytest.raises(ReplayConflict):
+            guard.apply("operation-42", {"request": "other"})
+
+
+def test_persistence_replay_block_first_apply_is_applied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from evidencebound import ReplayStatus
+
+    monkeypatch.chdir(tmp_path)
+    source = python_blocks(PERSISTENCE)[1]
+    last = source.rstrip().splitlines()[-1]
+    assert last.strip() == 'guard.apply("operation-42", {"request": "payload"})'
+    instrumented = source.replace(last, last.replace("guard.apply", "status = guard.apply"))
+    ns: dict[str, Any] = {"__name__": "__docs__"}
+    exec(compile(instrumented, "docs/PERSISTENCE.md#python-block-1", "exec"), ns)  # noqa: S102
+    assert ns["status"] is ReplayStatus.APPLIED
+
+
+# --- docs/PERSISTENCE.md block 2: third-party conformance harness ------------------------
+
+
+def test_persistence_harness_block_needs_only_the_provider_class() -> None:
+    assert _free_names(python_blocks(PERSISTENCE)[2]) == {"MyStore"}
+
+
+def test_persistence_harness_block_runs_the_suite_against_sqlite(tmp_path: Path) -> None:
+    from persistence_conformance import applicable_checks
+
+    from evidencebound.providers.sqlite import SQLiteStore
+
+    ns = run_block(PERSISTENCE, 2, {"__name__": "__docs__", "MyStore": SQLiteStore})
+    test_fn = ns["test_my_store_conforms"]
+    marks = [m for m in getattr(test_fn, "pytestmark", []) if m.name == "parametrize"]
+    assert len(marks) == 1
+    names = list(marks[0].args[1])
+    assert names == applicable_checks(durable=True)
+    assert ns["MyHarness"].durable is True
+    for index, name in enumerate(names):
+        case = tmp_path / f"case-{index}"
+        case.mkdir()
+        test_fn(name, case)
+
+
+def test_persistence_harness_block_detects_a_broken_store(tmp_path: Path) -> None:
+    from evidencebound.providers.sqlite import SQLiteStore
+
+    class ForgetfulStore(SQLiteStore):
+        """Loses every committed bundle: a durable-provider defect the suite must catch."""
+
+        def __init__(self, path: Path) -> None:
+            super().__init__(":memory:")
+
+    ns = run_block(PERSISTENCE, 2, {"__name__": "__docs__", "MyStore": ForgetfulStore})
+    with pytest.raises(AssertionError):
+        ns["test_my_store_conforms"]("restart_preserves_recovery_state", tmp_path)
+
+
+def test_persistence_run_conformance_prose_holds(tmp_path: Path) -> None:
+    # "Without pytest, run_conformance(make_harness) returns {check name: failure message}.
+    # An empty dict means every applicable check passed."
+    from persistence_conformance import run_conformance
+
+    from evidencebound.providers.sqlite import SQLiteStore
+
+    ns = run_block(PERSISTENCE, 2, {"__name__": "__docs__", "MyStore": SQLiteStore})
+    counter = iter(range(1000))
+
+    def make_harness() -> Any:
+        case = tmp_path / f"h-{next(counter)}"
+        case.mkdir()
+        return ns["MyHarness"](case)
+
+    assert run_conformance(make_harness) == {}
+
+
+# --- docs/SIGNED_RECEIPTS.md block 0: core contract imports ------------------------------
+
+
+def test_signed_receipts_contract_block_runs_as_written() -> None:
+    ns = run_block(SIGNED_RECEIPTS, 0, {"__name__": "__docs__"})
+    for name in (
+        "KeyState",
+        "ReceiptSigner",
+        "ReceiptVerifier",
+        "SignatureCheck",
+        "SignatureCheckStatus",
+        "sign_receipt",
+        "verify_signed_receipt",
+    ):
+        assert ns[name] is getattr(evidencebound, name)
+        assert name in evidencebound.__all__
+
+
+def test_signed_receipts_documented_signer_members_exist() -> None:
+    # "A signer exposes: algorithm, key_id, key_state, sign(message: bytes) -> bytes"
+    from evidencebound import ReceiptSigner, ReceiptVerifier
+
+    assert {"algorithm", "key_id", "key_state"} <= set(ReceiptSigner.__annotations__)
+    assert callable(ReceiptSigner.sign)
+    # "A verifier accepts algorithm, key ID, exact message bytes and detached signature"
+    import inspect
+
+    params = inspect.signature(ReceiptVerifier.verify).parameters
+    assert [p for p in params if p != "self"] == ["algorithm", "key_id", "message", "signature"]
+
+
+# --- docs/SIGNED_RECEIPTS.md block 1: Ed25519 example ------------------------------------
+
+
+def test_signed_receipts_ed25519_block_needs_only_two_documented_names() -> None:
+    assert _free_names(python_blocks(SIGNED_RECEIPTS)[1]) == {
+        "verification_result",
+        "checkpoint",
+    }
+
+
+def test_signed_receipts_ed25519_block_runs_and_verifies() -> None:
+    from evidencebound import SignedProofReceipt, SignedReceiptStatus
+
+    base = _persistence_fragment_namespace()
+    ns = run_block(
+        SIGNED_RECEIPTS,
+        1,
+        {
+            "__name__": "__docs__",
+            "checkpoint": base["checkpoint"],
+            "verification_result": base["verification_result"],
+        },
+    )
+    signed = ns["signed"]
+    checked = ns["checked"]
+    assert isinstance(signed, SignedProofReceipt)
+    assert signed.receipt == base["verification_result"].receipt
+    assert signed.key_id == "issuer-2026-08"
+    assert checked.verified is True
+    assert checked.status is SignedReceiptStatus.VERIFIED
+    assert checked.signature_valid and checked.binding_valid
+
+
+def _signed_example() -> dict[str, Any]:
+    base = _persistence_fragment_namespace()
+    return run_block(
+        SIGNED_RECEIPTS,
+        1,
+        {
+            "__name__": "__docs__",
+            "checkpoint": base["checkpoint"],
+            "verification_result": base["verification_result"],
+        },
+    )
+
+
+def test_signed_receipts_prose_changed_checkpoint_is_invalid_binding() -> None:
+    # "Changing the checkpoint while leaving a signed receipt untouched ... INVALID_BINDING
+    # and verified=False."
+    from evidencebound import SignedReceiptStatus, verify_signed_receipt
+
+    ns = _signed_example()
+    other = EvidenceBound(policy=PolicyBinding("docs-policy", "1")).checkpoint(
+        agent="researcher",
+        evidence=[
+            EvidenceRecord(
+                evidence_id="paper-1",
+                payload={"claim": "changed"},
+                provenance=ProvenanceRecord("paper", "doi:10.0000/example"),
+            )
+        ],
+        output={"summary": "supported"},
+    )
+    result = verify_signed_receipt(ns["signed"], other, ns["verifier"])
+    assert result.status is SignedReceiptStatus.INVALID_BINDING
+    assert result.verified is False
+
+
+def test_signed_receipts_prose_changed_key_id_invalidates_signature() -> None:
+    # "Changing algorithm, key ID, receipt digest ... invalidates the original signature."
+    from dataclasses import replace
+
+    from evidencebound import SignedReceiptStatus, verify_signed_receipt
+    from evidencebound.providers.ed25519 import Ed25519VerificationKey
+
+    ns = _signed_example()
+    # Register the same public key under a second ID so only the signed key_id differs.
+    key = ns["private_key"].public_key()
+    verifier = ns["Ed25519Verifier"](
+        {
+            "issuer-2026-08": Ed25519VerificationKey(key, ns["KeyState"].ACTIVE),
+            "issuer-other": Ed25519VerificationKey(key, ns["KeyState"].ACTIVE),
+        }
+    )
+    moved = replace(ns["signed"], key_id="issuer-other")
+    result = verify_signed_receipt(moved, ns["checkpoint"], verifier)
+    assert result.status is SignedReceiptStatus.INVALID_SIGNATURE
+    assert result.verified is False
+
+
+@pytest.mark.parametrize(
+    ("state", "verified", "status"),
+    [
+        ("ACTIVE", True, "VERIFIED"),
+        ("RETIRED", True, "VERIFIED_RETIRED_KEY"),
+        ("REVOKED", False, "REVOKED_KEY"),
+        ("UNKNOWN", False, "UNKNOWN_KEY"),
+    ],
+)
+def test_signed_receipts_key_lifecycle_table_verification_column(
+    state: str, verified: bool, status: str
+) -> None:
+    from evidencebound import KeyState, verify_signed_receipt
+    from evidencebound.providers.ed25519 import Ed25519VerificationKey, Ed25519Verifier
+
+    ns = _signed_example()
+    verifier = Ed25519Verifier(
+        {"issuer-2026-08": Ed25519VerificationKey(ns["private_key"].public_key(), KeyState(state))}
+    )
+    result = verify_signed_receipt(
+        ns["signed"],
+        ns["checkpoint"],
+        verifier,
+        verification_result=ns["verification_result"],
+    )
+    assert result.verified is verified
+    assert result.status.value == status
+
+
+@pytest.mark.parametrize("state", ["RETIRED", "REVOKED", "UNKNOWN"])
+def test_signed_receipts_key_lifecycle_table_signing_column(state: str) -> None:
+    # "New signing: rejected" for every non-ACTIVE state.
+    from evidencebound import KeyState, sign_receipt
+    from evidencebound.providers.ed25519 import Ed25519Signer
+
+    ns = _signed_example()
+    signer = Ed25519Signer(ns["private_key"], key_id="issuer-2026-08", key_state=KeyState(state))
+    with pytest.raises(ValueError):
+        sign_receipt(ns["verification_result"].receipt, signer)
+
+
+def test_signed_receipts_legacy_migration_prose_holds() -> None:
+    # "Passing a legacy receipt to verify_signed_receipt() returns binding_valid=True,
+    # status=UNSIGNED, verified=False, signature_valid=False."
+    from evidencebound import SignedReceiptStatus, verify_signed_receipt
+
+    ns = _signed_example()
+    result = verify_signed_receipt(
+        ns["verification_result"].receipt, ns["checkpoint"], ns["verifier"]
+    )
+    assert result.binding_valid is True
+    assert result.status is SignedReceiptStatus.UNSIGNED
+    assert result.verified is False
+    assert result.signature_valid is False
+
+
+def test_signed_receipts_install_extra_exists() -> None:
+    # "python -m pip install '.[crypto]'" installs `cryptography`.
+    import tomllib
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    crypto = project["optional-dependencies"]["crypto"]
+    assert any(req.startswith("cryptography") for req in crypto)
+    assert not any(req.startswith("cryptography") for req in project.get("dependencies", []))
+
+
 def test_readme_verify_commands_reference_existing_paths() -> None:
     text = README.read_text(encoding="utf-8")
     for rel in (
@@ -306,3 +775,24 @@ def test_readme_verify_commands_reference_existing_paths() -> None:
     ):
         assert rel in text
         assert (ROOT / rel).exists(), f"README refers to missing {rel}"
+
+
+@pytest.mark.parametrize(
+    ("path", "rel"),
+    [
+        (PERSISTENCE, "conformance/persistence-v1/"),
+        (PERSISTENCE, "tests/test_persistence_schema_v1.py"),
+        (PERSISTENCE, "tests/persistence_conformance.py"),
+        (PERSISTENCE, "tests/test_persistence_conformance.py"),
+        (PERSISTENCE, "tests/test_persistence_faults.py"),
+        (PERSISTENCE, "THREAT_MODEL.md"),
+        (PERSISTENCE, "SPEC.md"),
+        (PERSISTENCE, "docs/SIGNED_RECEIPTS.md"),
+        (SIGNED_RECEIPTS, "THREAT_MODEL.md"),
+        (SIGNED_RECEIPTS, "SPEC.md"),
+    ],
+    ids=lambda v: v.name if isinstance(v, Path) else v,
+)
+def test_persistence_and_signing_docs_reference_existing_paths(path: Path, rel: str) -> None:
+    assert f"`{rel}`" in path.read_text(encoding="utf-8")
+    assert (ROOT / rel).exists(), f"{path.name} refers to missing {rel}"
