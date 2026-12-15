@@ -1,0 +1,95 @@
+# Night plan — 2026-12-16 (refs #80)
+
+Branch: `night/2026-12-16` (worktree). Control issue: #80. Runner window 22:00–07:00 Europe/Kyiv.
+Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split/partial.
+
+## Baseline gates (PLAN session, 2026-12-15 ~22:10, HEAD `c095061`)
+
+| Gate | Command | Result |
+|---|---|---|
+| tests | `.venv/Scripts/python -m pytest` | PASS — 152 collected, 152 passed (exit 0) |
+| lint | `.venv/Scripts/python -m ruff check .` | PASS — `All checks passed!` |
+| types | `.venv/Scripts/python -m mypy` | PASS — `Success: no issues found in 17 source files` |
+| golden | `.venv/Scripts/python examples/golden_acceptance.py` | PASS — `GOLDEN_ACCEPTANCE_PASS` |
+| IP boundary | `.venv/Scripts/python tools/validate_public_ip_boundary.py` | PASS — `Public IP and credential boundary: PASS (pattern-limited)` |
+
+## Observations from the read-through (inputs, not yet findings)
+
+- Issue #22 comments reference a PR "#23" for the external-consumer fixture; `gh pr view 23` returns
+  "Could not resolve to a PullRequest", and no consumer package exists on this branch. Treat #22 as unimplemented here.
+- `recovery.action_after_recovery()` accepts a re-verified result when `checkpoint_id` matches and `action is ALLOW`;
+  it does not check receipt binding of that result to any checkpoint (SPEC §7 wording matches the code). To be pinned by T3/T4.
+- `plan_recovery()` can classify a checkpoint as `reusable` while one of its unaffected ancestors is in
+  `requires_verification` (e.g. ancestor has no verification result). SPEC §7 as written permits this. To be pinned by T3/T4.
+
+## Subtasks (ranked by value; one per session, each ≤ 60 min)
+
+- [ ] T1 - Clean-room external-consumer package (part 1 of #22): independently packaged consumer that uses only public APIs and owns a thin custom adapter
+  - files: `integrations/external_consumer/pyproject.toml`, `integrations/external_consumer/src/eb_external_consumer/{__init__,adapter,scenario}.py`, `tests/test_external_consumer_contract.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_external_consumer_contract.py` — AST guard proves consumer imports only names in `evidencebound.__all__` / documented provider modules; scenario (checkpoint → verify → persist/reopen SQLite → invalidate one → reusable/recompute/blocked plan → consequential BLOCK until path re-verification → ALLOW) passes, run as subprocess with cwd outside repo
+  - serves: ROADMAP "clean-room external-consumer fixture"; #22 criteria 2–4
+  - est: 55 min
+- [ ] T2 - Clean-room wheel runner + CI gate (part 2 of #22): build wheel, fresh venv, install wheel + consumer, `pip check`, unset PYTHONPATH, run from outside repo
+  - files: `tools/run_external_consumer.py`, `.github/workflows/ci.yml` (new `external-consumer` job, non-release), `docs/INTEGRATION.md` (section: what this proves / maintainer-authored ≠ independent adoption), `README.md` one line
+  - acceptance: `.venv/Scripts/python tools/run_external_consumer.py` prints `EXTERNAL_CONSUMER_PASS` and asserts installed `evidencebound.__file__` is under the fresh venv `site-packages`; all 5 gates green
+  - serves: #22 criteria 1, 5, 6, 7
+  - est: 50 min
+- [ ] T3 - Formal reference model of invalidation/recovery + exhaustive/property equivalence tests
+  - files: `tests/model/recovery_model.py` (independent spec-level model of SPEC §6–7: blast radius, reusable/requires_verification/recompute/blocked, path-specific requirements, action gate), `tests/test_recovery_model.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_recovery_model.py` — exhaustive check over all DAGs with ≤4 nodes × all invalidation subsets × verification states {absent, ALLOW-bound, ALLOW-unbound, REVIEW, BLOCK}, plus Hypothesis `RuleBasedStateMachine` (invalidate / reverify / plan) for larger graphs; implementation == model on every case
+  - serves: ROADMAP "formal state-machine/model for invalidation/recovery"; #80 direction 2
+  - est: 60 min
+- [ ] T4 - Recovery-gate findings record: pin the two observations above with explicit tests and a written finding with owner decision options (no semantic change without OWNER approval)
+  - files: `docs/findings/2026-12-16-recovery-gate.md`, `tests/test_recovery_gate_findings.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_recovery_gate_findings.py` — tests reproduce (a) unbound/forged ALLOW re-verification result accepted by `action_after_recovery`, (b) reusable descendant with non-reusable ancestor; finding doc lists severity, reproduction, remediation options
+  - serves: #80 directions 2 and 5; #23 deliverable 6 (graph/recovery correctness) prep
+  - est: 40 min
+- [ ] T5 - SQLite fault injection matrix: every `SQLiteCrashPoint` × bundle shape (with/without replay, with dependencies) × reopen, plus post-commit per-field corruption of every trust-bearing column
+  - files: `tests/test_persistence_faults.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_persistence_faults.py` — pre-commit crash leaves zero rows in all tables; post-commit corruption of any single field yields `PersistenceIntegrityError`/`UnsupportedPersistenceSchema` or a non-ALLOW result, never a reusable ALLOW
+  - serves: ROADMAP "provider/schema migration conformance and fault testing"; THREAT_MODEL persistence rows
+  - est: 55 min
+- [ ] T6 - Durable replay/idempotency model test across restarts
+  - files: `tests/test_replay_persistence_model.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_replay_persistence_model.py` — Hypothesis-generated sequences of `apply_operation` + store close/reopen match the in-memory `ReplayGuard` model (APPLIED / ALREADY_APPLIED / ReplayConflict) exactly
+  - serves: ROADMAP fault testing; SPEC §8
+  - est: 40 min
+- [ ] T7 - Provider-neutral `PersistenceStore` conformance suite, parametrized over SQLite file and `:memory:` stores
+  - files: `tests/persistence_conformance.py` (reusable checks), `tests/test_persistence_conformance.py`, `docs/PERSISTENCE.md` (how a third-party provider runs the suite)
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_persistence_conformance.py`
+  - serves: THREAT_MODEL "formal persistence-provider conformance fixtures"; ROADMAP provider conformance
+  - est: 55 min
+- [ ] T8 - Schema-version-1 golden database fixture + migration-boundary conformance
+  - files: `conformance/persistence-v1/` (deterministic SQL dump + expected digests manifest), `tests/test_persistence_schema_v1.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_persistence_schema_v1.py` — fixture loads with identical checkpoint/receipt/verification digests and recovery plan; schema_version 2 / record_version 2 variants of the same fixture fail closed with `UnsupportedPersistenceSchema`
+  - serves: ROADMAP "provider/schema migration conformance"; SPEC §9.4
+  - est: 50 min
+- [ ] T9 - EBCJ-1 corpus gaps for a second runtime: edge-case and negative vectors + stdlib-only standalone checker
+  - files: `conformance/EBCJ-1/vectors.json` (append-only new cases: escapes/control chars, U+2028/2029, non-BMP, NFC vs NFD, empty containers, deep nesting, large ints), `conformance/EBCJ-1/invalid-json.json` (language-neutral invalid inputs), `conformance/EBCJ-1/check_vectors.py` (no `evidencebound` import), `tests/test_conformance.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_conformance.py` and `.venv/Scripts/python conformance/EBCJ-1/check_vectors.py` → `EBCJ1_VECTORS_PASS`; existing vectors unchanged (`git diff` shows additions only)
+  - serves: ROADMAP "second independent runtime consuming EBCJ-1 vectors"; #80 direction 4
+  - est: 55 min
+- [ ] T10 - Threat-model coverage matrix enforced by a test; add tests for any unmapped row
+  - files: `docs/THREAT_COVERAGE.md` (row → test node IDs), `tests/test_threat_model_coverage.py`, new tests where rows are uncovered
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_threat_model_coverage.py` — every row of the THREAT_MODEL "Main attacker/error cases" table maps to ≥1 existing collected test node
+  - serves: #80 direction 5; #23 deliverable 1 prep
+  - est: 50 min
+- [ ] T11 - Executable docs: run Python code blocks from README.md and docs/INTEGRATION.md; fix docs that contradict the API
+  - files: `tests/test_docs_examples.py`, `README.md` / `docs/INTEGRATION.md` (corrections only)
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_docs_examples.py`
+  - serves: #80 direction 6
+  - est: 45 min
+- [ ] T12 - Signed-envelope mutation property test: any single-field mutation of `SignedProofReceipt` or its receipt never yields `VERIFIED`/`VERIFIED_RETIRED_KEY`
+  - files: `tests/test_signing_properties.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_signing_properties.py`
+  - serves: THREAT_MODEL signed-receipt rows; #23 deliverable 3 prep
+  - est: 40 min
+- [ ] T13 - Malformed-input fuzz of `verify_checkpoint` / `verify_receipt` (wrong types, non-hex digests, naive/garbled timestamps): fail closed, no uncaught exception class outside documented ones
+  - files: `tests/test_verification_fuzz.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_verification_fuzz.py`
+  - serves: SPEC §4 fail-closed rules; #80 direction 5
+  - est: 40 min
+
+## Session log
+
+- 2026-12-15 22:00 PLAN — baseline recorded, plan written (T0).
