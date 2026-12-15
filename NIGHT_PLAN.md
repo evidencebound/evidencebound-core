@@ -138,6 +138,31 @@ Re-assessment: no `OWNER:` comments yet, so the pending decisions (F1/F2, S1/S2,
   - est: 35 min
   - evidence (2026-12-16 ~01:55): `.venv/Scripts/python -m pytest tests/test_findings_register.py -o addopts=""` → `25 passed`; full suite `1057 passed`; ruff/mypy/golden/IP-boundary green. Test/docs only; no library change, no semantics change. The register has 23 rows: the 16 finding-doc IDs (F1, F2, S1, S2, V0–V4, A1–A4, P1–P3; V0 listed as fixed with keep/revert) and 7 IDs for pinned items without a finding doc: C1 commit-time cycle, W1 WAL on refused open, D1 leaf-row deletion, D2 replay-row loss, N1 shared plain/bundle replay namespace, E1 surrogate `UnicodeEncodeError`, E2 duplicate-key last-wins. Each row has severity, status, options, reply syntax and pinning node IDs. The test reuses the T10 collection/skip machinery. It checks that every node ID is collected and not skip/xfail-marked, every `## <ID>` heading in `docs/findings/*.md` has a row citing that doc, options match the reply syntax and the doc's named options, and the exact ID set. 20 self-tests show each check can fail. A scratch run on in-memory mutations of the real register (`%TEMP%/t18_scratch/check_register.py`) caught a dropped row (A1), a renamed option (F1-C→D) and a mistyped node ID; the unmutated register gave `[]`. Severities and options for C1–E2 are proposals written in this session; no finding doc existed for them. Not in the register: the >4300-digit int `ValueError` (T9), because no test pins it.
 
+### Extension 2 (EXTEND session, 2026-12-16 ~01:40, HEAD `5403e63`)
+
+Re-assessment after T18: no `OWNER:` comments yet, so every register row stays pinned with semantics unchanged. Three areas still have no night evidence: the `EvidenceBound` facade with its event sink (`api.py`, `events.py`, `adapters/plain.py`), concurrent access to one SQLite file (listed as "not covered" in `docs/PERSISTENCE.md`), and mutation evidence for T14/T16 (both recorded that the scratch run was denied). The T9 gap (>4300-digit ints) also has no pinning test. Considered and not added: a Python-version matrix (only 3.13 is available locally) and real ADK/KMS providers (they need the compat lane or external services).
+
+- [ ] T19 - Facade and event-sink contract: `EvidenceBound.checkpoint`/`verify`/`invalidate` and `run_guarded` when the event sink raises at each emit point (which state was already committed: is the checkpoint registered, is the verification stored, does a retry hit `duplicate checkpoint id`?); `verify` called with a foreign `Checkpoint` that reuses a registered ID (does it overwrite the stored result that `invalidate` → `plan_recovery` uses?); `invalidate` with an unknown ID; a sink that mutates `Event.attributes`; and the exact event names/payload sequence for ALLOW, BLOCK and integrity-failed runs. Hypothesis, not confirmed: a foreign same-ID checkpoint can replace the stored verification. Pin each observation; a fail-open goes in a finding doc and a register row; semantics stay unchanged.
+  - files: `tests/test_facade_events.py` (new); `docs/findings/2026-12-16-facade-events.md` and `docs/findings/README.md` row(s) only if something is confirmed
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_facade_events.py tests/test_findings_register.py`
+  - serves: THREAT_MODEL fail-closed reuse; ARCHITECTURE §9 (events); #80 direction 5
+  - est: 50 min
+- [ ] T20 - Concurrent access to one SQLite file: N threads, each with its own `SQLiteStore` on the same path, released together by a barrier, race `apply_operation` and `commit_bundle` on one `operation_id` with equal and with different payloads, and also on distinct IDs. Expect exactly one `APPLIED`; the rest `ALREADY_APPLIED` (equal payload) or `ReplayConflict` (different payload), or a documented SQLite lock error. Never two `APPLIED`, and the persisted rows equal the single winner after reopen. Add a 2-subprocess variant if it fits the time box. Record (do not change) whether a busy timeout is set and what callers see on `database is locked`.
+  - files: `tests/test_persistence_concurrency.py` (new); a one-line pointer in the `docs/PERSISTENCE.md` "does not cover" list if the new test covers that item
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_persistence_concurrency.py` passes 3 consecutive runs
+  - serves: ROADMAP "provider/schema migration conformance and fault testing"; #80 direction 3
+  - est: 50 min
+- [ ] T21 - Mutation evidence for T14 and T16, whose scratch runs were denied. (a) 5–8 mutants of `adapters/google_adk.py` in a scratch `src/` copy outside the repo, with the import path confirmed: gate accepts lowercase or enum `ALLOW`, gate ignores `state_key`, state written before `verify`, `last_verification` not set, the duplicate-checkpoint error swallowed. Run `tests/test_adapter_faults.py tests/test_adapter.py` against each. (b) 4+ doc mutants of the PERSISTENCE/SIGNED_RECEIPTS ```python blocks in a scratch doc copy, run through `tests/test_docs_examples.py`. Each surviving mutant gets a new test in the repo.
+  - files: `tests/test_adapter_faults.py` / `tests/test_docs_examples.py` (additions only, for survivors); scratch harness stays outside the repo
+  - acceptance: the scratch run reports every mutant killed, and both test files pass on the real code
+  - serves: evidence quality for A1–A4 and T16; #80 delivery
+  - est: 45 min
+- [ ] T22 - Pin E3: an integer over Python's 4300-digit int-to-str limit (in checkpoint `output`, evidence fields and an EBCJ-1 `canonicalize` call) raises a plain `ValueError`, not `CanonicalizationError`. Check whether it fails closed in `verify_checkpoint`/`verify_receipt` and on `SQLiteStore.commit_bundle` (nothing written). Add register row E3 with options (A: keep and document; B: map to `CanonicalizationError`; C: add a corpus note for second runtimes). Semantics unchanged.
+  - files: `tests/test_conformance.py` or `tests/test_verification_fuzz.py` (additions), `docs/findings/README.md` (row E3), `tests/test_findings_register.py` (expected ID set)
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_findings_register.py tests/test_conformance.py tests/test_verification_fuzz.py`
+  - serves: ROADMAP "second independent runtime consuming EBCJ-1 vectors"; owner register completeness
+  - est: 30 min
+
 ## Session log
 
 - 2026-12-15 22:00 PLAN — baseline recorded, plan written (T0).
@@ -160,3 +185,4 @@ Re-assessment: no `OWNER:` comments yet, so the pending decisions (F1/F2, S1/S2,
 - 2026-12-16 01:03 EXECUTE — no OWNER comments; T16 done (PERSISTENCE/SIGNED_RECEIPTS Python blocks executed and their prose claims checked; no doc contradicted the API).
 - 2026-12-16 01:13 EXECUTE — no OWNER comments; T17 done (12 SQLiteStore/SQLiteReplayGuard mutants from a scratch `src/` copy, all killed by the T6/T8 tests; no survivors, no test added).
 - 2026-12-16 01:28 EXECUTE — no OWNER comments; T18 done (owner decision register `docs/findings/README.md`, 23 rows, enforced by `tests/test_findings_register.py`). All 18 planned tasks are done.
+- 2026-12-16 01:40 EXTEND — no OWNER comments; re-assessed after T18 and appended T19–T22 (facade/event-sink contract, concurrent SQLite access, mutation evidence for T14/T16, E3 large-int pin).
