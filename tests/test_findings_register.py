@@ -192,6 +192,7 @@ def test_register_covers_the_known_night_run_findings() -> None:
         *("V0", "V1", "V2", "V3", "V4"),
         *("A1", "A2", "A3", "A4"),
         *("P1", "P2", "P3"),
+        *("G1", "G2", "G3"),
     }
     assert ids == from_docs | {"C1", "W1", "D1", "D2", "N1", "E1", "E2"}
 
