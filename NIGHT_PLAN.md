@@ -103,6 +103,36 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
   - est: 40 min
   - evidence (2026-12-16 ~00:55): `.venv/Scripts/python -m pytest tests/test_verification_fuzz.py` → `80 passed`; full suite `761 passed`; ruff/mypy/golden/IP-boundary green; `conformance/persistence-v1/build_fixture.py --check` → `PERSISTENCE_V1_FIXTURE_MATCH`. **Library fix (V0):** a checkpoint with no evidence and `require_provenance=False` returned `ALLOW` (or `REVIEW_REQUIRED` with only NEW current evidence), against SPEC §4 "no evidence → BLOCK". The whole-checkpoint fuzz found it. `verify_checkpoint` now blocks on empty evidence in its own right (one condition added). A regression test (6 cases) was run against the HEAD `verification.py` in a scratch `src/` copy outside the repo (`%TEMP%/t13_scratch/prefix_check.py`): 4 failed (the 3 `require_provenance=False` cases and the fuzz) and 3 passed. CHANGELOG `[Unreleased]` has a Fixed entry. Pinned, semantics unchanged, owner options in `docs/findings/2026-12-16-verification-input-types.md`. V1: `verify_receipt` accepts a list/tuple of 64 hex characters as `verification_digest`, and raises `TypeError` for None/int/64-byte bytes. V2: a non-`str` `valid_until` raises `AttributeError`/`TypeError`, and a naive or garbled one raises even with `now=None`. V3: wrong-typed but canonicalizable fields are accepted (type-bound by the digest; flags use truthiness). V4: structural misuse raises `AttributeError`/`TypeError`.
 
+### Extension (EXTEND session, 2026-12-16 ~00:40, HEAD `5c428fb`)
+
+Re-assessment: no `OWNER:` comments yet, so the pending decisions (F1/F2, S1/S2, V1/V2, the commit-time cycle) stay pinned and unchanged. The tasks below cover code paths that no night task has touched: the ADK adapter's failure paths, third-party signature providers, and the Python blocks in the other two docs. They also strengthen evidence that is thin, because T6 and T8 had no mutant run. None of them changes trust semantics unless SPEC text already requires the change, as with V0.
+
+- [ ] T14 - ADK adapter failure paths and stale state: `AdkCallbackAdapter.after_agent` when `evidence_factory`, `output_factory`, `checkpoint` or `verify` raises; when `state` is missing, read-only or not a mapping; and on repeated invocations. Check whether an `ALLOW` left in `callback_context.state` by an earlier turn still opens `adk_consequential_action_allowed` after a later turn fails before it writes. Hypothesis, not yet confirmed: the stale `ALLOW` is not cleared.
+  - files: `tests/test_adapter_faults.py`; `docs/findings/2026-12-16-adk-adapter-state.md` if a fail-open path is confirmed (pin it with options; no adapter change without `OWNER:`, because SPEC says nothing about stale state)
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_adapter_faults.py`. Every failure path ends with the gate closed, or a pinned finding names the fail-open path; `last_verification` and the state never disagree after a successful call
+  - serves: ROADMAP "Google ADK lifecycle compatibility … fail-closed early-stop behavior"; #80 direction 5
+  - est: 45 min
+- [ ] T15 - Misbehaving `ReceiptVerifier`/`ReceiptSigner` provider contract: in `verify_signed_receipt` / `sign_receipt`, a third-party verifier that raises, returns a non-`SignatureCheck`, returns `VERIFIED` with `key_state` REVOKED/UNKNOWN/None, or returns a status/state pair that disagrees. Also a signer whose `algorithm`/`key_id`/`key_state` differ from what it signs with, or that returns non-bytes. All must give a non-verified result (`PROVIDER_ERROR` or stricter), never `VERIFIED`/`VERIFIED_RETIRED_KEY`. Also the Ed25519 verifier on an ACTIVE→RETIRED→REVOKED rotation of the same key_id.
+  - files: `tests/test_signing_providers.py`; a finding doc only if a case verifies
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_signing_providers.py`
+  - serves: ROADMAP "provider-neutral signed receipts, explicit key lifecycle"; THREAT_MODEL signed-receipt rows; #23 deliverable 3 prep
+  - est: 45 min
+- [ ] T16 - Executable docs, part 2: run the ```python blocks in `docs/PERSISTENCE.md` (3) and `docs/SIGNED_RECEIPTS.md` (2) the same way T11 did. Extend the block-count registry and check that the API names and paths in their prose resolve. Fix docs that contradict the API, or file a finding.
+  - files: `tests/test_docs_examples.py` (extend), the two docs (corrections only)
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_docs_examples.py`; the registry covers all 5 new blocks
+  - serves: #80 direction 6
+  - est: 40 min
+- [ ] T17 - Mutation evidence for T6 and T8. Both recorded "no scratch mutant run". Run 4–6 mutants of `SQLiteStore`/`SQLiteReplayGuard`, each from a scratch `src/` copy outside the repo with the import path confirmed: replay digest not compared, replay row written outside the transaction, version check skipped or loosened, a column dropped on load. Run `tests/test_replay_persistence_model.py` and `tests/test_persistence_schema_v1.py` against each. Every surviving mutant gets a new test in the repo.
+  - files: `tests/test_replay_persistence_model.py` / `tests/test_persistence_schema_v1.py` (additions only, for survivors); the scratch harness stays outside the repo
+  - acceptance: the scratch run reports every mutant killed, and the two test files pass on the real code
+  - serves: ROADMAP "provider/schema migration conformance and fault testing" (evidence quality)
+  - est: 45 min
+- [ ] T18 - Owner decision register: `docs/findings/README.md` lists every pinned-but-undecided item from T4–T13 in one table: F1, F2, S1, S2, V1, V2, V3/V4, the commit-time cycle, WAL on refused open, leaf-row deletion, replay-row loss, surrogate `UnicodeEncodeError`, and the shared plain/bundle replay namespace. Each row gives an ID, proposed severity, options, the reply syntax, and the pytest node IDs that pin current behaviour. A test checks that every node ID is collected and unskipped (reuse the T10 machinery) and that every finding ID in `docs/findings/*.md` has a row.
+  - files: `docs/findings/README.md`, `tests/test_findings_register.py`
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_findings_register.py`
+  - serves: owner review at 07:00; #80 delivery; #23 deliverable 6 prep
+  - est: 35 min
+
 ## Session log
 
 - 2026-12-15 22:00 PLAN — baseline recorded, plan written (T0).
@@ -119,3 +149,4 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
 - 2026-12-16 00:02 EXECUTE — no OWNER comments; T11 done (README/INTEGRATION Python blocks executed and their prose claims checked; no doc contradicted the API).
 - 2026-12-16 00:11 EXECUTE — no OWNER comments; T12 done (signed-envelope single-field mutation properties; non-canonical signature encoding S1 and result-less decision binding S2 pinned; semantics unchanged).
 - 2026-12-16 00:21 EXECUTE — no OWNER comments; T13 done (malformed-input fuzz; found and fixed V0, where empty evidence did not BLOCK under `require_provenance=False`; V1–V4 input-type gaps pinned). All 13 planned tasks are done.
+- 2026-12-16 00:34 EXTEND — no OWNER comments; re-assessed after T13 and appended T14–T18 (ADK adapter failure/stale state, misbehaving signature providers, executable docs part 2, mutation evidence for T6/T8, owner decision register).
