@@ -1,0 +1,685 @@
+{
+  "format": "EvidenceBound EBCJ-1 conformance vectors (edge cases)",
+  "canonicalization_version": "EBCJ-1",
+  "digest_algorithm": "SHA-256",
+  "digest_prefix_template": "evidencebound:<domain>:EBCJ-1\\0",
+  "encoding_note": "This file is ASCII-only; every non-ASCII character is a JSON \\u escape so that invisible or normalizable characters survive editors and transports. Decode it with any conforming JSON parser.",
+  "domains": [
+    "evidence",
+    "checkpoint",
+    "operation"
+  ],
+  "vectors": [
+    {
+      "id": "false",
+      "note": "JSON false.",
+      "value": false,
+      "canonical_utf8": "false",
+      "canonical_hex": "66616c7365",
+      "digests": {
+        "evidence": "64534592d3bb813c6d08bd4ca6f882802417a1ccff253d13563fade3891ceba6",
+        "checkpoint": "19c53c176edd7eaa5f3bd369186dbe065df558dfb7a5318d71fc99883a135a3d",
+        "operation": "085a52be47aaa9fcf718405f637383f1ceaef41f8c8d7e060639497319f4ab8d"
+      }
+    },
+    {
+      "id": "negative-one",
+      "note": "Negative integer.",
+      "value": -1,
+      "canonical_utf8": "-1",
+      "canonical_hex": "2d31",
+      "digests": {
+        "evidence": "229101118bd146d70b1f1549b8412f08d5ce35a08eeadcb98d13cac9a14b77b7",
+        "checkpoint": "64d704fbc8fb7eeb3f6ffa2254b25d4f06c9b742d8ad82f7f6f8c5b9a094143f",
+        "operation": "c92b4b31d1f13ea54c5010b97ac6dac488274cf4b4fa8c2b693a458b4c5412b2"
+      }
+    },
+    {
+      "id": "empty-string",
+      "note": "Empty string.",
+      "value": "",
+      "canonical_utf8": "\"\"",
+      "canonical_hex": "2222",
+      "digests": {
+        "evidence": "93710b2427636a06780291d67675ef87ffcef688e1cc36af3f3332def9cc23af",
+        "checkpoint": "d719c64b8f30d17ce3980a33733ca08bd78f7a4edbf973795fea66109044712d",
+        "operation": "e38d12180f300a86e4036684124e3ce7b2e0ddc89db0c3fff830c06f9911804d"
+      }
+    },
+    {
+      "id": "empty-array",
+      "note": "Empty array.",
+      "value": [],
+      "canonical_utf8": "[]",
+      "canonical_hex": "5b5d",
+      "digests": {
+        "evidence": "4f350abba09500a2989b09a0f0319ebebd5db9be78a4ff1a89f7631f9ea71779",
+        "checkpoint": "f87fd0f802839091ca9f5ff3752f3ff3f3344ebb0bb3310e86d436e181d4c2cb",
+        "operation": "5411acd2961019d2b684eaa909618232a62a45cbc3520a9e6f5f0f3f53204302"
+      }
+    },
+    {
+      "id": "empty-object",
+      "note": "Empty object.",
+      "value": {},
+      "canonical_utf8": "{}",
+      "canonical_hex": "7b7d",
+      "digests": {
+        "evidence": "1d06fec25526d90db2b18b1b1e9c90e9670103503f0692565bff5029edc48ccd",
+        "checkpoint": "28eb355f51fbb487a27a0e75a43e4b35081b526d8cf3cf0483ff53f06d57614d",
+        "operation": "c5cadcd61ee0e454841d347cdb6b57b6b660c1fceb15fb8b24bb68b04241dba0"
+      }
+    },
+    {
+      "id": "empty-key",
+      "note": "Empty-string key and value.",
+      "value": {
+        "": ""
+      },
+      "canonical_utf8": "{\"\":\"\"}",
+      "canonical_hex": "7b22223a22227d",
+      "digests": {
+        "evidence": "fcab177e1ff781d2f20c8e9dcb8e8eb1c08e9658350fe924dbb4340bc15072c6",
+        "checkpoint": "ce01b56c46a525c446620068ee4e6627a0e16096b523463a7467c00f52f17d66",
+        "operation": "efc675979d4f1fa655909ab335c030728efe74ba1a15a5094536d7f6f023f182"
+      }
+    },
+    {
+      "id": "nested-empty",
+      "note": "Empty containers nested in containers.",
+      "value": [
+        [],
+        {},
+        [
+          {}
+        ],
+        {
+          "a": []
+        }
+      ],
+      "canonical_utf8": "[[],{},[{}],{\"a\":[]}]",
+      "canonical_hex": "5b5b5d2c7b7d2c5b7b7d5d2c7b2261223a5b5d7d5d",
+      "digests": {
+        "evidence": "f818fefe488443582bbd0c0ff9e9c4e70d732b06256e5c68456a53dbf3be7d70",
+        "checkpoint": "c3a9322c5853689d401603967600fb1d365599ab64831d6d8e066322761b1806",
+        "operation": "de10367d2434b044aeabc8a8e3de04a60af77b9088047080aae358ec84735323"
+      }
+    },
+    {
+      "id": "array-order-preserved",
+      "note": "Arrays are never sorted.",
+      "value": [
+        3,
+        1,
+        2
+      ],
+      "canonical_utf8": "[3,1,2]",
+      "canonical_hex": "5b332c312c325d",
+      "digests": {
+        "evidence": "5b46fed71db2ca7445a1cdfddca7cc80a20f12ecd3523a1c1dfdc7f64268f6fd",
+        "checkpoint": "fdf990dfb8cc92fcd5a6073e1c95088cfe486e90de3b3cfdee17661b2f362dc3",
+        "operation": "27c328381de5e4c2dfa839901556f5ceaa186d0907db7d4d6fa2253fc54626b9"
+      }
+    },
+    {
+      "id": "bool-int-distinct",
+      "note": "Booleans are not integers.",
+      "value": [
+        true,
+        1,
+        false,
+        0
+      ],
+      "canonical_utf8": "[true,1,false,0]",
+      "canonical_hex": "5b747275652c312c66616c73652c305d",
+      "digests": {
+        "evidence": "d0d8b2c6fbdae7b8344a3b5ac09d4f22df21aa09240645685fcb34779c429e01",
+        "checkpoint": "318e0bbbe8914a824e151f6519534decb7c379c919610a25689b7a64e37ff270",
+        "operation": "92b470e063f43dc29846b96413fe3f8ea204c0db4db261e451c5cdbc905e56f6"
+      }
+    },
+    {
+      "id": "numeric-string",
+      "note": "A string that looks like a number stays a string.",
+      "value": "1.5",
+      "canonical_utf8": "\"1.5\"",
+      "canonical_hex": "22312e3522",
+      "digests": {
+        "evidence": "3a724958c1c457c1c86e6524e664f0d96402dd2ca2afda86a36b524577e319a8",
+        "checkpoint": "d90c094081447a9f42399301c6c61c8358963a05e0a1a83a5f6051ee88307448",
+        "operation": "2a893ca1cd9bddbd73dbc10f755c754d05f00b16b86744e9da244d989d81ca38"
+      }
+    },
+    {
+      "id": "control-short-escapes",
+      "note": "Two-character escapes: \\b \\t \\n \\f \\r.",
+      "value": "\b\t\n\f\r",
+      "canonical_utf8": "\"\\b\\t\\n\\f\\r\"",
+      "canonical_hex": "225c625c745c6e5c665c7222",
+      "digests": {
+        "evidence": "94d0421d390177d75555a9980a8be6bc23ec06952b84ed926aabb276dcc02bf1",
+        "checkpoint": "5ce7f92b6a0d3c4e0942a0f0f928a2b085fcebd44cbb16e6303d9a43d9ff6960",
+        "operation": "00f609328918d4389e9b9fa31cbbedaa2035d2304e75e948abacb147bc85b754"
+      }
+    },
+    {
+      "id": "control-u-escapes",
+      "note": "Other C0 controls use \\u00XX with lowercase hex.",
+      "value": "\u0000\u0001\u000b\u000e\u001f",
+      "canonical_utf8": "\"\\u0000\\u0001\\u000b\\u000e\\u001f\"",
+      "canonical_hex": "225c75303030305c75303030315c75303030625c75303030655c753030316622",
+      "digests": {
+        "evidence": "a770a2e54b1b2875fb5ad56facfe042403819a908a624d30c515b6b9f9a500e7",
+        "checkpoint": "7328c9f3cf8232ad18562cd2de3d380d42548e1da3a453e6934289d006a502b2",
+        "operation": "b895212ddecc4362f6673cf8a8c2fff29df7b31580cb3a36fd5103537ab3c458"
+      }
+    },
+    {
+      "id": "quote-backslash",
+      "note": "Quote and backslash are escaped.",
+      "value": "\"\\",
+      "canonical_utf8": "\"\\\"\\\\\"",
+      "canonical_hex": "225c225c5c22",
+      "digests": {
+        "evidence": "e71d14b7efce8d9218439bb0229a0b743ae98407183a0c6c0bd79d5d909cbdd1",
+        "checkpoint": "2600fec4a6e534c3527c3a24ed96117184d32a5338b624b5ec7a957654ebb467",
+        "operation": "565a66af3c5036b6977045b55f9287ccb9ac06a6114bcab33f7ba4d6b572dd4e"
+      }
+    },
+    {
+      "id": "solidus-not-escaped",
+      "note": "The solidus is never escaped.",
+      "value": "a/b</c>",
+      "canonical_utf8": "\"a/b</c>\"",
+      "canonical_hex": "22612f623c2f633e22",
+      "digests": {
+        "evidence": "531edb839c3b2fbf98a55822bc25df052b1b5010f60734c9dec509d4785e9c34",
+        "checkpoint": "273520c65191ac5995d9302a1b3643060681abef9c9b5b8f1a4fe544d5f79967",
+        "operation": "233315fb0f9ce548b061baa79146695cd63fdc24e33e153b66877537f3f192fc"
+      }
+    },
+    {
+      "id": "del-and-c1-raw",
+      "note": "U+007F and C1 controls are emitted raw (UTF-8), not escaped.",
+      "value": "\u007f\u0080\u0085\u009f",
+      "canonical_utf8": "\"\u007f\u0080\u0085\u009f\"",
+      "canonical_hex": "227fc280c285c29f22",
+      "digests": {
+        "evidence": "facb459f44f8243df877dfac03558aaaef5819453ebe55fbf8d3fd98b92b2ff7",
+        "checkpoint": "44afadb1a4f355880ea41b4afc37ec5da12f19a0d3ea734379ad12f281e37d4f",
+        "operation": "5608f31b0ae09c4fafffe4b27e903567c6f102f3b5c28d2df6d420d1aa4975d5"
+      }
+    },
+    {
+      "id": "line-separators-raw",
+      "note": "U+2028 and U+2029 are emitted raw, not escaped.",
+      "value": "a\u2028b\u2029c",
+      "canonical_utf8": "\"a\u2028b\u2029c\"",
+      "canonical_hex": "2261e280a862e280a96322",
+      "digests": {
+        "evidence": "6cea23ee2343ceb8798bfdad101efbc49a2de69af4cf8014d6fb94d5d37a939f",
+        "checkpoint": "64d33c941253f325e9af361e70ec0a901904a37364effb28f116b9c516101989",
+        "operation": "387d497769fab5037eeffe0d54d08131291acf4a8c9e40a9f70de7fe666c1c58"
+      }
+    },
+    {
+      "id": "bom-raw",
+      "note": "U+FEFF inside a string is emitted raw; output never starts with a BOM.",
+      "value": "\ufeffx",
+      "canonical_utf8": "\"\ufeffx\"",
+      "canonical_hex": "22efbbbf7822",
+      "digests": {
+        "evidence": "c5f153203a2b0e8598e7fce663b2b8ae5b5829a3c719390bbb08b67ea49860bc",
+        "checkpoint": "67c08bd460c7c205c1259e9e262b8d19e394d454443ce987bf6046960a765848",
+        "operation": "186829d311365725386bfd92f2bf5ccd1bbd9a8b6264ccea5d9ea11982b43f6c"
+      }
+    },
+    {
+      "id": "noncharacters-raw",
+      "note": "Unicode noncharacters are valid scalar values and are emitted raw.",
+      "value": "\ufdd0\ufffe\uffff",
+      "canonical_utf8": "\"\ufdd0\ufffe\uffff\"",
+      "canonical_hex": "22efb790efbfbeefbfbf22",
+      "digests": {
+        "evidence": "7a07bfad726427d0e8b05147ddf74dbf3149025b1f121e428db5644acad7b1a2",
+        "checkpoint": "7818c31e3cd4f1b81d8adf319692e7f4d11cdc7c4f20150961ebce934bd8d5bb",
+        "operation": "292b4c0c0390b183722cff036b2c7e0061fc1edfc9e370f7e4f5e7e9f224e245"
+      }
+    },
+    {
+      "id": "non-bmp",
+      "note": "A non-BMP scalar value is 4 UTF-8 bytes, never a \\ud83d\\ude00 escape pair.",
+      "value": "\ud83d\ude00",
+      "canonical_utf8": "\"\ud83d\ude00\"",
+      "canonical_hex": "22f09f988022",
+      "digests": {
+        "evidence": "a0efdecefe393184c4235c66129c71c9f71b2e0ebcfc7ef513554deb713c43a6",
+        "checkpoint": "b0543c1b91e76a6fe7e0719507889e037265b733509f85315ec230df957772f2",
+        "operation": "dd293687980366df445f88ee8bdce6a786b70e49a3e7a64e96a5109f63eadb40"
+      }
+    },
+    {
+      "id": "non-bmp-boundaries",
+      "note": "First and last supplementary-plane scalar values.",
+      "value": "\ud800\udc00\udbff\udfff",
+      "canonical_utf8": "\"\ud800\udc00\udbff\udfff\"",
+      "canonical_hex": "22f0908080f48fbfbf22",
+      "digests": {
+        "evidence": "a68a463b39f8099145e26dde28e833af02e47a31a3bca20761876e0760ab44cd",
+        "checkpoint": "96cd29d4c68c3e4ecc5922560cc913a63b1790cf374820b5955a0dea29badc2a",
+        "operation": "c155b0351b94ce061d8b6ffebe0ee3306263770e4c1460d9239492a1786058d2"
+      }
+    },
+    {
+      "id": "nfc-nfd-keys",
+      "note": "NFC and NFD forms are distinct keys; no normalization. NFD (0x65...) sorts first.",
+      "value": {
+        "\u00e9": "nfc",
+        "e\u0301": "nfd"
+      },
+      "canonical_utf8": "{\"e\u0301\":\"nfd\",\"\u00e9\":\"nfc\"}",
+      "canonical_hex": "7b2265cc81223a226e6664222c22c3a9223a226e6663227d",
+      "digests": {
+        "evidence": "6366ba7ce316b9724222160f660debe2c15a97b904604087e4dfef416209e2ef",
+        "checkpoint": "db395640c87009496e73e5cbd61a84849c1749238da64eaa49464da7db0dc9a9",
+        "operation": "53986171f0d602c967d69d70f90646275dd4ad74629315e524a9710e04d3bda7"
+      }
+    },
+    {
+      "id": "key-order-ascii",
+      "note": "Keys sort by code point: \"\" < \"10\" < \"9\" < \"B\" < \"_\" < \"a\" < \"aa\" < \"b\".",
+      "value": {
+        "b": 1,
+        "B": 2,
+        "10": 3,
+        "9": 4,
+        "": 5,
+        "a": 6,
+        "aa": 7,
+        "_": 8
+      },
+      "canonical_utf8": "{\"\":5,\"10\":3,\"9\":4,\"B\":2,\"_\":8,\"a\":6,\"aa\":7,\"b\":1}",
+      "canonical_hex": "7b22223a352c223130223a332c2239223a342c2242223a322c225f223a382c2261223a362c226161223a372c2262223a317d",
+      "digests": {
+        "evidence": "5b00107f621c9eca4ad9fb32253a199050ffebe1c12cd3d5ced319edeb9b712a",
+        "checkpoint": "24d8260175bbbf1eb89907fef6acfb1aea1d137f44c33ab04ea3bdd561946061",
+        "operation": "4240db3611e63abcfd7502f6de832ebcfae29042f621352bb4e80b6373386d60"
+      }
+    },
+    {
+      "id": "key-order-prefix-nul",
+      "note": "A key sorts before any key it is a strict prefix of, even \"a\\u0000\".",
+      "value": {
+        "a\u0000": 1,
+        "a": 2
+      },
+      "canonical_utf8": "{\"a\":2,\"a\\u0000\":1}",
+      "canonical_hex": "7b2261223a322c22615c7530303030223a317d",
+      "digests": {
+        "evidence": "c5edd34dd7d4e8e7ab31742e982ae25ef3ea7bb7232502fd0ae9f9b0a0d5306b",
+        "checkpoint": "49040a54dbe695b489601421d6c3ab8df74ebe00dd31d9db96b99423734ab9f5",
+        "operation": "73034b6e2a7e75c0ef581231403a12bc07bf2949e2cf28e779befe25656d59e3"
+      }
+    },
+    {
+      "id": "key-order-codepoint-not-utf16",
+      "note": "Code-point order puts U+FF61 before U+1F600. UTF-16 order (as in RFC 8785/JCS) would reverse them.",
+      "value": {
+        "\uff61": 1,
+        "\ud83d\ude00": 2
+      },
+      "canonical_utf8": "{\"\uff61\":1,\"\ud83d\ude00\":2}",
+      "canonical_hex": "7b22efbda1223a312c22f09f9880223a327d",
+      "digests": {
+        "evidence": "fe5bef7f1790356a207787ff449cea730fab515299430a740ff2efe429540078",
+        "checkpoint": "2f273d588787a15fdf7086930236b317b4a1865e7f79430c4f270141d9ffa6e5",
+        "operation": "3bdd49f204aef998b1ae9aaa86b8442eeeb4c0b1b7f0f4e855044689e2de8559"
+      }
+    },
+    {
+      "id": "key-escapes",
+      "note": "Keys are escaped exactly like string values and sorted by unescaped code point.",
+      "value": {
+        "\n": 1,
+        "\"": 2,
+        "\\": 3,
+        "\u001f": 4
+      },
+      "canonical_utf8": "{\"\\n\":1,\"\\u001f\":4,\"\\\"\":2,\"\\\\\":3}",
+      "canonical_hex": "7b225c6e223a312c225c7530303166223a342c225c22223a322c225c5c223a337d",
+      "digests": {
+        "evidence": "8a1d6e24c7da1df1d405b8a2d219208d83c9729f2ef02265850d9f46708bfd31",
+        "checkpoint": "204884e4e1ab6848cb1a0e42d675e87765277ea7d62577af85cfaf76c4ff11a1",
+        "operation": "84bcf29a8db5a9a70fe74d86542394a29f6791c618fbf8e3bd3ca8e25a2c6ff0"
+      }
+    },
+    {
+      "id": "deep-array-64",
+      "note": "64 nested arrays.",
+      "value": [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [
+                                        [
+                                          [
+                                            [
+                                              [
+                                                [
+                                                  [
+                                                    [
+                                                      [
+                                                        [
+                                                          [
+                                                            [
+                                                              [
+                                                                [
+                                                                  [
+                                                                    [
+                                                                      [
+                                                                        [
+                                                                          [
+                                                                            [
+                                                                              [
+                                                                                [
+                                                                                  [
+                                                                                    [
+                                                                                      [
+                                                                                        [
+                                                                                          [
+                                                                                            [
+                                                                                              [
+                                                                                                [
+                                                                                                  [
+                                                                                                    [
+                                                                                                      [
+                                                                                                        [
+                                                                                                          [
+                                                                                                            [
+                                                                                                              [
+                                                                                                                [
+                                                                                                                  [
+                                                                                                                    [
+                                                                                                                      [
+                                                                                                                        [
+                                                                                                                          [
+                                                                                                                            [
+                                                                                                                              [
+                                                                                                                                [
+                                                                                                                                  [
+                                                                                                                                    [
+                                                                                                                                      0
+                                                                                                                                    ]
+                                                                                                                                  ]
+                                                                                                                                ]
+                                                                                                                              ]
+                                                                                                                            ]
+                                                                                                                          ]
+                                                                                                                        ]
+                                                                                                                      ]
+                                                                                                                    ]
+                                                                                                                  ]
+                                                                                                                ]
+                                                                                                              ]
+                                                                                                            ]
+                                                                                                          ]
+                                                                                                        ]
+                                                                                                      ]
+                                                                                                    ]
+                                                                                                  ]
+                                                                                                ]
+                                                                                              ]
+                                                                                            ]
+                                                                                          ]
+                                                                                        ]
+                                                                                      ]
+                                                                                    ]
+                                                                                  ]
+                                                                                ]
+                                                                              ]
+                                                                            ]
+                                                                          ]
+                                                                        ]
+                                                                      ]
+                                                                    ]
+                                                                  ]
+                                                                ]
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "canonical_utf8": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "canonical_hex": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b305d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+      "digests": {
+        "evidence": "b2e8a5921e617c6bbcbd6bde13a1edb6716ea5b8644c8cdd3c84e3c4ca9ff589",
+        "checkpoint": "9b974685d24781d9e017c0ad0099f93aa66bc1f70b72a632928e5d568e35277f",
+        "operation": "4ccf86696d5dc362493dfb69964acb4d6ef555b3eb186caae41f7dfcd06dd731"
+      }
+    },
+    {
+      "id": "deep-object-32",
+      "note": "32 nested objects.",
+      "value": {
+        "a": {
+          "a": {
+            "a": {
+              "a": {
+                "a": {
+                  "a": {
+                    "a": {
+                      "a": {
+                        "a": {
+                          "a": {
+                            "a": {
+                              "a": {
+                                "a": {
+                                  "a": {
+                                    "a": {
+                                      "a": {
+                                        "a": {
+                                          "a": {
+                                            "a": {
+                                              "a": {
+                                                "a": {
+                                                  "a": {
+                                                    "a": {
+                                                      "a": {
+                                                        "a": {
+                                                          "a": {
+                                                            "a": {
+                                                              "a": {
+                                                                "a": {
+                                                                  "a": {
+                                                                    "a": {
+                                                                      "a": "leaf"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "canonical_utf8": "{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":{\"a\":\"leaf\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}",
+      "canonical_hex": "7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a7b2261223a226c656166227d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d",
+      "digests": {
+        "evidence": "af3cab1277cdca68e29880fa3b28d18fb506bde6c505cdcf9dcd7f75c6a569c3",
+        "checkpoint": "4e68c273bd3fbdde170fffd5fad7b1b5547834bd2a0c29eb21ccda220148eef3",
+        "operation": "68318c93939bfce6bb01176896576d150fc8d3275728395c84d63afe3bf4ee9c"
+      }
+    },
+    {
+      "id": "int-2p53",
+      "note": "2^53: the last integer every IEEE-754 double runtime represents exactly together with its neighbour.",
+      "value": 9007199254740992,
+      "canonical_utf8": "9007199254740992",
+      "canonical_hex": "39303037313939323534373430393932",
+      "digests": {
+        "evidence": "12f6d50bf907e6d99e09b09f6f029506cd7d3d5bd26eb3fbb2b5df1ed66dfe2f",
+        "checkpoint": "cea65791a5ecc9f98e741aff73e55cd8b88a5e50f0a77204f791078a31c360a0",
+        "operation": "73dc3e0ae052bc1a18e69cdda935b72a67da9651d3a73ee4601f90613a987029"
+      }
+    },
+    {
+      "id": "int-2p53-plus-1",
+      "note": "2^53+1: not representable as a double; must not be rounded.",
+      "value": 9007199254740993,
+      "canonical_utf8": "9007199254740993",
+      "canonical_hex": "39303037313939323534373430393933",
+      "digests": {
+        "evidence": "520fea4f3950ad941f3194c99865d4ce0ab099482dd16452ad1cc488fd91cdec",
+        "checkpoint": "318a567938d5a1e87db6647a552b6b5ced6c677014d8e89a7367367a0fdda16f",
+        "operation": "2468aba390ace4cc43e33ba21c2d618a3d3789969c2aad931a8bf6e12c9c5c44"
+      }
+    },
+    {
+      "id": "int-neg-2p53-minus-1",
+      "note": "-(2^53+1).",
+      "value": -9007199254740993,
+      "canonical_utf8": "-9007199254740993",
+      "canonical_hex": "2d39303037313939323534373430393933",
+      "digests": {
+        "evidence": "94eb288e0abdd2b6c5c678c7f1c1f75683da33428e7e1fca130d83445d94974a",
+        "checkpoint": "08ddb1a14884f613d72d437d1a8fa56db3548fb5da8ac6b42aef5255e8c13fb8",
+        "operation": "3743a3d15ace84afa75e10e4db9d728d2d2f466e26d4b10e46f86fc282ca16de"
+      }
+    },
+    {
+      "id": "int-2p63-minus-1",
+      "note": "Max signed 64-bit.",
+      "value": 9223372036854775807,
+      "canonical_utf8": "9223372036854775807",
+      "canonical_hex": "39323233333732303336383534373735383037",
+      "digests": {
+        "evidence": "369b64af7e4761c0c7d2f022d7263f0c9605563ddb0b4a2b03e296deb65f2756",
+        "checkpoint": "c6f4b12258b187550db087da072ecce6f04fba445f377b87b1d5b29230eea926",
+        "operation": "29f3dff69f56888c28dee70f95cfe040ee3270ca928f7240f713e81c975bed52"
+      }
+    },
+    {
+      "id": "int-neg-2p63",
+      "note": "Min signed 64-bit.",
+      "value": -9223372036854775808,
+      "canonical_utf8": "-9223372036854775808",
+      "canonical_hex": "2d39323233333732303336383534373735383038",
+      "digests": {
+        "evidence": "8c9ee10d0769500b816ea22318d0e92c19c7a57e107acbaf59c57c42aa5eec9b",
+        "checkpoint": "b6532bec82536a0c1d1b5b0e1aefc7e2e01eb4a9541a20a1208b8d89fc7c5fe0",
+        "operation": "9b542e62bddb329b1cef300be02e8b4b232309cee90d011ca3f9e0b6d6b9fb17"
+      }
+    },
+    {
+      "id": "int-2p64",
+      "note": "2^64: beyond unsigned 64-bit.",
+      "value": 18446744073709551616,
+      "canonical_utf8": "18446744073709551616",
+      "canonical_hex": "3138343436373434303733373039353531363136",
+      "digests": {
+        "evidence": "29369a4c1da826e24c636e17a718e8f192cf8de1f53005ff352fbc9d2ad8f683",
+        "checkpoint": "a4b4220225e93fca6df3e441c1668b7ca866e59ffec2a858a5fc1c6a0c281e04",
+        "operation": "61eed0d8cec3213596934726d598165993cd5c18a77d103b330cb13ae7b33349"
+      }
+    },
+    {
+      "id": "int-10p30",
+      "note": "A 31-digit integer.",
+      "value": 1000000000000000000000000000000,
+      "canonical_utf8": "1000000000000000000000000000000",
+      "canonical_hex": "31303030303030303030303030303030303030303030303030303030303030",
+      "digests": {
+        "evidence": "bc7ae6ac20419c76b99b98a55e943d8c0520d4da547ec27203a1e9d0d0f450b4",
+        "checkpoint": "62c9855abb51f256b1f76caf5baa7a3c61c642fcdaa0fec3e183b3b43e742d21",
+        "operation": "d50ad4cdb44cb475d8080fc7e10dd9f854797e4a1de01078faaf7b3134b80385"
+      }
+    },
+    {
+      "id": "mixed-document",
+      "note": "A realistic mixed document.",
+      "value": {
+        "evidence": [
+          {
+            "id": "e-1",
+            "payload": {
+              "temp_c": -3,
+              "ok": true,
+              "note": null
+            }
+          }
+        ],
+        "tags": [
+          "\u00fc",
+          "u\u0308"
+        ],
+        "count": 0
+      },
+      "canonical_utf8": "{\"count\":0,\"evidence\":[{\"id\":\"e-1\",\"payload\":{\"note\":null,\"ok\":true,\"temp_c\":-3}}],\"tags\":[\"\u00fc\",\"u\u0308\"]}",
+      "canonical_hex": "7b22636f756e74223a302c2265766964656e6365223a5b7b226964223a22652d31222c227061796c6f6164223a7b226e6f7465223a6e756c6c2c226f6b223a747275652c2274656d705f63223a2d337d7d5d2c2274616773223a5b22c3bc222c2275cc88225d7d",
+      "digests": {
+        "evidence": "5ea20b7d8e44d86365ea17ac8061fd4dd06c18803514c15ef968401a9937f1ce",
+        "checkpoint": "c3b5bb46dc94b997c0819bda1d0fbb35446e69e6aef04e55972cf129f132aad7",
+        "operation": "e46f398b9bef88ed181f7c1098bbb1db6bc76d2838e783722115f099d1a4289f"
+      }
+    }
+  ]
+}

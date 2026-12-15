@@ -1,5 +1,12 @@
+import ast
+import functools
+import hashlib
+import importlib.util
 import json
 import re
+import shutil
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -25,6 +32,13 @@ from evidencebound import (
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "conformance" / "EBCJ-1" / "vectors.json"
 INVALID = ROOT / "conformance" / "EBCJ-1" / "invalid-python.json"
+EBCJ1_DIR = ROOT / "conformance" / "EBCJ-1"
+EDGE_CORPUS = EBCJ1_DIR / "vectors-edge.json"
+INVALID_JSON = EBCJ1_DIR / "invalid-json.json"
+CHECKER = EBCJ1_DIR / "check_vectors.py"
+# Content pin of the original 10-vector corpus (SHA-256 of its EBCJ-1 bytes).
+# Existing EBCJ-1 vectors must never change; new cases go in vectors-edge.json.
+ORIGINAL_CORPUS_PIN = "1d97cb57447aefa0b0122902634dfd8928d4ba9b6b36eb402baa9c8cbbca5cda"
 PROPERTY_SETTINGS = settings(max_examples=80, deadline=None, derandomize=True)
 TEXT = st.text(alphabet=st.characters(blacklist_categories=("Cs",)), max_size=16)
 SCALAR = st.one_of(st.none(), st.booleans(), st.integers(-10**12, 10**12), TEXT)
@@ -97,6 +111,220 @@ def test_python_invalid_input_corpus_fails_closed():
             match=re.escape(case["reason_contains"]),
         ):
             canonical_bytes(values[case["id"]])
+
+
+@functools.cache
+def _load_checker():
+    spec = importlib.util.spec_from_file_location("ebcj1_check_vectors", CHECKER)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_original_ebcj1_vectors_are_unchanged():
+    corpus = json.loads(CORPUS.read_text(encoding="utf-8"))
+    assert len(corpus["vectors"]) == 10
+    assert hashlib.sha256(canonical_bytes(corpus)).hexdigest() == ORIGINAL_CORPUS_PIN
+
+
+def test_edge_ebcj1_vectors_match_production_implementation():
+    corpus = json.loads(EDGE_CORPUS.read_text(encoding="ascii"))
+    original = json.loads(CORPUS.read_text(encoding="utf-8"))
+    assert corpus["canonicalization_version"] == "EBCJ-1"
+    assert corpus["digest_algorithm"] == "SHA-256"
+    assert corpus["domains"] == original["domains"]
+    ids = [vector["id"] for vector in corpus["vectors"]]
+    assert len(ids) == len(set(ids))
+    assert not set(ids) & {vector["id"] for vector in original["vectors"]}
+
+    for vector in corpus["vectors"]:
+        encoded = canonical_bytes(vector["value"])
+        assert encoded.decode("utf-8") == vector["canonical_utf8"], vector["id"]
+        assert encoded.hex() == vector["canonical_hex"], vector["id"]
+        for domain in corpus["domains"]:
+            assert digest(vector["value"], domain=domain) == vector["digests"][domain]
+
+    by_id = {vector["id"]: vector for vector in corpus["vectors"]}
+    # Code-point key order, not UTF-16 order (RFC 8785/JCS would reverse these).
+    assert by_id["key-order-codepoint-not-utf16"]["canonical_utf8"].index(
+        "｡"
+    ) < by_id["key-order-codepoint-not-utf16"]["canonical_utf8"].index("\U0001f600")
+    # No escaping beyond the C0 controls, quote and backslash.
+    for raw in (" ", " ", "\x7f", "﻿", "/"):
+        assert any(raw in vector["canonical_utf8"] for vector in corpus["vectors"])
+    assert not by_id["bom-raw"]["canonical_hex"].startswith("efbbbf")
+    # Integers beyond IEEE-754 double precision are emitted exactly.
+    assert by_id["int-2p53-plus-1"]["canonical_utf8"] == "9007199254740993"
+
+
+# What the Python reference stack does with each language-neutral invalid JSON text
+# when an integrator decodes it with stdlib ``json.loads`` (default options) and
+# passes the result to ``canonical_bytes``. PINNED observations, not requirements:
+# * duplicate keys are not detected: stdlib ``json`` keeps the last value, so the
+#   integrator's parser, not EBCJ-1 canonicalization, must reject them;
+# * NaN/Infinity are accepted by stdlib ``json`` but then fail as floats;
+# * lone surrogates fail with ``UnicodeEncodeError`` from UTF-8 encoding, not with
+#   ``CanonicalizationError``. Both are ``ValueError`` subclasses, so the call still
+#   fails closed, but a caller catching only ``CanonicalizationError`` will not
+#   catch it.
+PYTHON_STDLIB_OUTCOME = {
+    "duplicate-key": "accepted-last-wins",
+    "duplicate-key-same-value": "accepted-last-wins",
+    "nan": "CanonicalizationError",
+    "infinity": "CanonicalizationError",
+    "negative-infinity": "CanonicalizationError",
+    "trailing-comma": "JSONDecodeError",
+    "leading-zero": "JSONDecodeError",
+    "single-quotes": "JSONDecodeError",
+    "unterminated-string": "JSONDecodeError",
+    "raw-control-in-string": "JSONDecodeError",
+    "fraction": "CanonicalizationError",
+    "integral-fraction": "CanonicalizationError",
+    "exponent": "CanonicalizationError",
+    "negative-zero-fraction": "CanonicalizationError",
+    "zero-exponent": "CanonicalizationError",
+    "overflow-exponent": "CanonicalizationError",
+    "nested-fraction": "CanonicalizationError",
+    "lone-high-surrogate": "UnicodeEncodeError",
+    "lone-low-surrogate": "UnicodeEncodeError",
+    "reversed-surrogate-pair": "UnicodeEncodeError",
+    "surrogate-in-key": "UnicodeEncodeError",
+}
+
+
+def test_invalid_json_corpus_python_reference_outcomes_are_pinned():
+    invalid = json.loads(INVALID_JSON.read_text(encoding="ascii"))
+    assert invalid["canonicalization_version"] == "EBCJ-1"
+    cases = {case["id"]: case for case in invalid["cases"]}
+    assert len(cases) == len(invalid["cases"])
+    assert set(cases) == set(PYTHON_STDLIB_OUTCOME)
+
+    for case_id, case in cases.items():
+        assert case["stage"] in invalid["stages"]
+        expected = PYTHON_STDLIB_OUTCOME[case_id]
+        try:
+            value = json.loads(case["json_text"])
+        except json.JSONDecodeError:
+            assert expected == "JSONDecodeError", case_id
+            assert case["stage"] == "parse", case_id
+            continue
+        try:
+            canonical_bytes(value)
+        except CanonicalizationError:
+            assert expected == "CanonicalizationError", case_id
+            continue
+        except UnicodeEncodeError:
+            assert expected == "UnicodeEncodeError", case_id
+            assert case["reason"] == "lone-surrogate", case_id
+            continue
+        assert expected == "accepted-last-wins", case_id
+        assert case["reason"] == "duplicate-key", case_id
+
+
+def test_every_canonicalize_stage_case_fails_closed_in_production():
+    invalid = json.loads(INVALID_JSON.read_text(encoding="ascii"))
+    for case in invalid["cases"]:
+        if case["stage"] != "canonicalize":
+            continue
+        with pytest.raises(ValueError):
+            canonical_bytes(json.loads(case["json_text"]))
+
+
+def test_standalone_checker_imports_only_the_standard_library():
+    tree = ast.parse(CHECKER.read_text(encoding="utf-8"))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            assert node.level == 0
+            imported.add((node.module or "").split(".")[0])
+    assert imported <= {"__future__", "hashlib", "json", "sys", "pathlib", "typing"}
+    names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    assert not names & {"__import__", "exec", "eval"}
+
+
+def _run_checker(directory: Path, cwd: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-I", str(directory / "check_vectors.py")],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+
+def test_standalone_checker_passes_from_outside_the_repository(tmp_path):
+    result = _run_checker(EBCJ1_DIR, tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.stdout.strip() == "EBCJ1_VECTORS_PASS"
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "original-digest",
+        "edge-hex",
+        "edge-utf8",
+        "edge-key-order",
+        "invalid-accepted",
+        "invalid-wrong-stage",
+    ],
+)
+def test_standalone_checker_detects_corpus_corruption(tmp_path, mutation):
+    copy = tmp_path / "EBCJ-1"
+    shutil.copytree(EBCJ1_DIR, copy, ignore=shutil.ignore_patterns("__pycache__"))
+    if mutation == "original-digest":
+        path = copy / "vectors.json"
+        corpus = json.loads(path.read_text(encoding="utf-8"))
+        old = corpus["vectors"][0]["digests"]["evidence"]
+        corpus["vectors"][0]["digests"]["evidence"] = ("0" if old[0] != "0" else "1") + old[1:]
+    elif mutation.startswith("edge"):
+        path = copy / "vectors-edge.json"
+        corpus = json.loads(path.read_text(encoding="ascii"))
+        by_id = {vector["id"]: vector for vector in corpus["vectors"]}
+        if mutation == "edge-hex":
+            vector = by_id["int-2p53-plus-1"]
+            vector["canonical_hex"] = vector["canonical_hex"][:-2] + "32"
+        elif mutation == "edge-utf8":
+            by_id["line-separators-raw"]["canonical_utf8"] = '"a\\u2028b\\u2029c"'
+        else:
+            vector = by_id["key-order-codepoint-not-utf16"]
+            reordered = '{"\U0001f600":2,"｡":1}'
+            vector["canonical_utf8"] = reordered
+            vector["canonical_hex"] = reordered.encode("utf-8").hex()
+    else:
+        path = copy / "invalid-json.json"
+        corpus = json.loads(path.read_text(encoding="ascii"))
+        if mutation == "invalid-accepted":
+            corpus["cases"][0]["json_text"] = '{"a":1}'
+        else:
+            corpus["cases"][-1]["stage"] = "parse"
+    path.write_text(json.dumps(corpus, ensure_ascii=False), encoding="utf-8")
+
+    result = _run_checker(copy, tmp_path)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "FAIL " in result.stdout
+    assert result.stdout.strip().endswith("EBCJ1_VECTORS_FAIL")
+
+
+@PROPERTY_SETTINGS
+@given(JSON_VALUE)
+def test_independent_checker_implementation_agrees_with_production(value):
+    checker = _load_checker()
+    assert checker.canonical_bytes(value) == canonical_bytes(value)
+    for domain in ("evidence", "checkpoint", "operation", "verification"):
+        assert checker.domain_digest(value, domain) == digest(value, domain=domain)
+
+
+@PROPERTY_SETTINGS
+@given(JSON_VALUE)
+def test_production_canonical_text_parses_strictly(value):
+    checker = _load_checker()
+    encoded = canonical_bytes(value).decode("utf-8")
+    assert checker.canonical_bytes(checker.strict_loads(encoded)) == canonical_bytes(value)
 
 
 @PROPERTY_SETTINGS
