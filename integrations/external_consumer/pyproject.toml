@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eb-external-consumer"
+version = "0.0.0"
+description = "Maintainer-authored clean-room consumer of the public evidencebound-core API (test fixture, not independent adoption)."
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["evidencebound-core"]
+
+[project.scripts]
+eb-external-consumer = "eb_external_consumer.scenario:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

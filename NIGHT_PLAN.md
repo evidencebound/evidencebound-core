@@ -24,11 +24,12 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
 
 ## Subtasks (ranked by value; one per session, each ≤ 60 min)
 
-- [ ] T1 - Clean-room external-consumer package (part 1 of #22): independently packaged consumer that uses only public APIs and owns a thin custom adapter
+- [x] T1 - Clean-room external-consumer package (part 1 of #22): independently packaged consumer that uses only public APIs and owns a thin custom adapter
   - files: `integrations/external_consumer/pyproject.toml`, `integrations/external_consumer/src/eb_external_consumer/{__init__,adapter,scenario}.py`, `tests/test_external_consumer_contract.py`
   - acceptance: `.venv/Scripts/python -m pytest tests/test_external_consumer_contract.py` — AST guard proves consumer imports only names in `evidencebound.__all__` / documented provider modules; scenario (checkpoint → verify → persist/reopen SQLite → invalidate one → reusable/recompute/blocked plan → consequential BLOCK until path re-verification → ALLOW) passes, run as subprocess with cwd outside repo
   - serves: ROADMAP "clean-room external-consumer fixture"; #22 criteria 2–4
   - est: 55 min
+  - evidence (2026-12-15 ~22:30): `.venv/Scripts/python -m pytest tests/test_external_consumer_contract.py` → `12 passed`; full suite `164 passed`; ruff/mypy/golden/IP-boundary green. Part 1 runs the consumer from source with `PYTHONPATH=<consumer src>;<repo src>` and cwd outside the repo; wheel + fresh venv is T2. Strict mypy on the consumer package was not run (not a configured gate).
 - [ ] T2 - Clean-room wheel runner + CI gate (part 2 of #22): build wheel, fresh venv, install wheel + consumer, `pip check`, unset PYTHONPATH, run from outside repo
   - files: `tools/run_external_consumer.py`, `.github/workflows/ci.yml` (new `external-consumer` job, non-release), `docs/INTEGRATION.md` (section: what this proves / maintainer-authored ≠ independent adoption), `README.md` one line
   - acceptance: `.venv/Scripts/python tools/run_external_consumer.py` prints `EXTERNAL_CONSUMER_PASS` and asserts installed `evidencebound.__file__` is under the fresh venv `site-packages`; all 5 gates green
@@ -93,3 +94,4 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
 ## Session log
 
 - 2026-12-15 22:00 PLAN — baseline recorded, plan written (T0).
+- 2026-12-15 22:05 EXECUTE — no OWNER comments; T1 done (consumer package + contract tests).
