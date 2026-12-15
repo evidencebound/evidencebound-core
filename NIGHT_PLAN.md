@@ -42,11 +42,12 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
   - serves: ROADMAP "formal state-machine/model for invalidation/recovery"; #80 direction 2
   - est: 60 min
   - evidence (2026-12-15 ~22:25): `.venv/Scripts/python -m pytest tests/test_recovery_model.py` → `8 passed` (~54 s); full suite `174 passed`; ruff/mypy/golden/IP-boundary green. No divergence found between implementation and model. Scope trim: all 6 states (adds ALLOW-wrong-id) are swept exhaustively on ≤3 nodes; 4-node graphs sweep {absent, ALLOW-bound, ALLOW-unbound} only, because the real receipt-binding check costs ~1 ms (the 5-state 4-node sweep passed once in 190 s and was cut for suite time). The gate is exhaustive on ≤3 nodes; the machine covers ≤7 nodes. The model follows SPEC §7 gate wording, so ALLOW-unbound re-verification is accepted (T4 input). A scratch mutation run (outside the repo) confirmed that "skip receipt binding" and "non-path requirements" mutants are both caught. Strict mypy is not run on `tests/` (not a configured gate).
-- [ ] T4 - Recovery-gate findings record: pin the two observations above with explicit tests and a written finding with owner decision options (no semantic change without OWNER approval)
+- [x] T4 - Recovery-gate findings record: pin the two observations above with explicit tests and a written finding with owner decision options (no semantic change without OWNER approval)
   - files: `docs/findings/2026-12-16-recovery-gate.md`, `tests/test_recovery_gate_findings.py`
   - acceptance: `.venv/Scripts/python -m pytest tests/test_recovery_gate_findings.py` — tests reproduce (a) unbound/forged ALLOW re-verification result accepted by `action_after_recovery`, (b) reusable descendant with non-reusable ancestor; finding doc lists severity, reproduction, remediation options
   - serves: #80 directions 2 and 5; #23 deliverable 6 (graph/recovery correctness) prep
   - est: 40 min
+  - evidence (2026-12-15 ~22:40): `.venv/Scripts/python -m pytest tests/test_recovery_gate_findings.py` → `11 passed`; full suite `185 passed`; ruff/mypy/golden/IP-boundary green. F1 (gate ignores receipt binding: unrelated-payload and `action`-rewritten results both open it) and F2 (reusable descendant while ancestor is absent/BLOCK/REVIEW/unbound) are pinned as current behaviour. Proposed severity medium for both, owner to confirm. Options F1-A/B/C and F2-A/B/C are in the finding. No trust-semantics change made. A context test shows a naive "bind to the planning graph" fix would also reject honest results for rebuilt checkpoints.
 - [ ] T5 - SQLite fault injection matrix: every `SQLiteCrashPoint` × bundle shape (with/without replay, with dependencies) × reopen, plus post-commit per-field corruption of every trust-bearing column
   - files: `tests/test_persistence_faults.py`
   - acceptance: `.venv/Scripts/python -m pytest tests/test_persistence_faults.py` — pre-commit crash leaves zero rows in all tables; post-commit corruption of any single field yields `PersistenceIntegrityError`/`UnsupportedPersistenceSchema` or a non-ALLOW result, never a reusable ALLOW
@@ -99,3 +100,4 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
 - 2026-12-15 22:05 EXECUTE — no OWNER comments; T1 done (consumer package + contract tests).
 - 2026-12-15 22:09 EXECUTE — no OWNER comments; T2 done (wheel runner + `external-consumer` CI job + docs).
 - 2026-12-15 22:14 EXECUTE — no OWNER comments; T3 done (SPEC §6–7 reference model + exhaustive/stateful equivalence tests).
+- 2026-12-15 22:26 EXECUTE — no OWNER comments; T4 done (recovery-gate finding F1/F2 + pinning tests; semantics unchanged).
