@@ -9,15 +9,18 @@ packaged project. These tests prove two things:
 * its end-to-end scenario passes when run as a subprocess whose cwd is outside
   the repository.
 
-Building a wheel and installing into a fresh venv is part 2 (T2).
+Building wheels and installing them into a fresh venv is done by
+``tools/run_external_consumer.py`` (part 2), which CI runs as its own job.
 """
 from __future__ import annotations
 
 import ast
+import importlib.util
 import json
 import os
 import subprocess
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -35,6 +38,20 @@ DOCUMENTED_PROVIDERS: dict[str, frozenset[str]] = {
     "evidencebound.providers.sqlite": frozenset({"SQLiteStore"}),
 }
 PUBLIC_NAMES = frozenset(evidencebound.__all__)
+EXPECTED_SUMMARY: dict[str, object] = {
+    "recompute": ["analysis", "decision"],
+    "reusable": ["source", "report"],
+    "requires_verification": [],
+    "blocked": ["decision"],
+    "gates": {
+        "report_reusable": "ALLOW",
+        "decision_no_reverification": "BLOCK",
+        "decision_only_analysis": "BLOCK",
+        "decision_wrong_id_binding": "BLOCK",
+        "decision_full_path": "ALLOW",
+        "unknown_step": "BLOCK",
+    },
+}
 
 
 def _consumer_modules() -> list[Path]:
@@ -145,20 +162,7 @@ def test_scenario_passes_as_subprocess_outside_repo(tmp_path: Path) -> None:
     lines = proc.stdout.strip().splitlines()
     assert lines[-1] == "EXTERNAL_CONSUMER_SCENARIO_PASS"
     summary = json.loads(lines[-2])
-    assert summary == {
-        "recompute": ["analysis", "decision"],
-        "reusable": ["source", "report"],
-        "requires_verification": [],
-        "blocked": ["decision"],
-        "gates": {
-            "report_reusable": "ALLOW",
-            "decision_no_reverification": "BLOCK",
-            "decision_only_analysis": "BLOCK",
-            "decision_wrong_id_binding": "BLOCK",
-            "decision_full_path": "ALLOW",
-            "unknown_step": "BLOCK",
-        },
-    }
+    assert summary == EXPECTED_SUMMARY
     assert db.is_file()
 
 
@@ -166,3 +170,25 @@ def test_scenario_default_temp_db(tmp_path: Path) -> None:
     proc = _run_consumer(tmp_path)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert proc.stdout.strip().splitlines()[-1] == "EXTERNAL_CONSUMER_SCENARIO_PASS"
+
+
+def _load_wheel_runner() -> types.ModuleType:
+    path = REPO / "tools" / "run_external_consumer.py"
+    spec = importlib.util.spec_from_file_location("run_external_consumer", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_wheel_runner_refuses_workspace_inside_repo() -> None:
+    runner = _load_wheel_runner()
+    with pytest.raises(runner.RunnerError, match="outside the repository"):
+        runner.run(REPO / "build" / "never-created")
+    assert not (REPO / "build" / "never-created").exists()
+
+
+def test_wheel_runner_expects_same_summary_as_contract() -> None:
+    runner = _load_wheel_runner()
+    assert runner.EXPECTED_SUMMARY == EXPECTED_SUMMARY
+    assert runner.PASS_MARKER == "EXTERNAL_CONSUMER_PASS"

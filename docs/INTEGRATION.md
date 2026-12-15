@@ -13,6 +13,22 @@ Keep business/model code unchanged. At a boundary where an output becomes reusab
 
 The `run_guarded` helper demonstrates the thinnest callable adapter.
 
+## Clean-room external consumer
+
+`integrations/external_consumer/` is a separately packaged consumer (`eb-external-consumer`) with its own thin adapter. It imports only names in `evidencebound.__all__` plus `evidencebound.providers.sqlite.SQLiteStore`; an AST guard in `tests/test_external_consumer_contract.py` enforces this. Its scenario verifies a four-step graph, persists it to SQLite, reopens the store, invalidates one step, checks the reusable/recompute/blocked plan from durable state, and checks that the consequential gate stays `BLOCK` until the whole affected path is re-verified.
+
+`python tools/run_external_consumer.py` runs it the way an outside user would:
+
+1. builds wheels for `evidencebound-core` and the consumer from a minimal copy of the sources, outside the repository;
+2. creates a fresh virtual environment and installs both wheels with `pip install --no-index --find-links` (nothing from an index, nothing from the checkout);
+3. runs `pip check`;
+4. with `PYTHONPATH` removed and the working directory outside the repository, asserts that `evidencebound` and `eb_external_consumer` are imported from the fresh venv's `site-packages` and that no repository path is on `sys.path`;
+5. runs the scenario with `python -I -m eb_external_consumer.scenario` and through the installed `eb-external-consumer` console script.
+
+It prints `EXTERNAL_CONSUMER_PASS` on success. The `external-consumer` CI job runs it on every push and pull request.
+
+What this proves: the published public API, as installed from a wheel, is enough to build a working adapter outside this repository. What it does not prove: independent adoption. The consumer is maintainer-authored, so it shares the maintainers' understanding of the API and cannot reveal misunderstandings a third party would have.
+
 ## Multi-agent systems
 
 Use checkpoint IDs as dependency edges. EvidenceBound does not schedule agents. Your orchestrator owns execution; EvidenceBound owns deterministic dependency/trust calculations.

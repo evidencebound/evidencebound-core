@@ -30,11 +30,12 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
   - serves: ROADMAP "clean-room external-consumer fixture"; #22 criteria 2–4
   - est: 55 min
   - evidence (2026-12-15 ~22:30): `.venv/Scripts/python -m pytest tests/test_external_consumer_contract.py` → `12 passed`; full suite `164 passed`; ruff/mypy/golden/IP-boundary green. Part 1 runs the consumer from source with `PYTHONPATH=<consumer src>;<repo src>` and cwd outside the repo; wheel + fresh venv is T2. Strict mypy on the consumer package was not run (not a configured gate).
-- [ ] T2 - Clean-room wheel runner + CI gate (part 2 of #22): build wheel, fresh venv, install wheel + consumer, `pip check`, unset PYTHONPATH, run from outside repo
+- [x] T2 - Clean-room wheel runner + CI gate (part 2 of #22): build wheel, fresh venv, install wheel + consumer, `pip check`, unset PYTHONPATH, run from outside repo
   - files: `tools/run_external_consumer.py`, `.github/workflows/ci.yml` (new `external-consumer` job, non-release), `docs/INTEGRATION.md` (section: what this proves / maintainer-authored ≠ independent adoption), `README.md` one line
   - acceptance: `.venv/Scripts/python tools/run_external_consumer.py` prints `EXTERNAL_CONSUMER_PASS` and asserts installed `evidencebound.__file__` is under the fresh venv `site-packages`; all 5 gates green
   - serves: #22 criteria 1, 5, 6, 7
   - est: 50 min
+  - evidence (2026-12-15 ~22:50): `.venv/Scripts/python tools/run_external_consumer.py` → `EXTERNAL_CONSUMER_PASS` (wheels built from a staged copy in %TEMP%, `pip install --no-index`, `pip check` ok, `evidencebound` imported from fresh venv `site-packages`, scenario passed via `python -I -m` and console script); full suite `166 passed`; ruff/mypy/golden/IP-boundary green. Wheel build uses build isolation, so it needs `setuptools>=77` from an index or pip cache. The new CI job was not run (nothing pushed).
 - [ ] T3 - Formal reference model of invalidation/recovery + exhaustive/property equivalence tests
   - files: `tests/model/recovery_model.py` (independent spec-level model of SPEC §6–7: blast radius, reusable/requires_verification/recompute/blocked, path-specific requirements, action gate), `tests/test_recovery_model.py`
   - acceptance: `.venv/Scripts/python -m pytest tests/test_recovery_model.py` — exhaustive check over all DAGs with ≤4 nodes × all invalidation subsets × verification states {absent, ALLOW-bound, ALLOW-unbound, REVIEW, BLOCK}, plus Hypothesis `RuleBasedStateMachine` (invalidate / reverify / plan) for larger graphs; implementation == model on every case
@@ -95,3 +96,4 @@ Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split
 
 - 2026-12-15 22:00 PLAN — baseline recorded, plan written (T0).
 - 2026-12-15 22:05 EXECUTE — no OWNER comments; T1 done (consumer package + contract tests).
+- 2026-12-15 22:09 EXECUTE — no OWNER comments; T2 done (wheel runner + `external-consumer` CI job + docs).
