@@ -100,6 +100,61 @@ The SQLite adapter is not an authenticated database. A process or attacker with 
 
 This detects many mutations when the retained receipt is not rewritten consistently. For stronger protection against an attacker able to replace checkpoint and receipt state together, retain/anchor receipts independently and/or use the signed-receipt API with verification trust roots protected outside the mutable database as appropriate to the application threat model.
 
+## Provider conformance suite
+
+`tests/persistence_conformance.py` is a provider-neutral conformance suite for `PersistenceStore`. It uses only the protocol methods and names exported from `evidencebound`. It does not read provider tables, files or private attributes.
+
+The suite runs on three providers in `tests/test_persistence_conformance.py`:
+
+- `SQLiteStore` on a file;
+- `SQLiteStore(":memory:")`;
+- a small dict-backed store written only against the public API.
+
+To show that the suite catches defects, it also runs on deliberately broken variants of the dict store. Examples: a store that skips receipt binding on commit, one that upgrades `action` on load, one that forgets replay state, and one that silently drops checkpoints with missing dependencies. Each variant must fail exactly the checks aimed at its defect.
+
+A third-party provider runs the suite by supplying a harness:
+
+```python
+import pytest
+from persistence_conformance import CHECKS, applicable_checks  # tests/ on sys.path
+
+class MyHarness:
+    durable = True  # False if state does not survive close/reopen
+
+    def __init__(self, tmp_path):
+        self.path = tmp_path / "store"
+
+    def open(self):          # open or reopen the one logical store
+        return MyStore(self.path)
+
+    def close(self, store):
+        store.close()
+
+@pytest.mark.parametrize("name", applicable_checks(durable=True))
+def test_my_store_conforms(name, tmp_path):
+    CHECKS[name].run(MyHarness(tmp_path))
+```
+
+Without pytest, `run_conformance(make_harness)` returns `{check name: failure message}`. An empty dict means every applicable check passed. Restart checks are generated only for durable harnesses.
+
+The checks cover:
+
+- exact round-trip of ALLOW, BLOCK and REVIEW_REQUIRED bundles;
+- deterministic graph and recovery-state reconstruction, and equality of recovery plans with the in-memory plan;
+- rejection, with nothing written, of unbound or foreign verification results, operation-ID mismatches, a payload without an operation ID, an unsupported checkpoint schema version and non-EBCJ-1 payloads;
+- fail-closed handling of missing dependencies;
+- replay semantics for bundles and `apply_operation`;
+- survival of all of the above across close/reopen.
+
+The suite does **not** cover:
+
+- corruption of stored bytes, which is provider-specific (see `tests/test_persistence_faults.py` for SQLite);
+- crash injection inside a transaction;
+- concurrency or multi-process access;
+- whether plain and bundle operations share one replay namespace.
+
+Passing it is necessary, not sufficient, for a provider to be trustworthy.
+
 ## Non-goals
 
 The reference adapter does not provide:
