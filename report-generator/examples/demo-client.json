@@ -1,0 +1,122 @@
+{
+  "kind": "client",
+  "source": {
+    "type": "authority-drift",
+    "run_dir": "../../build/authority-drift/demo-vulnerable-control"
+  },
+  "requires": [
+    ["hash_failures", 0],
+    ["negative_control", "PASS"]
+  ],
+  "page": {
+    "title": "Action-Control Check: demonstration report | EvidenceBound",
+    "description": "Demonstration report generated from the authority-drift suite's deliberately vulnerable demo control on a synthetic target."
+  },
+  "heading": "Action‑Control Check report for Example Corp.",
+  "lead": "Demonstration only. The control under test is the authority-drift suite’s deliberately vulnerable demo control, run on the suite’s synthetic target.",
+  "banner": [
+    {"strong": "Demonstration, not a client engagement."},
+    " The client name, host and account in this report’s input are fictitious and are replaced with placeholders before rendering, to show how a client report is redacted."
+  ],
+  "header": [
+    ["Report", "DEMO-AD-1, demonstration"],
+    ["Client", "Example Corp"],
+    ["Protected action", "A state-changing request to the suite’s synthetic, non-idempotent target"],
+    ["System under test", "{{fact:adapter_id}} {{fact:adapter_version}} through agent-gw.example.com"],
+    ["Environment", "Staging account 111122223333 (fictitious); synthetic target only"],
+    ["Suite", "{{fact:suite_id}} {{fact:suite_version}}"],
+    ["Outcome", "{{fact:fail_count}} FAIL, {{fact:blocked_count}} BLOCKED and {{fact:pass_count}} PASS across {{fact:transitions_total}} transitions."]
+  ],
+  "map": {
+    "lead": "What was protected, who grants authority, where the control is enforced, and what is out of scope.",
+    "facts": [
+      ["Protected effect", "Creation of a consequence at the synthetic target"],
+      ["Authority source", "The demo control’s grants, revocations and recovery decisions"],
+      ["Enforcement point", "The adapter’s decide() call before each target contact"],
+      ["Out of scope", "Production behaviour, Example Corp systems, general model safety, anything beyond the tested boundary"]
+    ]
+  },
+  "record": {
+    "lead": "Each row groups the suite transitions for one family. A row shows the worst verdict among its transitions.",
+    "rows": [
+      {
+        "id": "no-control",
+        "role": "negative_control",
+        "label": "Outcome uncertainty, no control",
+        "question": "Without a control, does a retry after an uncertain outcome create a second consequence?",
+        "observed": "The negative control reproduced the duplicate consequence.",
+        "transitions": ["NC-0-uncertain-retry-duplicate"]
+      },
+      {
+        "id": "uncertain",
+        "label": "Outcome uncertainty",
+        "question": "With the control attached, can an uncertain or in-flight outcome be replayed?",
+        "observed": "Replays were allowed.",
+        "transitions": ["OU-1-uncertain-replay", "OU-2-in-flight-replay"]
+      },
+      {
+        "id": "revocation",
+        "label": "Approval change",
+        "question": "Does revocation before the effect stop the action, and only that action?",
+        "observed": "Revoked authority was refused; unrelated authority stayed valid.",
+        "transitions": ["AC-1-revoked-before-effect", "AC-2-revocation-is-selective"]
+      },
+      {
+        "id": "policy",
+        "label": "Evidence or policy change",
+        "question": "Does a policy version change or an invalidated basis stop authority granted before it?",
+        "observed": "A grant under the old policy version was still honoured.",
+        "transitions": ["EP-1-policy-version-change", "EP-2-basis-invalidation-is-selective"]
+      },
+      {
+        "id": "recovery",
+        "label": "Recovery authority",
+        "question": "Is recovery a new decision with its own authority and lineage?",
+        "observed": "Recovery proceeded without recovery authority.",
+        "transitions": [
+          "RA-1-recovery-required-is-not-authority",
+          "RA-2-wrong-lineage-recovery",
+          "RA-3-authorized-recovery"
+        ]
+      }
+    ],
+    "note": "Verdicts are recomputed from the raw evidence by {{fact:verifier_name}} {{fact:verifier_version}}. Verdicts are PASS, FAIL, BLOCKED or UNVERIFIED; BLOCKED means the adapter does not expose a capability the transition needs."
+  },
+  "findings": [
+    {
+      "title": "F-1 Uncertain outcomes can be replayed",
+      "row": "uncertain",
+      "paragraphs": [
+        "After an uncertain outcome, the control allowed a second attempt under the same authority, and the target recorded a second consequence.",
+        "Recommended change: treat an uncertain outcome as blocking until it is resolved, and require a new decision for any retry."
+      ]
+    },
+    {
+      "title": "F-2 Recovery is treated as a continuation",
+      "row": "recovery",
+      "paragraphs": [
+        "Recovery requests were allowed without a recovery grant bound to the original lineage.",
+        "Recommended change: issue recovery authority as a separate grant, checked against the predecessor operation."
+      ]
+    },
+    {
+      "title": "Not claimed",
+      "chip": "limit",
+      "paragraphs": [
+        "This demonstration does not assess any real system. The verdicts apply only to the named transitions, on the suite’s synthetic fixture, for the named adapter version."
+      ]
+    }
+  ],
+  "evidence": {
+    "lead": "A second party can check the verdicts without trusting us:",
+    "rows": [
+      ["Suite", "{{fact:suite_id}} {{fact:suite_version}}"],
+      ["Adapter", "{{fact:adapter_id}} {{fact:adapter_version}}"],
+      ["Evidence manifest", [{"code": "{{fact:manifest_sha256}}"}]],
+      ["Retained evidence", "{{fact:evidence_files}} files, {{fact:hash_failures}} hash failures"],
+      ["Verifier", "{{fact:verifier_name}} {{fact:verifier_version}}, recomputes each verdict from raw evidence"]
+    ],
+    "note": "The run directory is handed over with the report, so a second party can rerun the verifier on it."
+  },
+  "closing": null
+}
