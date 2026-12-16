@@ -67,6 +67,8 @@ Make evidence-dependent agent state explicit, bind protected records determinist
 | Policy version changes | historical integrity may remain VERIFIED; reuse requires review |
 | Graph cycle | construction/reconstruction fails |
 
+Each row above is mapped to the tests that exercise it in [`docs/THREAT_COVERAGE.md`](docs/THREAT_COVERAGE.md); `tests/test_threat_model_coverage.py` fails if a row is added, changed or left without a collected, non-skipped test.
+
 ## Signing trust assumptions
 
 A signed receipt authenticates that a configured key accepted by the application signed the exact signed-envelope bytes. Mapping `key_id` to an organization, service, operator or hardware root is an application/provider responsibility.

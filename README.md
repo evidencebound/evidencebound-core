@@ -199,6 +199,7 @@ python -m compileall -q src examples benchmarks compat
 ruff check .
 mypy src/evidencebound
 python -m build
+python tools/run_external_consumer.py  # wheel + fresh venv; maintainer-authored, not independent adoption
 ```
 
 CI additionally performs an isolated clean-room installation, runtime-dependency assertion, pip-audit, Bandit scan, wheel reinstall/import, the benchmark acceptance scenario, and the isolated exact-version Google ADK compatibility lane. See `.github/workflows/ci.yml` and [`RELEASE_READINESS.md`](RELEASE_READINESS.md).

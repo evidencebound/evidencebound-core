@@ -1,0 +1,322 @@
+{
+  "canonicalization_version": "EBCJ-1",
+  "checkpoints": {
+    "analysis": {
+      "action": "ALLOW",
+      "applicability": "VERIFIED",
+      "checkpoint_digest": "b94b53c0ed2ab9ab15029c35ee3bb6f9eb7cb676e603bb882c107350aeee0677",
+      "checkpoint_sha256": "e03a29e04d651fd241d45f6853f00cdff636a50d73aad60c110f7631adb944af",
+      "integrity": "VERIFIED",
+      "operation_id": null,
+      "receipt": {
+        "canonicalization_version": "EBCJ-1",
+        "checkpoint_digest": "b94b53c0ed2ab9ab15029c35ee3bb6f9eb7cb676e603bb882c107350aeee0677",
+        "checkpoint_id": "analysis",
+        "policy_id": "fixture-policy",
+        "policy_version": "1",
+        "receipt_version": "1",
+        "verification_digest": "1407fe8e1283f38afa3dc7a55d1a16804515ac6a82a8d62515f8309d83fa937d"
+      },
+      "verification_digest": "1407fe8e1283f38afa3dc7a55d1a16804515ac6a82a8d62515f8309d83fa937d",
+      "verification_sha256": "5311b754665ed9aee718f785ddcca7a42e120005ee8d0a60c6d6602635fe3eab"
+    },
+    "decision": {
+      "action": "ALLOW",
+      "applicability": "VERIFIED",
+      "checkpoint_digest": "2ef0ff60d28a583650a9d7fa4034d3cefe3b0e11bc3fb8a4549cee9bf2f2fa50",
+      "checkpoint_sha256": "0cfcce11d09d2a38147ec334ae811d597c21d56012e981e542a8358a500c93e1",
+      "integrity": "VERIFIED",
+      "operation_id": "op-decision",
+      "receipt": {
+        "canonicalization_version": "EBCJ-1",
+        "checkpoint_digest": "2ef0ff60d28a583650a9d7fa4034d3cefe3b0e11bc3fb8a4549cee9bf2f2fa50",
+        "checkpoint_id": "decision",
+        "policy_id": "fixture-policy",
+        "policy_version": "1",
+        "receipt_version": "1",
+        "verification_digest": "6fe8902632e1934be3b6bc9ad24f24690d4f4982e3a380ebaa647991da9f0775"
+      },
+      "verification_digest": "6fe8902632e1934be3b6bc9ad24f24690d4f4982e3a380ebaa647991da9f0775",
+      "verification_sha256": "001778e1dbac3ccdb0d8cef496a517e82f5eab11b952afdef50726f371cea21c"
+    },
+    "refuted": {
+      "action": "BLOCK",
+      "applicability": "BLOCKED",
+      "checkpoint_digest": "1372895424a3b69362fdb98328c185a7d22e6993885e2b9ae2af1e4c94c2ed6a",
+      "checkpoint_sha256": "6d4bce33425685cf7315da27faf0f26f7ad6b6b31736491d55b0e855078ba2f4",
+      "integrity": "VERIFIED",
+      "operation_id": null,
+      "receipt": {
+        "canonicalization_version": "EBCJ-1",
+        "checkpoint_digest": "1372895424a3b69362fdb98328c185a7d22e6993885e2b9ae2af1e4c94c2ed6a",
+        "checkpoint_id": "refuted",
+        "policy_id": "fixture-policy",
+        "policy_version": "1",
+        "receipt_version": "1",
+        "verification_digest": "58fd52f404f23c22a19eb48c74b2a90845f16b02518af798f70d041b10fe6c04"
+      },
+      "verification_digest": "58fd52f404f23c22a19eb48c74b2a90845f16b02518af798f70d041b10fe6c04",
+      "verification_sha256": "d5288a24af47953c5c524de979d16f4d86c1bd1e670fc2e0d63b0bd53b890f3d"
+    },
+    "report": {
+      "action": "ALLOW",
+      "applicability": "VERIFIED",
+      "checkpoint_digest": "fab614c5c7846bb40533ffad773f9d5efc3fc44c16dc4e08d5e6e03a8711efa4",
+      "checkpoint_sha256": "e07139f3ad62cd60ceb92c99f2270b1b426dac68cab31a0fc04b2b3dbdc2440a",
+      "integrity": "VERIFIED",
+      "operation_id": null,
+      "receipt": {
+        "canonicalization_version": "EBCJ-1",
+        "checkpoint_digest": "fab614c5c7846bb40533ffad773f9d5efc3fc44c16dc4e08d5e6e03a8711efa4",
+        "checkpoint_id": "report",
+        "policy_id": "fixture-policy",
+        "policy_version": "1",
+        "receipt_version": "1",
+        "verification_digest": "b85323b75dfe7975c59da958f4e23382262f45f0c7c15e20c91bf5050ae9a402"
+      },
+      "verification_digest": "b85323b75dfe7975c59da958f4e23382262f45f0c7c15e20c91bf5050ae9a402",
+      "verification_sha256": "c68bbb2fba786b136f8427af399c9f3f96144c2617babf72d320ca4d9bb66e0f"
+    },
+    "review": {
+      "action": "REVIEW_REQUIRED",
+      "applicability": "REVIEW_REQUIRED",
+      "checkpoint_digest": "a7c7416b4fd137aea62965879f5c135aba0617d03f4f7ee7389ba432a693e093",
+      "checkpoint_sha256": "cd22f630ed37e1e26fe1929a9dc583310d0d6c53c2353cb9b569aa8515e854bb",
+      "integrity": "VERIFIED",
+      "operation_id": null,
+      "receipt": {
+        "canonicalization_version": "EBCJ-1",
+        "checkpoint_digest": "a7c7416b4fd137aea62965879f5c135aba0617d03f4f7ee7389ba432a693e093",
+        "checkpoint_id": "review",
+        "policy_id": "fixture-policy",
+        "policy_version": "1",
+        "receipt_version": "1",
+        "verification_digest": "f5536d48498a5fc87f72deb7ba3fe5a0b72d4149fc6e0307aa57b2e3056f97ca"
+      },
+      "verification_digest": "f5536d48498a5fc87f72deb7ba3fe5a0b72d4149fc6e0307aa57b2e3056f97ca",
+      "verification_sha256": "b7d38841e2cc5f5fba97434f49938b1692fea32999c885a30bf98a05876017c3"
+    },
+    "source": {
+      "action": "ALLOW",
+      "applicability": "VERIFIED",
+      "checkpoint_digest": "6b0a559266bd7f7b92d79c7a987dacb1e908cce7283d6452e98016dd9b85b130",
+      "checkpoint_sha256": "f6fee25bfc6f6e2e0df8e54a2de9a9f63503d4fd13c6e8b5ae44f8e4c28fc2e5",
+      "integrity": "VERIFIED",
+      "operation_id": "op-source",
+      "receipt": {
+        "canonicalization_version": "EBCJ-1",
+        "checkpoint_digest": "6b0a559266bd7f7b92d79c7a987dacb1e908cce7283d6452e98016dd9b85b130",
+        "checkpoint_id": "source",
+        "policy_id": "fixture-policy",
+        "policy_version": "1",
+        "receipt_version": "1",
+        "verification_digest": "a0c4b27eab9b08ff7855826e3f29fd5de8850d6157af1c2e8613184008ae85e8"
+      },
+      "verification_digest": "a0c4b27eab9b08ff7855826e3f29fd5de8850d6157af1c2e8613184008ae85e8",
+      "verification_sha256": "358d7ef7c058cb18bbd3c84d81b9bada17549014ccfc49500fafd4171a483ae7"
+    }
+  },
+  "description": "EvidenceBound persistence schema v1 golden fixture (SQLite provider).",
+  "fixture": "store-v1.sql",
+  "fixture_sha256": "b5ed6cf6c8249442dab1fda9d123e7e9ea0831db7592b9a3bdf99eeafb97cfa2",
+  "persistence_schema_version": "1",
+  "record_version": "1",
+  "recovery_cases": [
+    {
+      "consequential": [
+        "decision",
+        "refuted"
+      ],
+      "invalidations": {},
+      "plan": {
+        "blocked": [
+          "refuted"
+        ],
+        "invalidated": [],
+        "reasons": {
+          "refuted": "verification_block",
+          "review": "verification_review_required"
+        },
+        "recompute": [],
+        "requires_verification": [
+          "refuted",
+          "review"
+        ],
+        "reusable": [
+          "source",
+          "analysis",
+          "decision",
+          "report"
+        ],
+        "reverification_requirements": {
+          "refuted": [
+            "refuted"
+          ],
+          "review": [
+            "review"
+          ]
+        }
+      }
+    },
+    {
+      "consequential": [
+        "decision"
+      ],
+      "invalidations": {
+        "source": "evidence_changed"
+      },
+      "plan": {
+        "blocked": [
+          "decision"
+        ],
+        "invalidated": [
+          "source",
+          "analysis",
+          "decision",
+          "report"
+        ],
+        "reasons": {
+          "analysis": "depends_on_invalidated:source",
+          "decision": "depends_on_invalidated:source",
+          "refuted": "verification_block",
+          "report": "depends_on_invalidated:source",
+          "review": "verification_review_required",
+          "source": "evidence_changed"
+        },
+        "recompute": [
+          "source",
+          "analysis",
+          "decision",
+          "report"
+        ],
+        "requires_verification": [
+          "refuted",
+          "review"
+        ],
+        "reusable": [],
+        "reverification_requirements": {
+          "analysis": [
+            "source",
+            "analysis"
+          ],
+          "decision": [
+            "source",
+            "analysis",
+            "decision"
+          ],
+          "refuted": [
+            "refuted"
+          ],
+          "report": [
+            "source",
+            "analysis",
+            "report"
+          ],
+          "review": [
+            "review"
+          ],
+          "source": [
+            "source"
+          ]
+        }
+      }
+    },
+    {
+      "consequential": [
+        "decision",
+        "report"
+      ],
+      "invalidations": {
+        "analysis": "worker_failed"
+      },
+      "plan": {
+        "blocked": [
+          "decision",
+          "report"
+        ],
+        "invalidated": [
+          "analysis",
+          "decision",
+          "report"
+        ],
+        "reasons": {
+          "analysis": "worker_failed",
+          "decision": "depends_on_invalidated:analysis",
+          "refuted": "verification_block",
+          "report": "depends_on_invalidated:analysis",
+          "review": "verification_review_required"
+        },
+        "recompute": [
+          "analysis",
+          "decision",
+          "report"
+        ],
+        "requires_verification": [
+          "refuted",
+          "review"
+        ],
+        "reusable": [
+          "source"
+        ],
+        "reverification_requirements": {
+          "analysis": [
+            "analysis"
+          ],
+          "decision": [
+            "analysis",
+            "decision"
+          ],
+          "refuted": [
+            "refuted"
+          ],
+          "report": [
+            "analysis",
+            "report"
+          ],
+          "review": [
+            "review"
+          ]
+        }
+      }
+    }
+  ],
+  "replay": {
+    "op-decision": {
+      "payload": {
+        "ids": [
+          2,
+          1
+        ],
+        "step": "decision"
+      },
+      "payload_digest": "3a9693b1f9b6aa107170c9ddd7aa0ef4a1c57dce4d8e9db85f9e22da40d80c80"
+    },
+    "op-plain": {
+      "payload": {
+        "items": [
+          3,
+          1,
+          2
+        ],
+        "kind": "plain",
+        "note": "ünïcode"
+      },
+      "payload_digest": "fbebb13206bce9edd4c4ecd6e6f2eda20cae2f5f0e531fc265e54900a78df6b2"
+    },
+    "op-source": {
+      "payload": {
+        "attempt": 1,
+        "step": "source"
+      },
+      "payload_digest": "89a72b9e4fcf1eb6bd15656f158adda993a7376a25771d5d7113acf57f37fbfb"
+    }
+  },
+  "topological_order": [
+    "refuted",
+    "review",
+    "source",
+    "analysis",
+    "decision",
+    "report"
+  ]
+}

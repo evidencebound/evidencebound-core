@@ -1,0 +1,157 @@
+{
+  "format": "EvidenceBound EBCJ-1 language-neutral invalid inputs",
+  "canonicalization_version": "EBCJ-1",
+  "stages": {
+    "parse": "A strict JSON parser must reject the text (not JSON, NaN/Infinity, or a duplicate object key).",
+    "canonicalize": "The text is JSON, but the value is outside EBCJ-1 (a number with a fraction or exponent, or a string or key that is not a sequence of Unicode scalar values)."
+  },
+  "cases": [
+    {
+      "id": "duplicate-key",
+      "json_text": "{\"a\":1,\"a\":2}",
+      "stage": "parse",
+      "reason": "duplicate-key",
+      "note": "Duplicate keys are ambiguous."
+    },
+    {
+      "id": "duplicate-key-same-value",
+      "json_text": "{\"x\":{\"a\":1,\"a\":1}}",
+      "stage": "parse",
+      "reason": "duplicate-key",
+      "note": "Rejected even when the values are equal."
+    },
+    {
+      "id": "nan",
+      "json_text": "NaN",
+      "stage": "parse",
+      "reason": "non-json-constant",
+      "note": "Not JSON."
+    },
+    {
+      "id": "infinity",
+      "json_text": "Infinity",
+      "stage": "parse",
+      "reason": "non-json-constant",
+      "note": "Not JSON."
+    },
+    {
+      "id": "negative-infinity",
+      "json_text": "[-Infinity]",
+      "stage": "parse",
+      "reason": "non-json-constant",
+      "note": "Not JSON."
+    },
+    {
+      "id": "trailing-comma",
+      "json_text": "[1,]",
+      "stage": "parse",
+      "reason": "invalid-json",
+      "note": "Not JSON."
+    },
+    {
+      "id": "leading-zero",
+      "json_text": "01",
+      "stage": "parse",
+      "reason": "invalid-json",
+      "note": "Not JSON."
+    },
+    {
+      "id": "single-quotes",
+      "json_text": "{'a':1}",
+      "stage": "parse",
+      "reason": "invalid-json",
+      "note": "Not JSON."
+    },
+    {
+      "id": "unterminated-string",
+      "json_text": "\"abc",
+      "stage": "parse",
+      "reason": "invalid-json",
+      "note": "Not JSON."
+    },
+    {
+      "id": "raw-control-in-string",
+      "json_text": "\"a\tb\"",
+      "stage": "parse",
+      "reason": "invalid-json",
+      "note": "Raw C0 control inside a JSON string is not JSON."
+    },
+    {
+      "id": "fraction",
+      "json_text": "1.5",
+      "stage": "canonicalize",
+      "reason": "non-integer-number",
+      "note": "Fractions are outside EBCJ-1."
+    },
+    {
+      "id": "integral-fraction",
+      "json_text": "1.0",
+      "stage": "canonicalize",
+      "reason": "non-integer-number",
+      "note": "Rejected even though the value is integral."
+    },
+    {
+      "id": "exponent",
+      "json_text": "1e2",
+      "stage": "canonicalize",
+      "reason": "non-integer-number",
+      "note": "Exponent form is rejected even though the value is integral."
+    },
+    {
+      "id": "negative-zero-fraction",
+      "json_text": "-0.0",
+      "stage": "canonicalize",
+      "reason": "non-integer-number",
+      "note": "Negative zero as a float."
+    },
+    {
+      "id": "zero-exponent",
+      "json_text": "0E0",
+      "stage": "canonicalize",
+      "reason": "non-integer-number",
+      "note": "Exponent form of zero."
+    },
+    {
+      "id": "overflow-exponent",
+      "json_text": "1E400",
+      "stage": "canonicalize",
+      "reason": "non-integer-number",
+      "note": "Overflows a double; rejected, never infinity."
+    },
+    {
+      "id": "nested-fraction",
+      "json_text": "{\"x\":[1,2.5]}",
+      "stage": "canonicalize",
+      "reason": "non-integer-number",
+      "note": "A fraction anywhere in the value rejects the whole value."
+    },
+    {
+      "id": "lone-high-surrogate",
+      "json_text": "\"\\ud800\"",
+      "stage": "canonicalize",
+      "reason": "lone-surrogate",
+      "note": "Not a Unicode scalar value; cannot be UTF-8."
+    },
+    {
+      "id": "lone-low-surrogate",
+      "json_text": "\"\\udc00x\"",
+      "stage": "canonicalize",
+      "reason": "lone-surrogate",
+      "note": "Not a Unicode scalar value."
+    },
+    {
+      "id": "reversed-surrogate-pair",
+      "json_text": "\"\\ude00\\ud83d\"",
+      "stage": "canonicalize",
+      "reason": "lone-surrogate",
+      "note": "Low then high is two lone surrogates."
+    },
+    {
+      "id": "surrogate-in-key",
+      "json_text": "{\"\\ud800\":1}",
+      "stage": "canonicalize",
+      "reason": "lone-surrogate",
+      "note": "Keys follow the same rule as strings."
+    }
+  ]
+}

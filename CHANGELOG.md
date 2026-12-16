@@ -4,7 +4,8 @@ All notable changes are documented here. The project follows Semantic Versioning
 
 ## [Unreleased]
 
-_No entries yet._
+### Fixed
+- `verify_checkpoint` now returns `BLOCK` for a checkpoint with no evidence even when its policy has `require_provenance=False`, as SPEC §4 requires. Before, it returned `ALLOW`, or `REVIEW_REQUIRED` when only new current evidence was supplied (`docs/findings/2026-12-16-verification-input-types.md`, V0).
 
 ## [0.4.0] - 2026-10-05
 
