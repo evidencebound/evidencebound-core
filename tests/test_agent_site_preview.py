@@ -80,8 +80,8 @@ class AgentSitePreviewTest(unittest.TestCase):
             '<link rel="canonical" href="https://evidencebound.org/assessment/">',
             assessment,
         )
-        self.assertIn("$1,000", home)
-        self.assertIn("$1,000", assessment)
+        self.assertIn("$4,900", home)
+        self.assertIn("$4,900", assessment)
         self.assertIn("one protected action", assessment.lower())
         self.assertIn('href="/assessment/"', home)
 
@@ -112,7 +112,7 @@ class AgentSitePreviewTest(unittest.TestCase):
         agent = read("agent/index.html")
         self.assertIn("Scope &amp; pricing TBD", agent)
         self.assertIn("Action-Control Check", agent)
-        self.assertIn("$1,000", agent)
+        self.assertIn("$4,900", agent)
         self.assertIn('href="/assessment/"', agent)
         self.assertNotIn('"@type":"Offer"', agent)
         self.assertNotIn('"@type":"SoftwareApplication"', agent)

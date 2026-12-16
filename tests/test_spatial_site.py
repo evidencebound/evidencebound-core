@@ -107,7 +107,7 @@ class SpatialSiteTests(unittest.TestCase):
     def test_buyer_price_and_limits_remain_clear(self):
         home, scope = read("index.html"), read("assessment/index.html")
         self.assertIn("Request a check", home)
-        self.assertIn("$1,000", home)
+        self.assertIn("$4,900", home)
         self.assertIn("Authorized staging or synthetic only", home)
         self.assertIn("RAB-1 reproduced a duplicate-consequence failure", home)
         self.assertIn("one protected action", scope.lower())
@@ -196,16 +196,17 @@ class SpatialSiteTests(unittest.TestCase):
 
     def test_price_ladder_is_consistent_across_home_and_assessment(self):
         home, scope = read("index.html"), read("assessment/index.html")
-        for text in ("$1,000", "$4,900", "From $15,000"):
+        for text in ("$4,900", "From $15,000"):
             self.assertIn(text, home)
         self.assertIn("$4,900", scope)
         self.assertIn("$15,000", scope)
         offer = json.loads(re.search(
             r'<script type="application/ld\+json">(.*?)</script>', scope, re.S
         ).group(1))["offers"]
-        self.assertEqual(offer["price"], "1000")
-        self.assertIn("first five engagements", home.lower())
-        self.assertIn("first five engagements", scope.lower())
+        self.assertEqual(offer["price"], "4900")
+        for page in (home, scope):
+            self.assertNotIn("$1,000", page)
+            self.assertNotIn("first five engagements", page.lower())
 
 
     def test_unmodified_webmcp_and_agent_pages_still_exist(self):
