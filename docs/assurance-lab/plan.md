@@ -42,7 +42,7 @@ Estimates are focused build hours for this session, not calendar promises.
 |---|---|---|---|---|
 | 1 | A1 authority-drift suite, both demo targets, CI | BUILD | 12–16 h | none |
 | 2 | A3 OWASP ASI and NIST AI RMF reading and JSON mapping | BUILD | 10–14 h | none (sources only) |
-| 3 | A2 independent verifier, mutation suite, RAB-1 match | BUILD | 8–12 h | A1, decision 4 |
+| 3 | A2 independent verifier, mutation suite, RAB-1 match | BUILD | 8–12 h | A1, decision 3 |
 | 4 | B4 claim ledger as data | BUILD | 6–8 h | none |
 | 5 | C1 independence policy draft | BUILD → HUMAN | 2–3 h | none |
 | 6 | B1 evidence package, verify command, CI example | BUILD | 8 h | A1, A2 |
@@ -66,8 +66,10 @@ page keeps "Planned" for each item until then.
 * Licence: Apache-2.0 for suite code, CC BY 4.0 for suite documents. Accepted by the
   owner on 2026-12-16. No OWASP or NIST text is copied into the suite; mappings cite
   identifiers and section references only.
-* D1 target list (30 companies): received from the owner for review. It is not
-  committed to this public repository (see decision 1 below).
+* Internal go-to-market material lives in a private Google Sheet owned by the owner
+  (decided 2026-12-16), not in this public repository. It holds the D1 list of 30
+  companies with outreach tracking, the D5 stop rule as formulas, and the price log.
+  The pilot agreement and outreach drafts go to the owner's private Drive as well.
 * RAB-1 evidence preservation, approved by the owner on 2026-12-16 and done the same
   day. The original Actions artifact zip (88 files, of which `rab1-full/` holds the 73
   cited on the site) is attached to a release on the private execution tag. Its SHA-256,
@@ -78,12 +80,12 @@ page keeps "Planned" for each item until then.
 
 ## Decisions needed from the owner
 
-1. **Where internal go-to-market material lives.** This repository is public. The target
-   list, outreach drafts, price-validation log and pilot agreement should live in a
-   private repository or a private sheet.
-2. **Branch protection on `main`** requiring the six site test files.
-3. **No-fee check capacity.** Proposed: start only after confirmed funding or first paid
+1. **Branch protection on `main`** requiring the six site test files.
+2. **No-fee check capacity.** Proposed: start only after confirmed funding or first paid
    checks; at most four a year, one active at a time; never displaces paid work; criteria
    and the limit published before the first check; review after the first two.
-4. **Redacted public copy of the RAB-1 evidence** for A2, after review of the redaction.
-5. Pilot agreement legal review and the first-five wording (unchanged, later).
+3. **Redacted public copy of the RAB-1 evidence** for A2, after review of the redaction.
+4. Pilot agreement legal review and the first-five wording (unchanged, later).
+5. **Price tier naming.** The homepage lists "Assurance Pack, from $15,000"; `/assessment/`
+   lists "Extended Assessment, indicative $15,000-25,000". One name and one wording should
+   be chosen before B4 makes the claim ledger the single source.
