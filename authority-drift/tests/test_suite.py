@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 from authority_drift import runner, verify
@@ -59,6 +62,19 @@ def rehash(run_dir: Path, rel: str) -> None:
 def recompute(run_dir: Path) -> dict[str, str]:
     result = verify.verify_run(run_dir, DEFINITION)
     return {tid: rec["verdict"] for tid, rec in result["verdicts"].items()}
+
+
+def edit_manifest(run_dir: Path, change: Callable[[dict[str, Any]], None]) -> None:
+    manifest_path = run_dir / runner.MANIFEST_NAME
+    manifest = json.loads(manifest_path.read_bytes())
+    change(manifest)
+    manifest_path.write_bytes(runner.canonical_document(manifest))
+
+
+def list_extra_file(run_dir: Path, path: str, data: bytes) -> None:
+    """Simulate a tamperer who adds a manifest entry with a correct hash."""
+    entry = {"path": path, "sha256": runner.sha256_bytes(data), "bytes": len(data)}
+    edit_manifest(run_dir, lambda manifest: manifest["files"].append(entry))
 
 
 # --- demo outcomes ---------------------------------------------------------
@@ -240,6 +256,119 @@ def test_forged_blocked_record_is_unverified(demo_runs: Path, tmp_path: Path) ->
     manifest_path.write_bytes(runner.canonical_document(manifest))
     rehash(run_dir, rel)
     assert recompute(run_dir)["RA-3-authorized-recovery"] == "UNVERIFIED"
+
+
+# --- manifest paths stay inside the run directory ---------------------------
+
+
+def all_unverified(result: dict[str, Any]) -> bool:
+    return {r["verdict"] for r in result["verdicts"].values()} == {"UNVERIFIED"}
+
+
+# Every one of these is rejected by its text alone, so the verdict is the same on
+# every OS. The first four were accepted before: on Windows ``run_dir / "C:/x"``
+# is ``C:/x`` and ``run_dir / "C:x"`` is relative to the working directory.
+OUTSIDE_PATHS = {
+    "drive-absolute": "C:/outside/evidence.jsonl",
+    "drive-relative": "C:outside.jsonl",
+    "bare-drive": "c:",
+    "alternate-data-stream": "transitions/AC-1-revoked-before-effect/decisions.jsonl:hidden",
+    "unc": "//server/share/evidence.jsonl",
+    "posix-absolute": "/outside/evidence.jsonl",
+    "parent": "../outside.jsonl",
+    "nested-parent": "transitions/../../outside.jsonl",
+    "backslash-parent": "transitions\\..\\..\\outside.jsonl",
+}
+
+
+@pytest.mark.parametrize("path", list(OUTSIDE_PATHS.values()), ids=list(OUTSIDE_PATHS))
+def test_manifest_path_outside_the_run_is_unverified_on_every_os(
+    demo_runs: Path, tmp_path: Path, path: str
+) -> None:
+    run_dir = copy_run(demo_runs, REFERENCE, tmp_path)
+    list_extra_file(run_dir, path, b"{}\n")
+    result = verify.verify_run(run_dir, DEFINITION)
+    assert all_unverified(result)
+    assert result["summary"]["run_problems"] == ["manifest file list malformed"]
+
+
+def test_listed_file_outside_the_run_is_unverified_and_never_read(
+    demo_runs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_dir = copy_run(demo_runs, REFERENCE, tmp_path)
+    outside = tmp_path / "outside.jsonl"
+    outside.write_bytes(b"{}\n")
+    # A drive path such as C:/... on Windows, an absolute path elsewhere; the hash
+    # in the manifest is correct, so only the path check can stop it.
+    list_extra_file(run_dir, outside.resolve().as_posix(), outside.read_bytes())
+    opened: list[Path] = []
+    original = Path.read_bytes
+
+    def recording(self: Path) -> bytes:
+        opened.append(self.resolve())
+        return original(self)
+
+    monkeypatch.setattr(Path, "read_bytes", recording)
+    result = verify.verify_run(run_dir, DEFINITION)
+    monkeypatch.undo()
+    assert all_unverified(result)
+    assert outside.resolve() not in opened
+
+
+@pytest.mark.parametrize("kind", ["file", "directory"])
+def test_symlink_out_of_the_run_is_unverified(demo_runs: Path, tmp_path: Path, kind: str) -> None:
+    run_dir = copy_run(demo_runs, REFERENCE, tmp_path)
+    inside = run_dir / "transitions" / "AC-1-revoked-before-effect"
+    if kind == "file":
+        inside = inside / "decisions.jsonl"
+    outside = tmp_path / "outside" / inside.name
+    outside.parent.mkdir()
+    # Same bytes, moved out and linked back: every listed path and hash still matches.
+    shutil.move(str(inside), str(outside))
+    try:
+        os.symlink(outside, inside, target_is_directory=kind == "directory")
+    except OSError as exc:  # for example Windows without the symlink privilege
+        pytest.skip(f"cannot create a symbolic link here: {exc}")
+    result = verify.verify_run(run_dir, DEFINITION)
+    assert all_unverified(result)
+    problems = result["summary"]["run_problems"]
+    assert len(problems) == 1 and "inside the run directory" in problems[0]
+    assert "transitions/AC-1-revoked-before-effect/decisions.jsonl" in problems[0]
+
+
+# --- the verifier knows every step op of the definition ---------------------
+
+
+def _unknown_op_definition(tmp_path: Path, where: str) -> Path:
+    definition = json.loads(DEFINITION.read_bytes())
+    by_id = {t["id"]: t for t in definition["transitions"]}
+    if where == "controlled":
+        by_id["AC-1-revoked-before-effect"]["steps"][1]["op"] = "teleport"
+    else:
+        # The negative control's steps never reach the capability table.
+        by_id["NC-0-uncertain-retry-duplicate"]["steps"].append({"op": "teleport"})
+    altered = tmp_path / "transitions.json"
+    altered.write_bytes(runner.canonical_document(definition))
+    return altered
+
+
+@pytest.mark.parametrize("where", ["controlled", "negative_control"])
+def test_unknown_step_op_unverifies_the_run_without_raising(
+    demo_runs: Path, tmp_path: Path, where: str
+) -> None:
+    run_dir = copy_run(demo_runs, REFERENCE, tmp_path)
+    altered = _unknown_op_definition(tmp_path, where)
+    # A run made against that definition would carry its hash, so the definition
+    # hash check alone does not catch it.
+    digest = runner.sha256_bytes(altered.read_bytes())
+    edit_manifest(run_dir, lambda m: m.update(suite_definition_sha256=digest))
+    result = verify.verify_run(run_dir, altered)
+    assert all_unverified(result)
+    expected = "suite definition uses step ops this verifier does not know: ['teleport']"
+    assert result["summary"]["run_problems"] == [expected]
+    for record in result["verdicts"].values():
+        assert record["reasons"] == [expected]
+    assert main(["verify", "--run-dir", str(run_dir), "--definition", str(altered)]) == 0
 
 
 # --- fail-closed behaviour of the runner ------------------------------------
