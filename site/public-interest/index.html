@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf3f9">
+<link rel="stylesheet" href="/styles.css">
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home.css">
+<link rel="icon" href="/assets/evidencebound-icon-primary.png" type="image/png">
+<title>Public-Interest Program for AI-Agent Control | EvidenceBound</title>
+<meta name="description" content="Planned, subject to funding: an open authority-drift test suite, a mapping to OWASP and NIST, and no-fee checks for critical infrastructure. Nothing here is available yet.">
+<link rel="canonical" href="https://evidencebound.org/public-interest/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EvidenceBound">
+<meta property="og:title" content="Public-Interest Program for AI-Agent Control | EvidenceBound">
+<meta property="og:description" content="Planned, subject to funding: an open authority-drift test suite, a mapping to OWASP and NIST, and no-fee checks for critical infrastructure. Nothing here is available yet.">
+<meta property="og:url" content="https://evidencebound.org/public-interest/">
+<meta property="og:image" content="https://evidencebound.org/assets/evidencebound-social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EvidenceBound — independent technical assurance for consequential AI-agent control">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Public-Interest Program for AI-Agent Control | EvidenceBound">
+<meta name="twitter:description" content="Planned, subject to funding: an open authority-drift test suite, a mapping to OWASP and NIST, and no-fee checks for critical infrastructure. Nothing here is available yet.">
+<meta name="twitter:image" content="https://evidencebound.org/assets/evidencebound-social-card.png">
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Primary">
+<div class="wrap navin">
+<a class="brand" href="/">EvidenceBound</a>
+<div class="navlinks">
+<a href="/technology/">Technology</a>
+<a href="/applications/">Applications</a>
+<a href="/research/">Research &amp; Evidence</a>
+<a href="/services/">Services</a>
+<a href="/partners/">Partners</a>
+<a href="mailto:ruslan@evidencebound.org">Contact</a>
+</div>
+</div>
+</nav>
+
+<main id="main">
+
+<header class="h-page-head">
+<div class="wrap">
+<h1>Public-interest program for AI&#8209;agent control.</h1>
+<p class="h-lead">We plan to publish part of our control-testing work so that anyone can check agent controls, not only our paying clients. This page lists what is planned, what exists today and where the limits are.</p>
+<p class="h-banner"><strong>Status: planned, subject to funding.</strong> None of the three items below is available yet. We give no dates and no capacity figures until funding and scope are confirmed. No grant has been awarded.</p>
+</div>
+</header>
+
+<section class="h-section" aria-labelledby="plan-title">
+<div class="wrap">
+<h2 id="plan-title">Three planned commitments.</h2>
+<div class="h-detail">
+<article>
+<div><h3>Open authority-drift test suite</h3><span class="h-status s-planned">Planned</span></div>
+<div>
+<p>The four transition families of RAB-1 (approval change, evidence or policy change, outcome uncertainty, recovery authority) packaged as a reusable suite with a fixed verdict vocabulary: PASS, FAIL, BLOCKED, UNVERIFIED.</p>
+<p>Licence: an open licence, to be selected before release. Scope: synthetic and staging fixtures only. Today the evidence is on the <a href="/rab1/">RAB-1 page</a>; the suite does not exist as a separate package yet.</p>
+</div>
+</article>
+<article>
+<div><h3>OWASP and NIST mapping</h3><span class="h-status s-planned">Planned</span></div>
+<div>
+<p>A published table that relates each test to the OWASP Top 10 for Agentic Applications and to functions of the NIST AI Risk Management Framework.</p>
+<p>A mapping helps a reviewer find the relevant test. It does not certify compliance with either framework, and EvidenceBound is not affiliated with or endorsed by OWASP or NIST.</p>
+</div>
+</article>
+<article>
+<div><h3>No-fee checks for critical infrastructure</h3><span class="h-status s-planned">Planned</span></div>
+<div>
+<p>A limited number of Action-Control Checks at no fee for operators of energy, water and other utility systems, where an agent error can reach people. Selection criteria and available capacity will be published before the first check.</p>
+<p>Checks run on staging or synthetic systems only. Findings stay the operator&rsquo;s; we publish only a reviewed, anonymized case with the operator&rsquo;s approval.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="h-section" id="boundaries" aria-labelledby="bounds-title">
+<div class="wrap">
+<h2 id="bounds-title">Boundaries that apply to all of it.</h2>
+<div class="h-pair">
+<article class="h-col"><h3>What a result means</h3><p>PASS applies only to the tested scenario, on the tested fixture, at the tested version. It is not a safety verdict, a certificate or a guarantee of outcomes.</p></article>
+<article class="h-col"><h3>What we will not do</h3><p>We do not test production systems. In defence-related work we look only at stop and control behaviour of autonomous systems, never at targeting or weapon guidance.</p></article>
+</div>
+</div>
+</section>
+
+<section class="h-section" aria-labelledby="today-title">
+<div class="wrap">
+<h2 id="today-title">What exists today.</h2>
+<ul class="h-ledger">
+<li><a href="/rab1/">RAB-1 benchmark</a><span class="h-status s-benchmark">Benchmark</span><p>12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2. The first attempt failed 2 gates; that record is retained.</p></li>
+<li><a href="/assessment/">Action-Control Check</a><span class="h-status s-available">Available</span><p>Paid, fixed-scope service. Pilot $1,000 for the first five engagements, standard $4,900.</p></li>
+<li><a href="/public-interest/">Public-interest program</a><span class="h-status s-planned">Planned</span><p>This page. Open test suite, OWASP and NIST mapping, no-fee checks.</p></li>
+</ul>
+</div>
+</section>
+
+<section class="h-close" aria-labelledby="close-title">
+<div class="wrap">
+<h2 id="close-title">Fund, host or review this work.</h2>
+<p class="h-lead">We are open to funders, research programmes and infrastructure operators who want to shape the scope, and to reviewers who will test our claims.</p>
+<div class="h-actions">
+<a class="h-btn primary" href="mailto:ruslan@evidencebound.org?subject=Public-interest%20program">Contact us</a>
+<a class="h-btn secondary" href="/partners/">Partners</a>
+<span class="h-textlink">ruslan@evidencebound.org</span>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer class="footer">
+<div class="wrap footerin">
+<div>EvidenceBound · Independent technical assurance for AI-agent control.</div>
+<div>
+<a href="/assessment/">Assessment</a> · <a href="/partners/oem/">OEM / Partners</a> · <a href="/privacy/">Privacy</a> · <a href="/linkedin/oauth/callback/">LinkedIn integration</a> · <a href="mailto:ruslan@evidencebound.org">ruslan@evidencebound.org</a>
+</div>
+</div>
+</footer>
+</body>
+</html>

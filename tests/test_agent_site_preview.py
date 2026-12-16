@@ -49,6 +49,7 @@ class AgentSitePreviewTest(unittest.TestCase):
             'https://evidencebound.org/applications/energy-resilience/',
             'https://evidencebound.org/applications/industrial-integration/',
             'https://evidencebound.org/partners/',
+            'https://evidencebound.org/public-interest/',
             'https://evidencebound.org/services/',
             'https://evidencebound.org/technology/ebci/',
         })

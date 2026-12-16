@@ -1,4 +1,4 @@
-"""Deterministic Living Intelligence Board structure, search and buyer-scope gates.
+"""Deterministic assurance-first homepage structure, claim-ledger and buyer-scope gates.
 
 No aesthetic similarity is asserted by these tests. Visual resemblance requires
 separate retained browser screenshots and a human review.
@@ -58,26 +58,33 @@ class Elements(HTMLParser):
 
 
 class SpatialSiteTests(unittest.TestCase):
-    def directory(self):
+    def ledger(self):
+        block = re.search(r'<ul class="h-ledger">(.*?)</ul>', read("index.html"), re.S)
+        self.assertIsNotNone(block)
         return re.findall(
-            r'<li data-showroom-group="(\d+)" data-showroom-state="(public|planned)">'
-            r'<a href="([^"]+)">.*?<span>(.*?)</span><small>(.*?)</small></a></li>',
-            read("index.html"), re.S,
+            r'<li( id="[^"]+")?><a href="([^"]+)">(.*?)</a>'
+            r'<span class="h-status [^"]+">(.*?)</span>',
+            block[1], re.S,
         )
 
-    def test_thirty_entries_across_seven_disciplines(self):
-        entries = self.directory()
-        self.assertEqual(len(entries), 30)
-        self.assertEqual([sum(e[0] == str(lane) for e in entries)
-                          for lane in range(7)], [5, 5, 5, 4, 4, 4, 3])
-        self.assertEqual(len({e[3] for e in entries}), 30)
-        self.assertEqual(sum(e[1] == "public" for e in entries), 25)
-        self.assertEqual(sum(e[1] == "planned" for e in entries), 5)
+    def test_claim_ledger_has_one_status_per_entry(self):
+        entries = self.ledger()
+        self.assertEqual(len(entries), 12)
+        self.assertEqual(len({e[2] for e in entries}), 12)
+        vocabulary = {"Available", "Benchmark", "Released", "Published",
+                      "Demonstration", "In development", "Research",
+                      "Research concept", "Planned"}
+        self.assertLessEqual({e[3] for e in entries}, vocabulary)
+        by_name = {e[2]: e[3] for e in entries}
+        self.assertEqual(by_name["Action-Control Check"], "Available")
+        self.assertEqual(by_name["Evidence Agent"], "In development")
+        self.assertEqual(by_name["Public-interest program"], "Planned")
+        self.assertEqual(by_name["EBCI composition intelligence"], "Research")
 
     def test_native_links_resolve_to_real_public_page(self):
         parser = Elements()
         parser.feed(read("index.html"))
-        for url in {e[2] for e in self.directory()} | {
+        for url in {
             d.get("href") or "" for d in parser.links
             if (d.get("href") or "").startswith("/")
         }:
@@ -85,43 +92,7 @@ class SpatialSiteTests(unittest.TestCase):
             self.assertTrue((SITE / url.lstrip("/") / "index.html").is_file(), url)
             self.assertNotIn("xoyk", url)
 
-    def test_topology_and_physical_board(self):
-        html, css = read("index.html"), read("living-board.css")
-        self.assertEqual(set(re.findall(r'data-node="([^"]+)"', html)), {
-            "core", "discovery", "composition", "native", "harness",
-            "synthesis", "learning", "verification",
-        })
-        self.assertEqual(len(re.findall(r'class="lb-wire" data-route=', html)), 7)
-        self.assertEqual(len(re.findall(r'class="lb-pulse" data-route=', html)), 7)
-        self.assertEqual(len(re.findall(r'class="lb-terminal" data-route=', html)), 14)
-        self.assertEqual(len(re.findall(r'class="lb-module [^"]+"', html)), 5)
-        self.assertEqual(len(re.findall(r'class="lb-rail-item [^"]*"', html)), 7)
-        self.assertEqual(len(re.findall(r'class="lb-slot [^"]*"', html)), 5)
-        for marker in ('lb-network', 'lb-board-traces', 'lb-directory',
-                       'lb-inspection', 'lb-theme', 'lb-pause'):
-            self.assertIn(marker, html)
-        self.assertIn("Conceptual architecture visualization.", html)
-        self.assertIn("not live runtime telemetry", html)
-        for marker in ("grid-template-columns", "lb-flow", "lb-breathe",
-                       "prefers-reduced-motion:reduce", 'data-paused="true"'):
-            self.assertIn(marker, css)
 
-    def test_search_filter_controls_are_semantic_and_stateful(self):
-        html = read("index.html")
-        for name, values in [
-            ("lb-status-filter", ["all", "public", "planned"]),
-            ("lb-group-filter", ["all", "0", "1", "2", "3", "4", "5", "6"]),
-        ]:
-            self.assertIn(f'<label for="{name}">', html)
-            block = re.search(r'<select id="' + name + r'"[^>]*>(.*?)</select>',
-                              html, re.S)
-            self.assertIsNotNone(block)
-            self.assertEqual(re.findall(r'<option value="([^"]+)"', block[1]), values)
-        self.assertIn('id="lb-filter"', html)
-        self.assertIn('id="lb-count" role="status"', html)
-        for name in ("lb-theme", "lb-pause"):
-            self.assertRegex(html, r'id="' + name + r'"[^>]*aria-pressed="false"')
-        self.assertIn('<dialog class="lb-inspection"', html)
 
     def test_development_status_remains_explicit(self):
         home = read("index.html")
@@ -167,10 +138,11 @@ class SpatialSiteTests(unittest.TestCase):
             'https://evidencebound.org/applications/energy-resilience/',
             'https://evidencebound.org/applications/industrial-integration/',
             'https://evidencebound.org/partners/',
+            'https://evidencebound.org/public-interest/',
             'https://evidencebound.org/services/',
             'https://evidencebound.org/technology/ebci/',
         })
-        self.assertEqual(len(urls), 23)
+        self.assertEqual(len(urls), 24)
         self.assertEqual(read("robots.txt"),
                          "User-agent: *\nAllow: /\n\n"
                          "Sitemap: https://evidencebound.org/sitemap.xml\n")
@@ -179,37 +151,93 @@ class SpatialSiteTests(unittest.TestCase):
         self.assertTrue(config["cleanUrls"])
         self.assertTrue(any(r.get("permanent") for r in config["redirects"]))
 
-    def test_no_inline_style_or_external_script(self):
+    def test_home_is_static_and_script_free(self):
         parser = Elements()
-        parser.feed(read("index.html"))
-        self.assertEqual(parser.inline_styles, [])
-        self.assertIn('<script type="module" src="/living-board.mjs"></script>', read("index.html"))
-        self.assertNotIn("xoyk.dev", read("index.html"))
-        js = read("living-board.mjs")
-        for prohibited in ("fetch(", "XMLHttpRequest", "WebSocket", "eval(",
-                           "localStorage", "innerHTML"):
-            self.assertNotIn(prohibited, js)
-
-    def test_fallback_indexable_beneath_spatial_stage(self):
         html = read("index.html")
-        self.assertLess(html.index("lb-network"), html.index('id="pricing"'))
+        parser.feed(html)
+        self.assertEqual(parser.inline_styles, [])
+        self.assertEqual(parser.buttons, [])
+        scripts = re.findall(r"<script\b([^>]*)>", html)
+        self.assertEqual([x.strip() for x in scripts], ['type="application/ld+json"'])
+        self.assertNotIn("<details", html)
+        self.assertNotIn("<dialog", html)
+        self.assertNotIn("xoyk.dev", html)
+        self.assertNotIn("living-board", html)
+
+    def test_offer_is_visible_before_secondary_research(self):
+        html = read("index.html")
+        self.assertLess(html.index("<h1"), html.index('id="pricing"'))
+        self.assertLess(html.index('id="pricing"'), html.index('id="evidence"'))
+        self.assertLess(html.index('id="evidence"'), html.index('id="research"'))
         self.assertIn("What we test", html)
         self.assertIn("Five steps from scope to evidence-backed findings.", html)
         self.assertIn("Prove your AI agent is still authorized", html)
         self.assertIn('href="/assessment/"', html)
+        for step in ("Scope", "Challenge", "Observe", "Report", "Retest"):
+            self.assertIn("<h3>" + step + "</h3>", html)
+
+    def test_home_stylesheet_is_self_hosted_and_tokenized(self):
+        css = read("home.css")
+        self.assertIn("--ink:#0c2745", css)
+        self.assertIn("@media (max-width:680px)", css)
+        for prohibited in ("@import", "url(http", "fonts.googleapis"):
+            self.assertNotIn(prohibited, css)
+        self.assertIn('rel="stylesheet" href="/home.css"', read("index.html"))
+        for name in ("geist-latin-wght-normal", "geist-mono-latin-wght-normal",
+                     "source-serif-4-latin-wght-normal"):
+            self.assertIn("/assets/fonts/" + name + ".woff2", read("styles.css"))
+            raw = (SITE / "assets" / "fonts" / (name + ".woff2")).read_bytes()
+            self.assertEqual(raw[:4], b"wOF2")
+        for licence in ("geist", "geist-mono", "source-serif-4"):
+            self.assertTrue((SITE / "assets" / "fonts" / ("LICENSE-" + licence + ".txt")).is_file())
+
+    def test_price_ladder_is_consistent_across_home_and_assessment(self):
+        home, scope = read("index.html"), read("assessment/index.html")
+        for text in ("$1,000", "$4,900", "From $15,000"):
+            self.assertIn(text, home)
+        self.assertIn("$4,900", scope)
+        self.assertIn("$15,000", scope)
+        offer = json.loads(re.search(
+            r'<script type="application/ld\+json">(.*?)</script>', scope, re.S
+        ).group(1))["offers"]
+        self.assertEqual(offer["price"], "1000")
+        self.assertIn("first five engagements", home.lower())
+        self.assertIn("first five engagements", scope.lower())
+
 
     def test_unmodified_webmcp_and_agent_pages_still_exist(self):
         self.assertTrue((SITE / "webmcp/control-core.mjs").is_file())
         self.assertTrue((SITE / "agent/index.html").is_file())
         self.assertTrue((SITE / "technology/index.html").is_file())
 
-    def test_light_branding_and_30_entry_inventory(self):
-        css = read("living-board.css")
-        self.assertIn("--lb-bg:#eaf3f9", css)
-        self.assertIn('data-theme="night"', css)
-        self.assertIn("30 functional entries", read("index.html"))
-        self.assertIn("25 published entries / 5 planned research entries", read("index.html"))
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublicInterestTests(unittest.TestCase):
+    def test_commitments_are_labelled_planned_without_dates_or_awards(self):
+        page = read("public-interest/index.html")
+        text = re.sub(r"<[^>]+>", " ", page)
+        self.assertEqual(len(re.findall(r"<h1(?:\s|>)", page)), 1)
+        self.assertEqual(page.count('class="h-status s-planned">Planned<'), 4)
+        for needle in ("planned, subject to funding", "No grant has been awarded",
+                       "Open authority-drift test suite", "OWASP", "NIST",
+                       "not affiliated with or endorsed by OWASP or NIST"):
+            self.assertIn(needle.lower(), text.lower())
+        for banned in ("grant awarded", "certified compliant", "guaranteed safe",
+                       "compliant with OWASP", "NIST certified"):
+            self.assertNotIn(banned.lower(), text.lower())
+        self.assertNotRegex(text, r"\b(Q[1-4] 20\d\d|by 20\d\d|in 20\d\d)\b")
+
+    def test_home_bus_is_decorative_script_free_and_pausable(self):
+        home = read("index.html")
+        self.assertIn('id="bus-pause"', home)
+        self.assertIn("not live telemetry", home)
+        self.assertNotIn("<script", home.replace('<script type="application/ld+json">', ""))
+        css = read("home.css")
+        self.assertIn("prefers-reduced-motion", css)
+        self.assertIn("animation-play-state:paused", css)
+        self.assertIn("Planned", home)
+        self.assertIn('href="/public-interest/"', home)
