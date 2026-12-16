@@ -197,7 +197,7 @@ a{color:#1565b9}
 .hero h1{color:#123a70}.eyebrow{color:#155da9}.lead{color:#486584}
 .badge{background:#eaf4ff;border-color:#c3d9f4;color:#245080}
 .btn{background:#f6fbff;border-color:#a5c7ed;color:#1557a0}
-.btn.primary{background:linear-gradient(135deg,#105eae,#2a7cda);border-color:#226bb8;color:#fff}
+.btn.primary{background:linear-gradient(135deg,#105eae,#2372cc);border-color:#226bb8;color:#fff}
 .btn.ghost{color:#1b5ca4}
 .section{border-color:#d9e6f6}.section h2,.section h3{color:#123861}.section p{color:#506b89}
 .muted{color:#6882a1}
@@ -239,14 +239,14 @@ td{color:#435f81;border-color:#d8e5f3}
 .sales-impact{background:#eaf5ff;color:#2b507d}
 .sales-price-card{background:linear-gradient(155deg,#fff,#e8f3ff);border-color:#a8cbf0;box-shadow:0 17px 44px rgba(38,96,167,.09)}
 .sales-price-card h3,.sales-price{color:#123f77}
-.sales-price span,.sales-price-card .small{color:#527293}
+.sales-price span,.sales-price-card .small{color:#4d6c8c}
 .sales-price-card li{color:#295078;border-bottom-color:#d5e5f7}
 .sales-card-eyebrow{color:#155caa}
 .sales-assessment-tagline{background:#e7f2ff;border-color:#bcd3ef;color:#325c86}
 .sales-assessment-tagline strong{color:#135195}
 .sales-process-section{background:#edf6ff}
 .sales-step{background:#fff;border-color:#d1e2f4}
-.sales-step>span{color:#1d80be}
+.sales-step>span{color:#1a72aa}
 .sales-flow-note{color:#567491}
 .sales-plan-secondary{border-color:#d1e2f4}
 .sales-note{background:#eaf5ff;color:#335b82}

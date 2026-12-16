@@ -277,3 +277,11 @@
 .home .h-table th,.home .h-table td{background:transparent;text-transform:none;letter-spacing:0}
 .home .h-table thead th{font-size:.8125rem;color:var(--muted)}
 .home .h-table tbody th{font-size:.9375rem;color:var(--ink)}
+
+/* touch targets: at least 44 x 44 CSS px for every control on the home page (tools/site_visual_probe.py) */
+body.home .brand{min-height:44px}
+body.home .navlinks a{display:inline-flex;align-items:center;min-height:44px}
+body.home .skip:focus{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px}
+.h-pause{display:inline-flex;align-items:center;min-height:44px}
+.h-ledger a{display:inline-flex;align-items:center;min-height:44px;margin:-9px 0}
+.h-links a{display:inline-flex;align-items:center;min-height:44px}
