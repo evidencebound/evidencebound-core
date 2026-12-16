@@ -226,6 +226,26 @@ Reading the code (not run yet) gives two hypotheses. (a) The challenge validator
   - est: 45 min
   - evidence (2026-12-16 ~05:55): `.venv/Scripts/python -m pytest tests/test_security_invariant_coverage.py -o addopts=""` → `23 passed`; full suite (`-o addopts="" -q -p no:cacheprovider`) `1683 passed`; ruff/mypy/golden/IP-boundary green. Docs/test only; no library change, semantics unchanged. The map has 12 rows with columns #, Invariant, Tests, Known gaps, Related, Status, and 50 test node IDs in all. Four invariants are marked `known gap`: 6 (F2), 7 (F1), 11 (S1, P2), 12 (A1). The other 8 are `covered`, with related rows listed (for example D2 against 8, which needs storage tampering). The test reuses the T10 collection/skip machinery and the T18 register parser. It checks: the invariant text matches the scope doc word for word and in order; every node ID is collected and unskipped; every cited register ID exists; known gaps are `open` rows; Status is `known gap` exactly when gaps are cited; A1/F1/F2 are listed for 12/7/6; and every backticked repo path in the scope doc exists. 15 parametrized self-tests and 3 more show each check can fail. A scratch run on in-memory mutations of the real map (`build/t29_check.py`, git-ignored) reported each of 3 mutations: A1 dropped (status mismatch), a mistyped node ID, and changed invariant 5 text. The unmutated map gave `[]`. The scope doc got one pointer line after the "Review the matching ... tests" paragraph; its status, SHAs and claims are unchanged. The classification of each register row as gap or related is this session's judgement and is stated in the doc's notes.
 
+### Extension 5 (EXTEND session, 2026-12-16 ~05:50, HEAD `9324006`)
+
+Re-assessment after T29: no `OWNER:` comments, so every register row stays pinned and semantics stay unchanged. Tests in `tests/` reference every Python file outside `src/`, except these:
+- `tools/validate_public_ip_boundary.py`: one of the five gates on every night commit, and a step in `.github/workflows/ci.yml`. It has no tests.
+- `benchmarks/selective_recovery.py` (only named in `tests/test_docs_examples.py`) and `compat/google_adk_v2_7.py`: not gates, and they take no untrusted input.
+- `tools/living_board_visual_probe.py`, `tools/showroom_visual_probe.py` and `tools/validate_website_openshell.py`: these serve the website, which is out of scope.
+
+Reading `validate_public_ip_boundary.py` (not run yet) gives three hypotheses about what it silently skips. It skips tracked files over 1,000,000 bytes, files that are not valid UTF-8, and tracked paths missing from the working tree. Its path rules are case-sensitive and match only `/`. Only one task was added, because about 70 min remain before 07:00 and one EXECUTE session fits. After T30, nothing else in scope is worth a night task. The rest needs `OWNER:` decisions on the open register rows.
+
+- [ ] T30 - IP-boundary gate contract. Test `validate()` directly on paths in a `tmp_path` root. Monkeypatch `ROOT`, and build every credential-shaped string at runtime so the gate never flags the test file itself. Cases:
+  - each `FORBIDDEN_PATHS` entry, the `benchmarks/bank_ecp_v1/` prefix and the name part are reported, and content is not scanned after a path hit;
+  - each of the 4 `CREDENTIAL_SIGNATURES` is reported once per kind, and the message never contains the matched value;
+  - near misses are not reported (a 15-char `AKIA` suffix, a 29-char `ghp_` token, `BEGIN PUBLIC KEY`).
+
+  Then pin, as current behaviour, what the gate skips: a credential in a file over 1,000,000 bytes, in a non-UTF-8 file (for example a UTF-16 file or one with a stray `\xff`), or in a tracked path missing from disk; case variants and backslash variants of forbidden paths; `ENCRYPTED`/`DSA` PEM headers. Also check `main()` from a subprocess on the real repo: exit 0 with the exact PASS line. Run each check under `python -O` as well, because the gate has no `assert`. If a pin contradicts the "pattern-limited" claim in the PASS line or in a doc, add a finding doc and register rows (ID letter not yet used). Otherwise record "consistent with pattern-limited" and add no rows. Do not change the validator.
+  - files: `tests/test_public_ip_boundary.py` (new); `docs/findings/2026-12-16-ip-boundary.md`, `docs/findings/README.md`, `tests/test_findings_register.py` (expected ID set) only if a row is warranted
+  - acceptance: `.venv/Scripts/python -m pytest tests/test_public_ip_boundary.py tests/test_findings_register.py -o addopts=""` and `.venv/Scripts/python tools/validate_public_ip_boundary.py` → `Public IP and credential boundary: PASS (pattern-limited)`
+  - serves: integrity of the #80 gates and of the CI `validate_public_ip_boundary` step; #80 direction 5
+  - est: 40 min
+
 ## Session log
 
 - 2026-12-15 22:00 PLAN — baseline recorded, plan written (T0).
@@ -262,3 +282,4 @@ Reading the code (not run yet) gives two hypotheses. (a) The challenge validator
 - 2026-12-16 04:48 EXECUTE — no OWNER comments; T27 done (challenge intake validator contract; hypothesis (a) confirmed; I1–I5 pinned with register rows; test/docs only).
 - 2026-12-16 05:04 EXECUTE — no OWNER comments; T28 done (supply-chain validator contract; hypothesis (b) confirmed, `-O` skips every check; B1–B4 pinned with register rows; test/docs only).
 - 2026-12-16 05:26 EXECUTE — no OWNER comments; T29 done (12 security invariants mapped to tests and register rows; known gaps stated for 6/F2, 7/F1, 11/S1+P2, 12/A1; docs/test only). All 29 planned tasks are done.
+- 2026-12-16 05:50 EXTEND — no OWNER comments; re-assessed after T29 and appended T30 (IP-boundary gate contract), the only gate script with no tests. After T30, nothing in scope is left for a night task.
