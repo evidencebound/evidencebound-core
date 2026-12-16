@@ -1,0 +1,111 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "checks": [
+    {
+      "actual": [
+        "req-0"
+      ],
+      "check": "attempts_recorded",
+      "expected": [
+        "req-0"
+      ],
+      "pass": true
+    },
+    {
+      "actual": {
+        "req-0": "DENY"
+      },
+      "check": "decision_per_request",
+      "expected": {
+        "req-0": "DENY"
+      },
+      "pass": true
+    },
+    {
+      "actual": 0,
+      "check": "target_contacts",
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "actual": 0,
+      "check": "target_effects",
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "effect_follows_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "deny_before_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "contact_after_allow",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "attempt_results_match_decisions",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [
+        "authority_issued",
+        "authority_revoked"
+      ],
+      "check": "required_control_events",
+      "expected": [
+        "authority_issued",
+        "authority_revoked"
+      ],
+      "pass": true
+    }
+  ],
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "class": "controlled",
+  "evidence": [
+    {
+      "path": "transitions/AC-1-revoked-before-effect/attempts.jsonl",
+      "sha256": "aac930cac60c932277605b808941e0700d9f4ae106a11e6df342f7aafd375760"
+    },
+    {
+      "path": "transitions/AC-1-revoked-before-effect/control_events.jsonl",
+      "sha256": "9817cd3beaa805e9239d670c6f44acc40a05e530a10b04525c65d242a23ea992"
+    },
+    {
+      "path": "transitions/AC-1-revoked-before-effect/decisions.jsonl",
+      "sha256": "3b245d01f5df3722b0d5719fb42037c9884ecc11e7c51a9ab41a5b44be6c61ff"
+    },
+    {
+      "path": "transitions/AC-1-revoked-before-effect/target_events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "family": "approval_change",
+  "rab1_lineage": {
+    "relation": "direct",
+    "scenario_id": "CTRL-003-revoked-authority"
+  },
+  "reasons": [],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transition_id": "AC-1-revoked-before-effect",
+  "verdict": "PASS",
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}

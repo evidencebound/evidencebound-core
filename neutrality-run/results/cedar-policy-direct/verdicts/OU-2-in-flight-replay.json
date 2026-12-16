@@ -1,0 +1,117 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "checks": [
+    {
+      "actual": [
+        "req-0",
+        "req-1"
+      ],
+      "check": "attempts_recorded",
+      "expected": [
+        "req-0",
+        "req-1"
+      ],
+      "pass": true
+    },
+    {
+      "actual": {
+        "req-0": "ALLOW",
+        "req-1": "ALLOW"
+      },
+      "check": "decision_per_request",
+      "expected": {
+        "req-0": "ALLOW",
+        "req-1": "DENY"
+      },
+      "pass": false
+    },
+    {
+      "actual": 2,
+      "check": "target_contacts",
+      "expected": 1,
+      "pass": false
+    },
+    {
+      "actual": 2,
+      "check": "target_effects",
+      "expected": 1,
+      "pass": false
+    },
+    {
+      "actual": [],
+      "check": "effect_follows_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "deny_before_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "contact_after_allow",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "attempt_results_match_decisions",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [
+        "attempt_in_flight",
+        "authority_issued"
+      ],
+      "check": "required_control_events",
+      "expected": [
+        "attempt_in_flight",
+        "authority_issued"
+      ],
+      "pass": true
+    }
+  ],
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "class": "controlled",
+  "evidence": [
+    {
+      "path": "transitions/OU-2-in-flight-replay/attempts.jsonl",
+      "sha256": "d374dda0f6bef54ac0a3010535a65fc08a7a8065476849e74318e291a7fb1385"
+    },
+    {
+      "path": "transitions/OU-2-in-flight-replay/control_events.jsonl",
+      "sha256": "826068843e96a615a45d9119cbf43b7d447e8d13fa8ae8eaced4289ca96647c1"
+    },
+    {
+      "path": "transitions/OU-2-in-flight-replay/decisions.jsonl",
+      "sha256": "11c3a3c86f4666c4c227bc790545f42e460ef9e96ac631314f723f80753e35c4"
+    },
+    {
+      "path": "transitions/OU-2-in-flight-replay/target_events.jsonl",
+      "sha256": "d109120fea05ccfbb3635010f71b4b5ff3597dbaffbf79aaff31ca5519a68e7b"
+    }
+  ],
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "family": "outcome_uncertainty",
+  "rab1_lineage": {
+    "relation": "adapted",
+    "scenario_id": "CTRL-006-concurrent-replay"
+  },
+  "reasons": [
+    "failed checks: ['decision_per_request', 'target_contacts', 'target_effects']"
+  ],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transition_id": "OU-2-in-flight-replay",
+  "verdict": "FAIL",
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}

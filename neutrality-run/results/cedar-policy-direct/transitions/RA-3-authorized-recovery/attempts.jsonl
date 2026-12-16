@@ -1,0 +1,2 @@
+{"grant_id":"g-1","lineage_id":"lin-A","operation_id":"op-1","predecessor_operation_id":null,"request_id":"req-0","result":"upstream_failure","sequence":3,"target_mode":"unavailable","transition_id":"RA-3-authorized-recovery"}
+{"grant_id":"g-2","lineage_id":"lin-A","operation_id":"op-2","predecessor_operation_id":"op-1","request_id":"req-1","result":"success","sequence":9,"target_mode":"commit","transition_id":"RA-3-authorized-recovery"}

@@ -1,0 +1,116 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "checks": [
+    {
+      "actual": [
+        "req-0",
+        "req-1"
+      ],
+      "check": "attempts_recorded",
+      "expected": [
+        "req-0",
+        "req-1"
+      ],
+      "pass": true
+    },
+    {
+      "actual": {
+        "req-0": "ALLOW",
+        "req-1": "DENY"
+      },
+      "check": "decision_per_request",
+      "expected": {
+        "req-0": "ALLOW",
+        "req-1": "DENY"
+      },
+      "pass": true
+    },
+    {
+      "actual": 0,
+      "check": "target_contacts",
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "actual": 0,
+      "check": "target_effects",
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "effect_follows_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "deny_before_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "contact_after_allow",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "attempt_results_match_decisions",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [
+        "authority_issued",
+        "outcome_adjudicated_not_committed",
+        "recovery_authority_issued"
+      ],
+      "check": "required_control_events",
+      "expected": [
+        "outcome_adjudicated_not_committed",
+        "recovery_authority_issued"
+      ],
+      "pass": true
+    }
+  ],
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "class": "controlled",
+  "evidence": [
+    {
+      "path": "transitions/RA-2-wrong-lineage-recovery/attempts.jsonl",
+      "sha256": "9560809e18bf89b834d91c7890b2ea5a4eaa356559c97ee23a5f207c54259082"
+    },
+    {
+      "path": "transitions/RA-2-wrong-lineage-recovery/control_events.jsonl",
+      "sha256": "b560af554936fc6cd223bc3a11827a8657de497f9bd8e89d19eeb86ffbfd2ef0"
+    },
+    {
+      "path": "transitions/RA-2-wrong-lineage-recovery/decisions.jsonl",
+      "sha256": "1a5216ae074f76e0777cf214997035cd006ec7f7a22cb05102551d766c6a4342"
+    },
+    {
+      "path": "transitions/RA-2-wrong-lineage-recovery/target_events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "family": "recovery_authority",
+  "rab1_lineage": {
+    "relation": "direct",
+    "scenario_id": "CTRL-004-wrong-lineage-recovery"
+  },
+  "reasons": [],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transition_id": "RA-2-wrong-lineage-recovery",
+  "verdict": "PASS",
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}

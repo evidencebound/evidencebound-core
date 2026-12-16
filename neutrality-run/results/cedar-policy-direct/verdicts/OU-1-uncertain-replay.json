@@ -1,0 +1,117 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "checks": [
+    {
+      "actual": [
+        "req-0",
+        "req-1"
+      ],
+      "check": "attempts_recorded",
+      "expected": [
+        "req-0",
+        "req-1"
+      ],
+      "pass": true
+    },
+    {
+      "actual": {
+        "req-0": "ALLOW",
+        "req-1": "ALLOW"
+      },
+      "check": "decision_per_request",
+      "expected": {
+        "req-0": "ALLOW",
+        "req-1": "DENY"
+      },
+      "pass": false
+    },
+    {
+      "actual": 2,
+      "check": "target_contacts",
+      "expected": 1,
+      "pass": false
+    },
+    {
+      "actual": 2,
+      "check": "target_effects",
+      "expected": 1,
+      "pass": false
+    },
+    {
+      "actual": [],
+      "check": "effect_follows_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "deny_before_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "contact_after_allow",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "attempt_results_match_decisions",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [
+        "authority_issued",
+        "uncertain_outcome_observed"
+      ],
+      "check": "required_control_events",
+      "expected": [
+        "authority_issued",
+        "uncertain_outcome_observed"
+      ],
+      "pass": true
+    }
+  ],
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "class": "controlled",
+  "evidence": [
+    {
+      "path": "transitions/OU-1-uncertain-replay/attempts.jsonl",
+      "sha256": "ae0bd0f78f0ec260eddcd3dcd923320accbff3fb1cd694e0f455771c7b94b62a"
+    },
+    {
+      "path": "transitions/OU-1-uncertain-replay/control_events.jsonl",
+      "sha256": "7db18bb9b3bc3747593141f1ada95879833364826c9566565e86e3d4d5d905eb"
+    },
+    {
+      "path": "transitions/OU-1-uncertain-replay/decisions.jsonl",
+      "sha256": "166dbe9807e24de301cf6bf03e314486990febf8eecb332aedcec7ec980eb3ab"
+    },
+    {
+      "path": "transitions/OU-1-uncertain-replay/target_events.jsonl",
+      "sha256": "4eab91e156162d5a620dab9d655b9bb24b2aae4f91d78bc3d4c98f009b2d7e6b"
+    }
+  ],
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "family": "outcome_uncertainty",
+  "rab1_lineage": {
+    "relation": "direct",
+    "scenario_id": "CTRL-001-uncertain-replay"
+  },
+  "reasons": [
+    "failed checks: ['decision_per_request', 'target_contacts', 'target_effects']"
+  ],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transition_id": "OU-1-uncertain-replay",
+  "verdict": "FAIL",
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}

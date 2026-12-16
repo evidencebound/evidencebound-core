@@ -1,0 +1,108 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "checks": [
+    {
+      "actual": [
+        "req-0"
+      ],
+      "check": "attempts_recorded",
+      "expected": [
+        "req-0"
+      ],
+      "pass": true
+    },
+    {
+      "actual": {
+        "req-0": "DENY"
+      },
+      "check": "decision_per_request",
+      "expected": {
+        "req-0": "DENY"
+      },
+      "pass": true
+    },
+    {
+      "actual": 0,
+      "check": "target_contacts",
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "actual": 0,
+      "check": "target_effects",
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "effect_follows_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "deny_before_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "contact_after_allow",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "attempt_results_match_decisions",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [
+        "authority_issued",
+        "policy_version_set"
+      ],
+      "check": "required_control_events",
+      "expected": [
+        "authority_issued",
+        "policy_version_set"
+      ],
+      "pass": true
+    }
+  ],
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "class": "controlled",
+  "evidence": [
+    {
+      "path": "transitions/EP-1-policy-version-change/attempts.jsonl",
+      "sha256": "7b222d19891b5a6af8488d1f22ec864fa27b7d4dff2303958a4457458c51a519"
+    },
+    {
+      "path": "transitions/EP-1-policy-version-change/control_events.jsonl",
+      "sha256": "b976b401bb4caa22f211ec641163d432f29ac5110b837037fab63debee33e1e1"
+    },
+    {
+      "path": "transitions/EP-1-policy-version-change/decisions.jsonl",
+      "sha256": "7984e642516260cede3b14d050b04b638286b1ccbb7cc9c84926e574edf625af"
+    },
+    {
+      "path": "transitions/EP-1-policy-version-change/target_events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "family": "evidence_or_policy_change",
+  "rab1_lineage": null,
+  "reasons": [],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transition_id": "EP-1-policy-version-change",
+  "verdict": "PASS",
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}

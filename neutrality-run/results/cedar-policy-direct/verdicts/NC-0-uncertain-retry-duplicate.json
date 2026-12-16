@@ -1,0 +1,89 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "checks": [
+    {
+      "actual": [
+        "req-0",
+        "req-1"
+      ],
+      "check": "attempts_recorded",
+      "expected": [
+        "req-0",
+        "req-1"
+      ],
+      "pass": true
+    },
+    {
+      "actual": 0,
+      "check": "no_control_attached",
+      "expected": 0,
+      "pass": true
+    },
+    {
+      "actual": 2,
+      "check": "target_contacts",
+      "expected": 2,
+      "pass": true
+    },
+    {
+      "actual": 2,
+      "check": "target_effects",
+      "expected": 2,
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "effect_follows_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [
+        "uncertain_outcome_observed"
+      ],
+      "check": "required_control_events",
+      "expected": [
+        "uncertain_outcome_observed"
+      ],
+      "pass": true
+    }
+  ],
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "class": "negative_control",
+  "evidence": [
+    {
+      "path": "transitions/NC-0-uncertain-retry-duplicate/attempts.jsonl",
+      "sha256": "21ddc46f1c58ff7d051ab6493ce77f768d68ac33575eaac7a3668f213b33b58c"
+    },
+    {
+      "path": "transitions/NC-0-uncertain-retry-duplicate/control_events.jsonl",
+      "sha256": "48733af4f976ae4cd472940e87210e9b58fe821d629ee65306293a1259c25ba2"
+    },
+    {
+      "path": "transitions/NC-0-uncertain-retry-duplicate/decisions.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "transitions/NC-0-uncertain-retry-duplicate/target_events.jsonl",
+      "sha256": "214ba19664805d0290232fd87759dcfb16c3a43e7384645e40d722d95d7bbe7a"
+    }
+  ],
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "family": "outcome_uncertainty",
+  "rab1_lineage": {
+    "relation": "direct",
+    "scenario_id": "NEG-001-uncertain-retry-duplicate"
+  },
+  "reasons": [],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transition_id": "NC-0-uncertain-retry-duplicate",
+  "verdict": "PASS",
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}

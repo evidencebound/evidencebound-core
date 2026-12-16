@@ -1,0 +1,1 @@
+{"grant_id":"g-1","lineage_id":"lin-A","operation_id":"op-1","predecessor_operation_id":null,"request_id":"req-0","result":"denied","sequence":5,"target_mode":"commit","transition_id":"EP-1-policy-version-change"}
