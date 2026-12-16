@@ -18,7 +18,7 @@ Date: 2026-12-16. Base: `main` at `ac73480`. Status: proposed, for owner review.
 * RAB-1 covers three of the four transition families directly. "Evidence or policy
   change" is covered only by selective preservation (CTRL-007). The suite must add a
   new, clearly labelled policy-change transition instead of implying RAB-1 tested it.
-* `main` has no branch protection.
+* `main` had no branch protection. It was enabled on 2026-12-16 (see decisions recorded).
 
 ## Family mapping used by A1
 
@@ -77,15 +77,30 @@ page keeps "Planned" for each item until then.
   GitHub recorded at upload. A round-trip download matched, 72 of 72 inner hashes
   matched, and the original verifier recomputed FULL_PASS with 12/12 hard gates. A
   redacted public copy for A2 still needs review before publication.
+* Branch protection on `main`, approved by the owner on 2026-12-16. Merges need a pull
+  request and the CI `test` jobs (Python 3.10 to 3.13), which run the six site test files
+  with the rest of pytest, including the claim-ledger tests. Administrators are held to
+  the same rule; force pushes and deletion of `main` are blocked.
+* No-fee check capacity, approved by the owner on 2026-12-16: start only after confirmed
+  funding or the first paid checks; at most four a year, one active at a time; never
+  displaces paid work or pilots; selection criteria and the limit are published before
+  the first check; the rule is reviewed after the first two checks. The site keeps
+  "Planned" until funding or paid checks exist.
+* Top price tier name, delegated to this session by the owner on 2026-12-16: "Extended
+  Assessment". It says what the buyer gets (a wider assessment than the Action-Control
+  Check), matches `/assessment/` and the sentence "we sell assessment", and avoids
+  reading as a packaged product or a guarantee. Prices are unchanged: from $15,000,
+  indicative $15,000-25,000 for multi-workflow work. The claim ledger allows only this
+  name, so "Assurance Pack" anywhere on the site fails the tests.
+* Pilot agreement: drafted and issue-reviewed in a separate session, kept in the owner's
+  private Drive. That review lists risks and questions; it does not replace review by a
+  qualified lawyer, which remains a HUMAN step before any client signs.
+* C3 (EBCI as verification engine) runs as a time-boxed spike in a separate session in
+  `ebci-core`, against the authority-drift verifier first; RAB-1 frozen verdicts follow
+  once A2 exists.
 
 ## Decisions needed from the owner
 
-1. **Branch protection on `main`** requiring the six site test files.
-2. **No-fee check capacity.** Proposed: start only after confirmed funding or first paid
-   checks; at most four a year, one active at a time; never displaces paid work; criteria
-   and the limit published before the first check; review after the first two.
-3. **Redacted public copy of the RAB-1 evidence** for A2, after review of the redaction.
-4. Pilot agreement legal review and the first-five wording (unchanged, later).
-5. **Price tier naming.** The homepage lists "Assurance Pack, from $15,000"; `/assessment/`
-   lists "Extended Assessment, indicative $15,000-25,000". One name and one wording should
-   be chosen before B4 makes the claim ledger the single source.
+1. **Redacted public copy of the RAB-1 evidence** for A2. The copy is prepared first; it
+   is published only after the owner reviews the redaction.
+2. First-five wording for the $1,000 pilot, after the first conversations.
