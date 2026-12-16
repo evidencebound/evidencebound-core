@@ -18,6 +18,7 @@ Each test pins the current fail-closed behaviour. Semantics are unchanged.
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import datetime, timezone
 from typing import Any
 
 import pytest
@@ -395,6 +396,59 @@ def test_padding_only_signatures_are_rejected_before_the_verifier(signature: str
     outcome = verify_signed_receipt(envelope, cp, verifier)
     assert outcome.status is SignedReceiptStatus.INVALID_SIGNATURE
     assert verifier.calls == 0
+
+
+# T24 census: the ``except (UnicodeEncodeError, ValueError, binascii.Error)`` in
+# ``_decode_signature`` does not always match. A non-``str`` signature has no
+# ``.encode`` (``bytes`` neither), so ``AttributeError`` escapes. It still fails
+# closed: no result is returned and the verifier is never called (cf. V4).
+@pytest.mark.parametrize("signature", [12345, b"AAAA", None, ["AAAA"], 1.5])
+def test_non_str_signature_raises_before_the_verifier(signature: object) -> None:
+    cp = _checkpoint()
+    envelope = SignedProofReceipt(
+        _verified(cp).receipt, "ed25519", "key-1", signature=signature  # type: ignore[arg-type]
+    )
+    verifier = MustNotBeCalledVerifier()
+    with pytest.raises(AttributeError):
+        verify_signed_receipt(envelope, cp, verifier)
+    assert verifier.calls == 0
+
+
+# ---------------------------------------------------------------------------
+# verification.py: valid_until with an explicit now (T24 census, deterministic)
+# ---------------------------------------------------------------------------
+
+_NOW = datetime(2030, 1, 1, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize(
+    ("valid_until", "action"),
+    [
+        (None, ActionDecision.ALLOW),  # now given, no expiry: not stale
+        ("2030-01-01T00:00:00+00:00", ActionDecision.ALLOW),  # equal to now: not past
+        ("2031-01-01T00:00:00Z", ActionDecision.ALLOW),
+        ("2029-12-31T23:59:59+00:00", ActionDecision.REVIEW_REQUIRED),  # past: STALE (SPEC §4)
+    ],
+)
+@pytest.mark.parametrize("where", ["snapshot", "current"])
+def test_valid_until_with_explicit_now(
+    valid_until: str | None, action: ActionDecision, where: str
+) -> None:
+    evidence = EvidenceRecord("e1", {"v": "e1"}, _prov(), valid_until=valid_until)
+    if where == "snapshot":
+        result = verify_checkpoint(_checkpoint(evidence=(evidence,)), now=_NOW)
+    else:
+        plain = EvidenceRecord("e1", {"v": "e1"}, _prov())
+        result = verify_checkpoint(
+            _checkpoint(evidence=(plain,)), current_evidence={"e1": evidence}, now=_NOW
+        )
+    assert result.action is action
+    expected_state = "STALE" if action is ActionDecision.REVIEW_REQUIRED else None
+    states = {assessment.state.value for assessment in result.evidence}
+    if expected_state:
+        assert states == {expected_state}
+    else:
+        assert "STALE" not in states
 
 
 # ---------------------------------------------------------------------------
