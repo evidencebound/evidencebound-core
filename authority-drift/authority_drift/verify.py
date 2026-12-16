@@ -23,7 +23,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 VERIFIER_NAME = "authority-drift-verify"
-VERIFIER_VERSION = "0.1.0"
+VERIFIER_VERSION = "0.1.1"
 MANIFEST_NAME = "evidence-manifest.json"
 STREAMS = ("attempts", "decisions", "target_events", "control_events")
 KNOWN_CAPABILITIES = frozenset(
