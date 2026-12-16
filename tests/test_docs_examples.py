@@ -817,7 +817,16 @@ def test_signed_receipts_legacy_migration_prose_holds() -> None:
 
 def test_signed_receipts_install_extra_exists() -> None:
     # "python -m pip install '.[crypto]'" installs `cryptography`.
-    import tomllib
+    try:
+        import tomllib  # Python 3.11+
+    except ModuleNotFoundError:  # Python 3.10: check the installed metadata instead
+        from importlib.metadata import requires
+
+        reqs = [r.replace(" ", "") for r in (requires("evidencebound-core") or [])]
+        crypto_reqs = [r for r in reqs if r.startswith("cryptography")]
+        assert any('extra=="crypto"' in r for r in crypto_reqs)
+        assert all("extra==" in r for r in crypto_reqs)
+        return
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     crypto = project["optional-dependencies"]["crypto"]
