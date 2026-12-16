@@ -90,7 +90,7 @@
 .h-check{margin-top:64px;padding:56px 0 60px;background:var(--ink);color:#d6e4f3}
 .h-check h2{color:#fff;font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.1;max-width:20ch}
 .h-check .h-lead{color:#b4cae2}
-.h-ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:32px;border:1px solid #2f5584}
+.h-ladder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:32px;border:1px solid #2f5584}
 .h-tier{padding:28px 26px 30px;display:flex;flex-direction:column;gap:12px}
 .h-tier+.h-tier{border-left:1px solid #2f5584}
 .h-tier h3{color:#fff;font-size:1.0625rem}

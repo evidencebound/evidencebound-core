@@ -78,7 +78,7 @@ def test_homepage_has_commercial_control_assurance_positioning() -> None:
 def test_commercial_routes_and_disclosure_boundary() -> None:
     assessment = read("assessment/index.html")
     partner = read("partners/oem/index.html")
-    assert "$1,000" in assessment
+    assert "$4,900" in assessment
     assert "one protected action" in assessment.lower()
     assert "two scenarios" in assessment.lower()
     assert "retest" in assessment.lower()
@@ -241,7 +241,7 @@ def test_stage1_commercial_offer_and_brand_assets() -> None:
     home = read("index.html")
     assessment = read("assessment/index.html")
     for content in (home, assessment):
-        assert "$1,000" in content
+        assert "$4,900" in content
         assert "mailto:ruslan@evidencebound.org" in content
         assert "evidencebound-icon-primary.png" in content
         assert "certification" in content.lower() or "no certification" in content.lower()
@@ -268,7 +268,7 @@ def test_stage2_technology_route_and_claim_boundaries() -> None:
     assert "Not NVIDIA validation" in technology
     assert "NOT A PUBLIC PRODUCT" in technology
     assert "not proof of client adoption" in technology.lower()
-    assert "$1,000" in technology
+    assert "$4,900" in technology
     partner = read("partners/oem/index.html")
     assert "not signed partners or customer references" in partner.lower()
     assert "not an assumed partnership" in partner.lower()
@@ -358,8 +358,8 @@ def test_seo_aeo_discovery_and_buyer_answers() -> None:
     offer = json.loads(re.search(
         r'<script type="application/ld\+json">(.*?)</script>', assessment, re.S
     ).group(1))["offers"]
-    assert offer["price"] == "1000" and offer["priceCurrency"] == "USD"
-    assert "What is included in the $1,000 price?" in assessment
+    assert offer["price"] == "4900" and offer["priceCurrency"] == "USD"
+    assert "What is included in the $4,900 price?" in assessment
     assert "Do you need access to production?" in assessment
     assert "Does a PASS prove my agent is safe?" in assessment
     assert 'id="verify-claims"' in read("technology/index.html")

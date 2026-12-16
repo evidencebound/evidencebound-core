@@ -32,12 +32,12 @@ def page(path: str) -> str:
 def test_existing_offer_price_scope_and_cta_unchanged() -> None:
     assessment = page("assessment/index.html")
     assert '"name":"EvidenceBound Action-Control Check"' in assessment
-    assert '"price":"1000"' in assessment
+    assert '"price":"4900"' in assessment
     assert '"priceCurrency":"USD"' in assessment
     assert "one protected action" in assessment.lower()
     assert "two scenarios" in assessment.lower()
     assert (
-        "mailto:ruslan@evidencebound.org?subject=EvidenceBound%20%241000%20Action-Control%20Check"
+        "mailto:ruslan@evidencebound.org?subject=EvidenceBound%20Action-Control%20Check"
         in assessment
     )
     assert "No payment is taken on this website." in assessment

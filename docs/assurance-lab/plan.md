@@ -69,7 +69,7 @@ page keeps "Planned" for each item until then.
 * Internal go-to-market material lives in a private Google Sheet owned by the owner
   (decided 2026-12-16), not in this public repository. It holds the D1 list of 30
   companies with outreach tracking, the D5 stop rule as formulas, and the price log.
-  The pilot agreement and outreach drafts go to the owner's private Drive as well.
+  The client agreement and outreach drafts go to the owner's private Drive as well.
 * RAB-1 evidence preservation, approved by the owner on 2026-12-16 and done the same
   day. The original Actions artifact zip (88 files, of which `rab1-full/` holds the 73
   cited on the site) is attached to a release on the private execution tag. Its SHA-256,
@@ -92,9 +92,16 @@ page keeps "Planned" for each item until then.
   reading as a packaged product or a guarantee. Prices are unchanged: from $15,000,
   indicative $15,000-25,000 for multi-workflow work. The claim ledger allows only this
   name, so "Assurance Pack" anywhere on the site fails the tests.
-* Pilot agreement: drafted and issue-reviewed in a separate session, kept in the owner's
-  private Drive. That review lists risks and questions; it does not replace review by a
-  qualified lawyer, which remains a HUMAN step before any client signs.
+* Price ladder, decided by the owner on 2026-12-16: the $1,000 pilot and its "first five"
+  rule are withdrawn. A test on a client's systems carries the same access, evidence and
+  liability whatever its price, and $1,000 would not cover a lawyer's review or insurance.
+  The Action-Control Check at $4,900 is the entry price; a publishable case is asked for
+  separately and refusing it does not change the price. The Extended Assessment is
+  unchanged. The claim ledger no longer allows "$1,000".
+* Client agreement (Action-Control Check, draft v0.2 without the pilot terms): drafted and
+  issue-reviewed in a separate session, kept in the owner's private Drive. That review
+  lists risks and questions; it does not replace review by a qualified lawyer, which
+  remains a HUMAN step before any client signs.
 * C3 (EBCI as verification engine) runs as a time-boxed spike in a separate session in
   `ebci-core`, against the authority-drift verifier first; RAB-1 frozen verdicts follow
   once A2 exists.
@@ -103,4 +110,3 @@ page keeps "Planned" for each item until then.
 
 1. **Redacted public copy of the RAB-1 evidence** for A2. The copy is prepared first; it
    is published only after the owner reviews the redaction.
-2. First-five wording for the $1,000 pilot, after the first conversations.
