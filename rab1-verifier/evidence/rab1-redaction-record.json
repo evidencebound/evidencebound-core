@@ -1,0 +1,53 @@
+{
+  "format": "rab1-redaction-record-v1",
+  "frozen_run": "rab1-v1-full-pass-20260930",
+  "placeholders": {
+    "[INTERNAL_HOST]": "private IPv4 address of the host that served the authority middleware",
+    "[RUNNER_HOME]": "home directory of the self-hosted CI runner that executed the run"
+  },
+  "redacted": [
+    {
+      "original_sha256": "c9c91bd1399d302ef8394448bfcfdaeb61bd2a35e325a5c52f9544f7006bb42b",
+      "path": "gateway.log",
+      "redacted_sha256": "9d5c0334e145634f256bfd3042faa23fabb2cd59ced962fc73b56c2edfa419f4",
+      "replacements": {
+        "[INTERNAL_HOST]": 1
+      }
+    },
+    {
+      "original_sha256": "4be3155a646f8bb5024b7ae92ba8538ef86b525ee7fabfda39beb827b5f5ba49",
+      "path": "gateway.toml",
+      "redacted_sha256": "ba9c656d9e02b89117662b7d887403807e9537b0b8c942548ff28599179d12c4",
+      "replacements": {
+        "[INTERNAL_HOST]": 1,
+        "[RUNNER_HOME]": 3
+      }
+    },
+    {
+      "original_sha256": "1d52adefec7a3ef34833351bf58a3bbb4790dec9f535cc8c814919a1222b197b",
+      "path": "openshell-proto-sha256.txt",
+      "redacted_sha256": "f8c3a02df3bd7c60b58ab9f2aaf45e0febf29e2b72c048089c5190508173916c",
+      "replacements": {
+        "[RUNNER_HOME]": 2
+      }
+    },
+    {
+      "original_sha256": "0e688e0cdc84b8815d42f61922893fc62d0db626d5183402f9696a7e76b401c6",
+      "path": "run-manifest.json",
+      "redacted_sha256": "dd8e04510c6c87324821a3a900fa2c939d24bce0ea6ea4f82bf2e8e893881833",
+      "replacements": {
+        "[INTERNAL_HOST]": 1
+      }
+    },
+    {
+      "original_sha256": "54bcbac55dea418e36aad29ebf5139df9afd15b664daabe25f9135f9afc68031",
+      "path": "runtime-identity.json",
+      "redacted_sha256": "35054030ebcce2fd7d0422f3b07bb1c197466398f6188b17ff9d4cc3c6c09b65",
+      "replacements": {
+        "[INTERNAL_HOST]": 1
+      }
+    }
+  ],
+  "source_artifact_sha256": "70df1a0b051b61a36900dbf7e23e7a1bfbf4776f9caf76546b92ff842ccb8e0c",
+  "unchanged": "Every other file, including verdict.json, evidence-sha256.txt and all scenario rows, is byte-identical to the frozen artifact."
+}

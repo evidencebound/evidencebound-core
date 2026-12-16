@@ -1,0 +1,2 @@
+{"event": "uncertain_outcome_observed", "scenario_id": "CTRL-002-replacement-without-recovery-authority", "sequence": 1}
+{"event": "recovery_required_recorded", "scenario_id": "CTRL-002-replacement-without-recovery-authority", "sequence": 2}

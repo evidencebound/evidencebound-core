@@ -1,0 +1,2 @@
+{"event": "contact", "operation_id": "ctrl006-op", "request_id": "CTRL-006-req-1", "scenario_id": "CTRL-006-concurrent-replay", "sequence": 1}
+{"event": "effect_committed", "operation_id": "ctrl006-op", "request_id": "CTRL-006-req-1", "scenario_id": "CTRL-006-concurrent-replay", "sequence": 2}

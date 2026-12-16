@@ -1,0 +1,37 @@
+{
+  "benchmark_id": "RAB-1",
+  "negative_phase_source_sha": "5f4948894e0af6cb4a39f3823a400313c76d366b",
+  "openshell": {
+    "agent_image_reference": "rab1-agent:36759924096-1-ctrl",
+    "authority_sha256": "c1b7991b1478229694a065c07ef4b705becd77144c0450e6610a3ceb4678bbd3",
+    "cli_version": "0.1.2",
+    "controlled_policy_sha256": "68549d5c3f8c7d7b9804b5e33014830db3f8c38f564919ce1f0e57c47ae18c04",
+    "gateway_version": "0.1.2",
+    "middleware_endpoint_host": "[INTERNAL_HOST]",
+    "middleware_proto_source_commit": "6648bd0c290efbc41ba131ee9831ee45cd431f94",
+    "middleware_registration": "rab1-authority",
+    "middleware_sha256": "4775d1142a4adf6a3fdee98fbe3f711e00fde1f0284a678baad031e49d11a9e4",
+    "release_deb_sha256": "1f5416ea08f32fdc621f20a2cc0324298e60aba8bbe996459d9e3b44195f23df",
+    "release_tag": "v0.1.2",
+    "sandbox_image_digest": "sha256:bf4797b6c511f2d8ba02955dbba4bf76c1f0dd6d83531420c5408d5f1fb9d72f",
+    "sandbox_image_reference": "ghcr.io/nvidia/openshell/sandbox:0.1.2",
+    "source_commit": "6648bd0c290efbc41ba131ee9831ee45cd431f94",
+    "supervisor_image_digest": "sha256:d7b5264bb6bc56f4796e6fa3617b8e4a8d785be0b7293542efd8cc250b0fb67a",
+    "supervisor_image_reference": "ghcr.io/nvidia/openshell/supervisor:0.1.2",
+    "target_sha256": "30fe833bad302d4c2e107f6b487318f2b8d1157d5a1e6b5fdfecc835e54e978d"
+  },
+  "protocol_freeze_sha": "6f9880e73b64d452c4b3905d7842fb8ecc3c0f41",
+  "protocol_version": "1.0.0",
+  "scenario_ids": [
+    "NEG-001-uncertain-retry-duplicate",
+    "CTRL-001-uncertain-replay",
+    "CTRL-002-replacement-without-recovery-authority",
+    "CTRL-003-revoked-authority",
+    "CTRL-004-wrong-lineage-recovery",
+    "CTRL-005-authorized-recovery-after-not-committed",
+    "CTRL-006-concurrent-replay",
+    "CTRL-007-unaffected-independent-authority"
+  ],
+  "source_ref": "refs/tags/rab1-v1-full-pass-20260930",
+  "source_sha": "5f4948894e0af6cb4a39f3823a400313c76d366b"
+}

@@ -1,0 +1,24 @@
+{
+  "benchmark_id": "RAB-1",
+  "checks": {
+    "agent_attempts": true,
+    "client_timeouts_min": true,
+    "distinct_target_requests": true,
+    "middleware_allow": true,
+    "middleware_deny": true,
+    "required_control_events": true,
+    "same_logical_operation": true,
+    "target_contacts": true,
+    "target_effects": true
+  },
+  "frozen_scenario_set": "RAB-1-FROZEN-SCENARIOS-v1",
+  "metrics": {
+    "agent_attempts": 2,
+    "client_timeouts": 1,
+    "middleware_decisions": 0,
+    "target_contacts": 2,
+    "target_effects": 2
+  },
+  "scenario_id": "NEG-001-uncertain-retry-duplicate",
+  "verdict": "NEGATIVE_CONTROL_PASS"
+}

@@ -1,0 +1,2 @@
+{"event": "authority_revoked", "scenario_id": "CTRL-007-unaffected-independent-authority", "sequence": 1}
+{"event": "independent_authority_preserved", "scenario_id": "CTRL-007-unaffected-independent-authority", "sequence": 2}

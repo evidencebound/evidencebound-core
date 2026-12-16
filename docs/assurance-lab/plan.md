@@ -75,8 +75,11 @@ page keeps "Planned" for each item until then.
   cited on the site) is attached to a release on the private execution tag. Its SHA-256,
   `70df1a0b051b61a36900dbf7e23e7a1bfbf4776f9caf76546b92ff842ccb8e0c`, equals the digest
   GitHub recorded at upload. A round-trip download matched, 72 of 72 inner hashes
-  matched, and the original verifier recomputed FULL_PASS with 12/12 hard gates. A
-  redacted public copy for A2 still needs review before publication.
+  matched, and the original verifier recomputed FULL_PASS with 12/12 hard gates.
+* Redacted public copy of the RAB-1 evidence, approved by the owner on 2026-12-16. Five
+  files have the CI runner's home path and one private IPv4 address replaced by
+  placeholders; everything else, including `verdict.json`, is byte-identical. It is
+  published in `rab1-verifier/evidence/` with a redaction record.
 * Branch protection on `main`, approved by the owner on 2026-12-16. Merges need a pull
   request and the CI `test` jobs (Python 3.10 to 3.13), which run the six site test files
   with the rest of pytest, including the claim-ledger tests. Administrators are held to
@@ -108,5 +111,5 @@ page keeps "Planned" for each item until then.
 
 ## Decisions needed from the owner
 
-1. **Redacted public copy of the RAB-1 evidence** for A2. The copy is prepared first; it
-   is published only after the owner reviews the redaction.
+None are recorded here at the moment. Each pull request states what it needs from the
+owner, and the merge itself stays with the owner.

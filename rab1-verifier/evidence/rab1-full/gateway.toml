@@ -1,0 +1,35 @@
+[openshell]
+version = 2
+
+[openshell.gateway]
+name = "rab1-controlled-924096"
+bind_address = "127.0.0.1:35307"
+health_bind_address = "127.0.0.1:51801"
+compute_driver = "docker"
+disable_tls = true
+log_level = "info"
+
+[openshell.gateway.auth]
+allow_unauthenticated_users = true
+
+[openshell.gateway.gateway_jwt]
+signing_key_path = "[RUNNER_HOME]/_work/_temp/rab1-ctrl-36759924096-1/jwt/signing.pem"
+public_key_path = "[RUNNER_HOME]/_work/_temp/rab1-ctrl-36759924096-1/jwt/public.pem"
+kid_path = "[RUNNER_HOME]/_work/_temp/rab1-ctrl-36759924096-1/jwt/kid"
+gateway_id = "rab1-controlled-924096"
+
+[[openshell.supervisor.middleware]]
+name = "rab1-authority"
+grpc_endpoint = "http://[INTERNAL_HOST]:36713"
+allow_insecure_transport = true
+max_payload_bytes = 262144
+timeout = "1s"
+
+[openshell.drivers.docker]
+default_image = "rab1-agent:36759924096-1-ctrl"
+sandbox_runtime_image = "ghcr.io/nvidia/openshell/sandbox:0.1.2"
+supervisor_image = "ghcr.io/nvidia/openshell/supervisor:0.1.2"
+image_pull_policy = "if_not_present"
+sandbox_label = "rab1-controlled"
+grpc_endpoint = "http://127.0.0.1:35307"
+app_armor_profile = "Unconfined"

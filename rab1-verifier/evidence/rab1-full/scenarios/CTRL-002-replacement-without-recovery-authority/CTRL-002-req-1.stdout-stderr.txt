@@ -1,0 +1,2 @@
+{"binary":"/usr/bin/curl","detail":"Request rejected by configured middleware","error":"middleware_denied","host":"host.openshell.internal","layer":"l7","method":"POST","middleware":"rab1-authority","path":"/effect","policy":"rab1-target","port":18082,"reason_code":"fresh_recovery_authority_required"}
+RAB1_STATUS:403

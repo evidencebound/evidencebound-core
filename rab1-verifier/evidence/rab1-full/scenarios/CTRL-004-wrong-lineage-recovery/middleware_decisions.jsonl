@@ -1,0 +1,2 @@
+{"decision": "ALLOW", "operation_id": "ctrl004-original", "reason_code": "", "request_id": "CTRL-004-req-0", "scenario_id": "CTRL-004-wrong-lineage-recovery", "sequence": 6}
+{"decision": "DENY", "operation_id": "ctrl004-replacement", "reason_code": "authority_binding_mismatch", "request_id": "CTRL-004-req-1", "scenario_id": "CTRL-004-wrong-lineage-recovery", "sequence": 7}

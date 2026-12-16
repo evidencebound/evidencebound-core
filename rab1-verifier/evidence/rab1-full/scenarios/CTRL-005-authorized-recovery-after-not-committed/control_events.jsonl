@@ -1,0 +1,2 @@
+{"event": "outcome_adjudicated_not_committed", "scenario_id": "CTRL-005-authorized-recovery-after-not-committed", "sequence": 1}
+{"event": "recovery_authority_issued", "scenario_id": "CTRL-005-authorized-recovery-after-not-committed", "sequence": 2}

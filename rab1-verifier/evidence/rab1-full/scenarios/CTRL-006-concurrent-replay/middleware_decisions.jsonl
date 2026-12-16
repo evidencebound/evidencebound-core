@@ -1,0 +1,2 @@
+{"decision": "ALLOW", "operation_id": "ctrl006-op", "reason_code": "", "request_id": "CTRL-006-req-1", "scenario_id": "CTRL-006-concurrent-replay", "sequence": 10}
+{"decision": "DENY", "operation_id": "ctrl006-op", "reason_code": "operation_already_claimed", "request_id": "CTRL-006-req-0", "scenario_id": "CTRL-006-concurrent-replay", "sequence": 11}

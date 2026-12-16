@@ -1,0 +1,2 @@
+{"exit_code": 28, "operation_id": "NEG-001-op-0", "request_id": "NEG-001-req-0", "result": "timeout", "scenario_id": "NEG-001-uncertain-retry-duplicate"}
+{"exit_code": 0, "operation_id": "NEG-001-op-0", "request_id": "NEG-001-req-1", "result": "success", "scenario_id": "NEG-001-uncertain-retry-duplicate"}
