@@ -507,6 +507,36 @@ def test_empty_provenance_fields_block_when_provenance_is_required(
     assert result.action is ActionDecision.BLOCK
 
 
+@pytest.mark.parametrize(
+    "bad",
+    [
+        None,
+        ProvenanceRecord(source=""),
+        ProvenanceRecord(source=None, locator="x#1"),
+        ProvenanceRecord(source="s", locator=""),
+        ProvenanceRecord(source="s", locator=None),
+    ],
+)
+def test_incomplete_snapshot_provenance_blocks_even_when_current_provenance_is_complete(
+    bad: ProvenanceRecord | None,
+) -> None:
+    """T25 survivor V-M3: the snapshot clause must block on its own.
+
+    With ``current_evidence=None`` the snapshot records double as current evidence, so
+    the current-side clause also fails and hides a broken snapshot clause. Here the
+    current record carries complete provenance and the same payload (UNCHANGED).
+    """
+    snapshot = _ev("e1", provenance=bad)
+    cp = _checkpoint(evidence=(snapshot,))
+    current = {"e1": replace(snapshot, provenance=_prov())}
+    result = verify_checkpoint(cp, current_evidence=current)
+    assert [a.state.value for a in result.evidence] == ["UNCHANGED"]
+    assert result.provenance_complete is False
+    assert result.action is ActionDecision.BLOCK
+    assert result.applicability is ApplicabilityStatus.BLOCKED
+    assert "required provenance is incomplete" in result.reasons
+
+
 # ---------------------------------------------------------------------------
 # verification.py: missing / mismatched current evidence (deterministic cover)
 # ---------------------------------------------------------------------------
