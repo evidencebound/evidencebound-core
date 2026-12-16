@@ -1,0 +1,75 @@
+# Security invariant test coverage
+
+This file maps each "Critical security invariant" in `docs/SECURITY_REVIEW_SCOPE.md` to the
+tests that exercise it and to the rows of the owner decision register
+(`docs/findings/README.md`) that bear on it. It is reviewer-packet preparation for #23, written
+during the 2026-12-16 night run (refs #80). It is not a review, an audit or a proof: a passing
+test shows that one or more concrete cases behave as stated, not that the invariant holds for
+every input.
+
+`tests/test_security_invariant_coverage.py` enforces the map:
+
+- the "Invariant" cells must equal the numbered list in the scope document, word for word and in
+  the same order, so editing one file without the other fails the suite;
+- every row lists at least one pytest node ID, and every node ID must be collected and carry no
+  `skip`/`skipif`/`xfail` mark (the same machinery as `docs/THREAT_COVERAGE.md`);
+- every register ID cited must exist in the register, and a "Known gap" ID must be a row whose
+  status is `open`;
+- "Status" is `known gap` exactly when the "Known gaps" cell is not empty, otherwise `covered`;
+- every repository path written in backticks in the scope document must exist.
+
+Column meanings:
+
+- **Tests**: tests that drive the invariant and assert the stated outcome.
+- **Known gaps**: open register rows where current, pinned behaviour falls short of the invariant
+  as worded, or where the night run could not rule that out. These invariants are **not**
+  claimed to hold in full.
+- **Related**: register rows that touch the invariant but fail closed or sit outside its wording
+  (for example a raw exception instead of a documented error type, or storage tampering that
+  SQLite is not claimed to prevent).
+
+| # | Invariant | Tests | Known gaps | Related | Status |
+|---|---|---|---|---|---|
+| 1 | Protected checkpoint payload modification after receipt creation is detectable and cannot remain `ALLOW` under receipt verification. | `tests/test_core.py::test_tamper_fails_closed`<br>`tests/test_adversarial.py::test_output_only_tamper_is_detected`<br>`tests/test_adversarial.py::test_policy_binding_tamper_is_detected_by_prior_receipt`<br>`tests/test_persistence.py::test_tampered_checkpoint_fails_binding_after_reopen` | — | V3 | covered |
+| 2 | Historical integrity `VERIFIED` can coexist with current applicability `REVIEW_REQUIRED`; current change does not rewrite historical integrity. | `tests/test_core.py::test_historical_integrity_can_coexist_with_review_required`<br>`tests/test_core.py::test_policy_version_change_requires_review_not_history_rewrite`<br>`tests/test_core.py::test_new_current_evidence_requires_review` | — | — | covered |
+| 3 | A digest change is `CHANGED` and is never automatically interpreted as `REFUTED`. | `tests/test_adversarial.py::test_refutation_is_explicit_not_inferred_from_hash_change`<br>`tests/test_core.py::test_stale_and_refuted_semantics` | — | — | covered |
+| 4 | Missing/refuted required evidence, required provenance loss, policy mismatch where applicable, malformed persisted trust state, and unverifiable protected state fail closed. | `tests/test_core.py::test_missing_provenance_and_missing_evidence_fail_closed`<br>`tests/test_core.py::test_empty_evidence_fails_closed`<br>`tests/test_core.py::test_stale_and_refuted_semantics`<br>`tests/test_adversarial.py::test_partial_current_state_loss_blocks`<br>`tests/test_adversarial.py::test_provenance_deletion_blocks_current_applicability`<br>`tests/test_persistence.py::test_unknown_record_version_fails_closed`<br>`tests/test_persistence_faults.py::test_corruption_matrix_never_yields_altered_allow` | — | V0, V1, V2, V4, E1, E3, R2 | covered |
+| 5 | Invalidating one graph node affects exactly that node and real descendants, not unrelated branches. | `tests/test_graph_recovery.py::test_exact_blast_radius_branch_case`<br>`tests/test_graph_recovery.py::test_unrelated_invalidation_does_not_block_verified_other_branch`<br>`tests/test_recovery_model.py::test_plan_equals_model_exhaustively_up_to_four_nodes`<br>`tests/test_persistence.py::test_invalidation_blast_radius_is_identical_after_restart` | — | G3 | covered |
+| 6 | Unaffected state is reusable only when an `ALLOW` verification result is cryptographically bound to the exact current checkpoint payload. | `tests/test_graph_recovery.py::test_recovery_reusable_means_verified_and_unaffected`<br>`tests/test_graph_recovery.py::test_unverified_unaffected_state_is_not_reusable`<br>`tests/test_graph_recovery.py::test_mismatched_allow_result_cannot_make_graph_checkpoint_reusable`<br>`tests/test_persistence.py::test_missing_verification_state_cannot_be_reused_or_allowed` | F2 | G1, G2 | known gap |
+| 7 | A consequential action remains blocked until every path-specific required re-verification succeeds. | `tests/test_graph_recovery.py::test_consequential_action_blocked_until_path_reverification_succeeds`<br>`tests/test_recovery_model.py::test_gate_equals_model_exhaustively_up_to_three_nodes`<br>`tests/test_recovery_gate_findings.py::test_f1_control_honest_non_allow_and_wrong_id_results_still_block` | F1 | F2 | known gap |
+| 8 | Replay/idempotency conflict cannot be silently treated as a duplicate success. | `tests/test_persistence.py::test_replay_duplicate_and_conflict_survive_restart`<br>`tests/test_persistence.py::test_bundle_replay_is_idempotent_only_for_same_persisted_bundle`<br>`tests/test_replay_persistence_model.py::test_every_short_sequence_matches_in_memory_guard`<br>`tests/test_persistence_concurrency.py::test_apply_operation_race_different_payloads_keeps_only_the_winner` | — | D2, N1, K2 | covered |
+| 9 | Persisted history is not trusted merely because it exists; SQLite state is reconstructed and verification bindings are checked on load. | `tests/test_persistence.py::test_tampered_checkpoint_fails_binding_after_reopen`<br>`tests/test_persistence.py::test_tampered_verification_state_fails_binding_after_reopen`<br>`tests/test_persistence_faults.py::test_corruption_matrix_never_yields_altered_allow`<br>`tests/test_persistence_schema_v1.py::test_v2_variant_of_whole_fixture_fails_closed`<br>`tests/test_threat_model_gaps.py::test_persisted_dependency_cycle_fails_reconstruction` | — | C1, D1, D2, W1, K1, R2 | covered |
+| 10 | Signed receipts authenticate bytes only under configured key trust; signatures do not prove upstream evidence truth. | `tests/test_signing.py::test_ed25519_signed_receipt_verifies_with_active_key`<br>`tests/test_signing.py::test_checkpoint_tamper_keeps_signature_authentic_but_fails_binding`<br>`tests/test_signing.py::test_unsigned_legacy_receipt_is_never_authenticated`<br>`tests/test_signing_properties.py::test_every_single_edit_of_a_signed_field_is_rejected`<br>`tests/test_signing_properties.py::test_valid_signature_from_another_registered_key_is_rejected` | — | S2 | covered |
+| 11 | Unknown/revoked keys, unsupported algorithms, malformed signatures and provider failures fail closed; retired keys may verify historical receipts but must not sign new receipts. | `tests/test_signing.py::test_unknown_key_and_algorithm_metadata_fail_closed`<br>`tests/test_signing.py::test_revoked_key_fails_closed`<br>`tests/test_signing.py::test_malformed_signature_fails_before_provider_verification`<br>`tests/test_signing.py::test_provider_exception_is_fail_closed`<br>`tests/test_signing.py::test_retired_key_verifies_history_but_cannot_sign_new_receipts`<br>`tests/test_signing_providers.py::test_signature_check_grid`<br>`tests/test_signing_providers.py::test_ed25519_rotation_active_retired_revoked` | S1, P2 | P1, P3, R1 | known gap |
+| 12 | Framework/adaptor lifecycle failure must not create an implicit `ALLOW` when EvidenceBound verification did not complete. | `tests/test_adapter.py::test_google_adk_gate_blocks_missing_or_malformed_state`<br>`tests/test_adapter_faults.py::test_failure_before_write_keeps_gate_closed_when_no_prior_allow`<br>`tests/test_adapter_faults.py::test_gate_accepts_only_the_exact_serialized_allow_string`<br>`tests/test_adapter_faults.py::test_mutable_non_mapping_state_is_written_but_gate_stays_closed` | A1 | A2, A4, G1 | known gap |
+
+## Notes on the known gaps
+
+The register rows hold severity, options and the pinning tests. In short:
+
+- **Invariant 6, F2.** `plan_recovery` can mark a checkpoint `reusable` while one of its
+  unaffected ancestors has no bound `ALLOW` (absent, `BLOCK`, `REVIEW_REQUIRED` or unbound
+  result). The descendant's own result is bound, so the wording of invariant 6 is met for that
+  node, but its inputs are not re-established. Listed as a gap because a reviewer reading
+  "unaffected state is reusable" would likely expect the ancestry to be covered.
+- **Invariant 7, F1.** `action_after_recovery` accepts a re-verification result whose
+  `checkpoint_id` matches and whose `action` is `ALLOW`, without checking its receipt binding.
+  A hand-built or unbound `ALLOW` therefore counts as a successful re-verification and opens the
+  gate.
+- **Invariant 11, S1 and P2.** S1: non-canonical base64url signature strings (17 per receipt)
+  verify, because they decode to the same bytes; authenticity of the bytes is unaffected, but a
+  "malformed signature" in the encoding sense is accepted. P2: the key-state check is a
+  deny-list, so a verifier provider that reports an unrecognised key state (for example
+  `"COMPROMISED"`) together with `VERIFIED` is treated as an active key.
+- **Invariant 12, A1.** In the Google ADK adapter, when a later turn fails before it writes its
+  result, the exception propagates and the session state is untouched, so an `ALLOW` written by
+  an earlier turn keeps `adk_consequential_action_allowed` open. With no prior `ALLOW`, every
+  failure path tested leaves the gate closed.
+
+Invariants marked `covered` still have related rows; most of these fail closed with an
+undocumented exception type (V1, V2, V4, E1, E3, R1, R2, P1, P3) or need write access to the
+SQLite file, which SQLite is not claimed to protect (D1, D2, W1). None of them was found to
+yield `ALLOW`, a reusable result or a duplicate success where the invariant forbids it, except
+D2: after a replay row is deleted or renamed, the loss is not detected and the operation is
+reported `APPLIED` again. That needs storage tampering, so it is listed as related to
+invariant 8, not as a gap.

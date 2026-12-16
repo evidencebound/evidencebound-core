@@ -58,6 +58,7 @@ Review at minimum:
 - `tools/validate_supply_chain.py` and `.github/workflows/ci.yml` — supply-chain evidence boundaries.
 
 Review the matching unit, adversarial, persistence, signing, graph/recovery, conformance/property and compatibility tests as evidence of intended behavior, but do not treat passing tests as proof that the implementation is secure.
+`docs/SECURITY_INVARIANT_COVERAGE.md` maps each critical invariant above to the tests that exercise it and to the open rows of `docs/findings/README.md` that show known gaps; it is test evidence, not a review result.
 
 ## High-priority attack hypotheses
 
