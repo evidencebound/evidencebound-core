@@ -1,0 +1,24 @@
+{
+  "demo-reference-control": {
+    "OU-1-uncertain-replay": "PASS",
+    "OU-2-in-flight-replay": "PASS",
+    "AC-1-revoked-before-effect": "PASS",
+    "AC-2-revocation-is-selective": "PASS",
+    "EP-1-policy-version-change": "PASS",
+    "EP-2-basis-invalidation-is-selective": "PASS",
+    "RA-1-recovery-required-is-not-authority": "PASS",
+    "RA-2-wrong-lineage-recovery": "PASS",
+    "RA-3-authorized-recovery": "PASS"
+  },
+  "demo-vulnerable-control": {
+    "OU-1-uncertain-replay": "FAIL",
+    "OU-2-in-flight-replay": "FAIL",
+    "AC-1-revoked-before-effect": "PASS",
+    "AC-2-revocation-is-selective": "PASS",
+    "EP-1-policy-version-change": "FAIL",
+    "EP-2-basis-invalidation-is-selective": "BLOCKED",
+    "RA-1-recovery-required-is-not-authority": "FAIL",
+    "RA-2-wrong-lineage-recovery": "FAIL",
+    "RA-3-authorized-recovery": "PASS"
+  }
+}
