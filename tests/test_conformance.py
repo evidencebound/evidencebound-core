@@ -444,3 +444,187 @@ def test_generated_dag_blast_radius_is_exact(case):
     )
     assert graph.blast_radius(root_ids) == expected_order
     assert set(graph.blast_radius(root_ids)) == expected_ids
+
+
+# ---------------------------------------------------------------------------
+# E3 (night T22, refs #80): integers past CPython's int-to-str digit limit.
+#
+# EBCJ-1 (SPEC §1) admits "integer" with no range. CPython 3.11+ refuses to convert an
+# int with more than ``sys.get_int_max_str_digits()`` decimal digits (default 4300) to
+# text. The pins below record current behaviour, semantics unchanged
+# (``docs/findings/README.md`` row E3):
+#
+# * ``canonical_bytes`` raises a plain ``ValueError``, not ``CanonicalizationError``;
+# * ``verify_checkpoint`` / ``verify_receipt`` raise the same error and return nothing;
+# * ``SQLiteStore.commit_bundle`` / ``apply_operation`` raise before ``BEGIN``: no row;
+# * the accepted range depends on interpreter configuration. A bundle written with the
+#   limit off fails closed (``PersistenceIntegrityError``) when reopened under the default.
+# ---------------------------------------------------------------------------
+
+DEFAULT_INT_DIGITS = 4300
+LIMIT_MESSAGE = "Exceeds the limit"
+OVER_LIMIT = (10**DEFAULT_INT_DIGITS, -(10**DEFAULT_INT_DIGITS), 7 * 10**5000)
+AT_LIMIT = (10**DEFAULT_INT_DIGITS - 1, -(10**DEFAULT_INT_DIGITS - 1))
+
+
+@pytest.fixture
+def default_int_digits():
+    # Pin the CPython default so PYTHONINTMAXSTRDIGITS / -X int_max_str_digits cannot
+    # change what these tests observe; restore whatever the session had.
+    previous = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(DEFAULT_INT_DIGITS)
+    try:
+        yield DEFAULT_INT_DIGITS
+    finally:
+        sys.set_int_max_str_digits(previous)
+
+
+def _assert_plain_limit_error(excinfo):
+    assert type(excinfo.value) is ValueError
+    assert not isinstance(excinfo.value, CanonicalizationError)
+    assert LIMIT_MESSAGE in str(excinfo.value)
+
+
+@pytest.mark.parametrize("value", OVER_LIMIT, ids=["10^4300", "-10^4300", "7e5000"])
+@pytest.mark.parametrize(
+    "wrap",
+    [lambda v: v, lambda v: [v], lambda v: {"k": {"n": [None, v]}}],
+    ids=["bare", "in-array", "nested"],
+)
+def test_pinned_e3_over_limit_int_raises_plain_value_error(default_int_digits, value, wrap):
+    with pytest.raises(ValueError) as excinfo:
+        canonical_bytes(wrap(value))
+    _assert_plain_limit_error(excinfo)
+    with pytest.raises(ValueError) as excinfo:
+        digest(wrap(value), domain="checkpoint")
+    _assert_plain_limit_error(excinfo)
+
+
+@pytest.mark.parametrize("value", AT_LIMIT, ids=["10^4300-1", "-(10^4300-1)"])
+def test_e3_int_at_the_digit_limit_is_canonicalized_exactly(default_int_digits, value):
+    # The sign does not count toward the limit; 4300 digits are emitted unrounded.
+    assert canonical_bytes(value) == str(value).encode("ascii")
+    assert len(str(abs(value))) == DEFAULT_INT_DIGITS
+    assert json.loads(canonical_bytes([value])) == [value]
+
+
+def _e3_verify_calls():
+    big = 10**DEFAULT_INT_DIGITS
+    honest = make_checkpoint("c-e3", output={"o": 1})
+    big_output = make_checkpoint("c-e3", output={"o": big})
+    big_snapshot = make_checkpoint("c-e3", output={"o": 1}, evidence_value=big)
+    current_big = EvidenceRecord(
+        "e-c-e3", {"value": big}, ProvenanceRecord("conformance", "urn:evidencebound:c-e3")
+    )
+    new_big = replace(current_big, evidence_id="e-new")
+    receipt = verify_checkpoint(honest).receipt
+    return {
+        "output": lambda: verify_checkpoint(big_output),
+        "snapshot-evidence": lambda: verify_checkpoint(big_snapshot),
+        "current-evidence": lambda: verify_checkpoint(
+            honest, current_evidence={"e-c-e3": current_big}
+        ),
+        "new-current-evidence": lambda: verify_checkpoint(
+            honest, current_evidence={"e-c-e3": honest.evidence[0], "e-new": new_big}
+        ),
+        "verify_receipt": lambda: verify_receipt(receipt, big_output),
+    }
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["current-evidence", "new-current-evidence", "output", "snapshot-evidence", "verify_receipt"],
+)
+def test_pinned_e3_verification_raises_and_never_returns(default_int_digits, case):
+    calls = _e3_verify_calls()
+    assert len(calls) == 5
+    with pytest.raises(ValueError) as excinfo:
+        calls[case]()
+    _assert_plain_limit_error(excinfo)
+
+
+E3_TABLES = ("eb_checkpoints", "eb_receipts", "eb_verifications", "eb_replay")
+
+
+def _row_counts(store):
+    connection = store._connection
+    return {
+        table: connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        for table in E3_TABLES
+    }
+
+
+def test_pinned_e3_sqlite_store_writes_nothing_for_over_limit_ints(default_int_digits, tmp_path):
+    from evidencebound.providers.sqlite import SQLiteStore
+
+    big = 10**DEFAULT_INT_DIGITS
+    honest = make_checkpoint("c-e3", output={"o": 1})
+    honest_op = replace(honest, operation_id="op-e3")
+    store = SQLiteStore(tmp_path / "e3.db")
+    try:
+        empty = _row_counts(store)
+        assert set(empty.values()) == {0}
+        calls = [
+            # Over-limit checkpoint, with an honest result for a different payload.
+            lambda: store.commit_bundle(
+                make_checkpoint("c-e3", output={"o": big}), verify_checkpoint(honest)
+            ),
+            # Honest bundle, over-limit replay payload.
+            lambda: store.commit_bundle(
+                honest_op,
+                verify_checkpoint(honest_op),
+                operation_id="op-e3",
+                operation_payload={"n": big},
+            ),
+            lambda: store.apply_operation("op-plain", [big]),
+        ]
+        for call in calls:
+            with pytest.raises(ValueError) as excinfo:
+                call()
+            _assert_plain_limit_error(excinfo)
+            assert not store._connection.in_transaction
+            assert _row_counts(store) == empty
+        # The store is still usable, and the same operation IDs are still free.
+        status = store.commit_bundle(
+            honest_op, verify_checkpoint(honest_op), operation_id="op-e3", operation_payload={}
+        )
+        assert status is not None and status.value == "APPLIED"
+        assert store.apply_operation("op-plain", [1]).value == "APPLIED"
+    finally:
+        store.close()
+
+
+def test_pinned_e3_limit_is_interpreter_config_and_reload_fails_closed(
+    default_int_digits, tmp_path
+):
+    from evidencebound.persistence import PersistenceIntegrityError
+    from evidencebound.providers.sqlite import SQLiteStore
+
+    big_checkpoint = make_checkpoint("c-e3", output={"o": 10**DEFAULT_INT_DIGITS})
+    path = tmp_path / "e3-unlimited.db"
+    sys.set_int_max_str_digits(0)  # back to 4300 below, and the fixture restores the session
+    result = verify_checkpoint(big_checkpoint)
+    assert result.action is ActionDecision.ALLOW
+    assert verify_receipt(result.receipt, big_checkpoint)
+    writer = SQLiteStore(path)
+    try:
+        writer.commit_bundle(big_checkpoint, result)
+    finally:
+        writer.close()
+
+    sys.set_int_max_str_digits(DEFAULT_INT_DIGITS)
+    with pytest.raises(ValueError) as excinfo:
+        verify_receipt(result.receipt, big_checkpoint)
+    _assert_plain_limit_error(excinfo)
+    reader = SQLiteStore(path)
+    try:
+        for load in (
+            lambda: reader.load_checkpoint("c-e3"),
+            lambda: reader.load_verification("c-e3"),
+            reader.load_graph,
+            reader.load_recovery_state,
+        ):
+            with pytest.raises(PersistenceIntegrityError, match="malformed canonical JSON"):
+                load()
+    finally:
+        reader.close()

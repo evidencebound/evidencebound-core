@@ -47,10 +47,11 @@ to match SPEC §4, and the owner may still ask for a revert.
 | N1 | Plain and bundle operations share one replay namespace; a bundle after a plain op with the same id fails closed | T6, `tests/test_replay_persistence_model.py` | info | open | **N1-A** separate namespaces; **N1-B** keep and document | `OWNER: N1-<A\|B>` | `tests/test_replay_persistence_model.py::test_bundle_after_plain_operation_with_same_id_fails_closed`<br>`tests/test_replay_persistence_model.py::test_plain_operation_after_bundle_with_same_id_matches_guard` |
 | E1 | Lone surrogates raise `UnicodeEncodeError`, not `CanonicalizationError` (both are `ValueError`) | T9, `tests/test_conformance.py` | info | open | **E1-A** raise `CanonicalizationError`; **E1-B** keep and document | `OWNER: E1-<A\|B>` | `tests/test_conformance.py::test_invalid_json_corpus_python_reference_outcomes_are_pinned` |
 | E2 | Stdlib `json.loads` keeps the last duplicate key, so duplicate-key rejection is the integrator's job | T9, `tests/test_conformance.py` | info | open | **E2-A** document in INTEGRATION.md; **E2-B** no change | `OWNER: E2-<A\|B>` | `tests/test_conformance.py::test_invalid_json_corpus_python_reference_outcomes_are_pinned` |
+| E3 | An integer over CPython's int-to-str limit (4300 digits by default) raises a plain `ValueError`, not `CanonicalizationError`; the accepted range is interpreter configuration | T22, `tests/test_conformance.py` | info | open | **E3-A** keep and document; **E3-B** raise `CanonicalizationError`; **E3-C** add a corpus note that the integer range is implementation-defined | `OWNER: E3-<A\|B\|C>` | `tests/test_conformance.py::test_pinned_e3_over_limit_int_raises_plain_value_error`<br>`tests/test_conformance.py::test_e3_int_at_the_digit_limit_is_canonicalized_exactly`<br>`tests/test_conformance.py::test_pinned_e3_verification_raises_and_never_returns`<br>`tests/test_conformance.py::test_pinned_e3_sqlite_store_writes_nothing_for_over_limit_ints`<br>`tests/test_conformance.py::test_pinned_e3_limit_is_interpreter_config_and_reload_fails_closed` |
 
 ## Items without a finding document
 
-The night plan (T5–T10) recorded these. The register is their written record.
+The night plan (T5–T10, T22) recorded these. The register is their written record.
 
 - **C1.** Each bundle is well bound on its own, so `commit_bundle` does not look at the graph.
   Two bundles can form a cycle (`a → b`, `b → a`) or a self-loop. Reconstruction raises
@@ -70,6 +71,13 @@ The night plan (T5–T10) recorded these. The register is their written record.
 - **E1/E2.** How the Python reference handles inputs in `conformance/EBCJ-1/invalid-json.json`.
   The corpus says these inputs must be rejected. The test pins what Python actually does.
   A second runtime must not copy E2: a strict parser rejects duplicate keys.
-
-Not in the register: integers over 4300 digits raise a plain `ValueError` from Python's
-int-to-str limit (T9). No vector or test pins it, so it is a note, not a decision.
+- **E3.** SPEC §1 admits "integer" with no range. CPython refuses to turn an int with more
+  than `sys.get_int_max_str_digits()` digits (default 4300; the sign does not count) into
+  text, so `canonical_bytes`, `verify_checkpoint`, `verify_receipt`,
+  `SQLiteStore.commit_bundle` and `apply_operation` raise a plain `ValueError` and return
+  nothing. The store raises before `BEGIN`, so no row is written. This fails closed, but the
+  error class is not `CanonicalizationError`, and the range depends on interpreter
+  configuration: with the limit off (`PYTHONINTMAXSTRDIGITS=0`) the same checkpoint verifies
+  `ALLOW` and persists, and reopening that store under the default limit raises
+  `PersistenceIntegrityError("malformed canonical JSON ...")`. No EBCJ-1 vector exceeds the
+  limit.
