@@ -12,6 +12,7 @@
 <title>Public-Interest Program for AI-Agent Control | EvidenceBound</title>
 <meta name="description" content="Planned, subject to funding: an open authority-drift test suite, a mapping to OWASP and NIST, and no-fee checks for critical infrastructure. Nothing here is available yet.">
 <link rel="canonical" href="https://evidencebound.org/public-interest/">
+<link rel="alternate" type="application/json" href="/data/claim-ledger.json" title="EvidenceBound claim ledger">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EvidenceBound">
 <meta property="og:title" content="Public-Interest Program for AI-Agent Control | EvidenceBound">
@@ -57,21 +58,21 @@
 <h2 id="plan-title">Three planned commitments.</h2>
 <div class="h-detail">
 <article>
-<div><h3>Open authority-drift test suite</h3><span class="h-status s-planned">Planned</span></div>
+<div><h3>Open authority-drift test suite</h3><!--claim:authority-drift-suite--><span class="h-status s-planned">Planned</span></div>
 <div>
 <p>The four transition families of RAB-1 (approval change, evidence or policy change, outcome uncertainty, recovery authority) packaged as a reusable suite with a fixed verdict vocabulary: PASS, FAIL, BLOCKED, UNVERIFIED.</p>
 <p>Licence: an open licence, to be selected before release. Scope: synthetic and staging fixtures only. Today the evidence is on the <a href="/rab1/">RAB-1 page</a>; the suite does not exist as a separate package yet.</p>
 </div>
 </article>
 <article>
-<div><h3>OWASP and NIST mapping</h3><span class="h-status s-planned">Planned</span></div>
+<div><h3>OWASP and NIST mapping</h3><!--claim:owasp-nist-mapping--><span class="h-status s-planned">Planned</span></div>
 <div>
 <p>A published table that relates each test to the OWASP Top 10 for Agentic Applications and to functions of the NIST AI Risk Management Framework.</p>
 <p>A mapping helps a reviewer find the relevant test. It does not certify compliance with either framework, and EvidenceBound is not affiliated with or endorsed by OWASP or NIST.</p>
 </div>
 </article>
 <article>
-<div><h3>No-fee checks for critical infrastructure</h3><span class="h-status s-planned">Planned</span></div>
+<div><h3>No-fee checks for critical infrastructure</h3><!--claim:no-fee-checks--><span class="h-status s-planned">Planned</span></div>
 <div>
 <p>A limited number of Action-Control Checks at no fee for operators of energy, water and other utility systems, where an agent error can reach people. Selection criteria and available capacity will be published before the first check.</p>
 <p>Checks run on staging or synthetic systems only. Findings stay the operator&rsquo;s; we publish only a reviewed, anonymized case with the operator&rsquo;s approval.</p>
@@ -95,10 +96,13 @@
 <div class="wrap">
 <h2 id="today-title">What exists today.</h2>
 <ul class="h-ledger">
+<!-- claim-ledger:public-interest-today -->
 <li><a href="/rab1/">RAB-1 benchmark</a><span class="h-status s-benchmark">Benchmark</span><p>12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2. The first attempt failed 2 gates; that record is retained.</p></li>
 <li><a href="/assessment/">Action-Control Check</a><span class="h-status s-available">Available</span><p>Paid, fixed-scope service. Pilot $1,000 for the first five engagements, standard $4,900.</p></li>
 <li><a href="/public-interest/">Public-interest program</a><span class="h-status s-planned">Planned</span><p>This page. Open test suite, OWASP and NIST mapping, no-fee checks.</p></li>
+<!-- /claim-ledger:public-interest-today -->
 </ul>
+<p class="h-note">Every status on this site is rendered from one <a href="/data/claim-ledger.json">claim ledger in JSON</a>, which lists the evidence behind each entry.</p>
 </div>
 </section>
 
