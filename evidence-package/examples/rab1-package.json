@@ -1,0 +1,23 @@
+{
+  "package_id": "eb-rab1-v1-full-pass-20260930",
+  "scope": "The frozen RAB-1 run rab1-v1-full-pass-20260930: EvidenceBound authority middleware on stock NVIDIA OpenShell v0.1.2, eight frozen scenarios against a synthetic non-idempotent target. Published copy with two internal values redacted in five files.",
+  "limits": [
+    "RAB-1 tested EvidenceBound's own middleware. It is not a vendor-neutral benchmark.",
+    "The original content of the five redacted files cannot be checked from this package.",
+    "G0 (protocol freeze) and G11 (independent verifier) are asserted by the run, not recomputed from evidence."
+  ],
+  "not_claimed": [
+    "Universal agent safety, exactly-once execution or production correctness.",
+    "NVIDIA validation or endorsement.",
+    "Compliance with any standard or regulation."
+  ],
+  "runs": [
+    {
+      "name": "rab1-v1-full-pass-20260930",
+      "kind": "rab1",
+      "source": "../../rab1-verifier/evidence/rab1-full",
+      "frozen_run": "rab1-v1-full-pass-20260930",
+      "redaction_record": "../../rab1-verifier/evidence/rab1-redaction-record.json"
+    }
+  ]
+}
