@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf3f9">
+<link rel="stylesheet" href="/styles.css">
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home.css">
+<link rel="icon" href="/assets/evidencebound-icon-primary.png" type="image/png">
+<title>Independence Policy for AI-Agent Control Testing | EvidenceBound</title>
+<meta name="description" content="Who we test, how we handle conflicts of interest, why RAB-1 is not vendor-independent, who owns the evidence, and how a client disputes a finding.">
+<link rel="canonical" href="https://evidencebound.org/independence/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EvidenceBound">
+<meta property="og:title" content="Independence Policy for AI-Agent Control Testing | EvidenceBound">
+<meta property="og:description" content="Who we test, how we handle conflicts of interest, why RAB-1 is not vendor-independent, who owns the evidence, and how a client disputes a finding.">
+<meta property="og:url" content="https://evidencebound.org/independence/">
+<meta property="og:image" content="https://evidencebound.org/assets/evidencebound-social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EvidenceBound — independent technical assurance for consequential AI-agent control">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Independence Policy for AI-Agent Control Testing | EvidenceBound">
+<meta name="twitter:description" content="Who we test, how we handle conflicts of interest, why RAB-1 is not vendor-independent, who owns the evidence, and how a client disputes a finding.">
+<meta name="twitter:image" content="https://evidencebound.org/assets/evidencebound-social-card.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Independence policy","url":"https://evidencebound.org/independence/","description":"Who EvidenceBound tests, how conflicts of interest are handled, who owns the evidence, and how a client disputes a finding.","publisher":{"@type":"Organization","name":"EvidenceBound","url":"https://evidencebound.org/"},"about":"Independence of AI-agent control testing"}</script>
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Primary">
+<div class="wrap navin">
+<a class="brand" href="/">EvidenceBound</a>
+<div class="navlinks">
+<a href="/technology/">Technology</a>
+<a href="/applications/">Applications</a>
+<a href="/research/">Research &amp; Evidence</a>
+<a href="/services/">Services</a>
+<a href="/partners/">Partners</a>
+<a href="mailto:ruslan@evidencebound.org">Contact</a>
+</div>
+</div>
+</nav>
+
+<main id="main">
+
+<header class="h-page-head">
+<div class="wrap">
+<h1>Independence policy.</h1>
+<p class="h-lead">We test whether an AI agent&rsquo;s consequential action is still authorized when conditions change. A test is only useful if the result does not depend on what else we sell. This page says who we test, which conflicts we refuse or disclose, who owns the evidence and how a client disputes a finding.</p>
+<p class="h-banner"><strong>Version 1.</strong> It applies to every engagement. Changes are published on this page, and earlier versions stay in the public repository history.</p>
+</div>
+</header>
+
+<section class="h-section" aria-labelledby="who-title">
+<div class="wrap">
+<h2 id="who-title">Who we test, and where.</h2>
+<div class="h-detail">
+<article>
+<div><h3>Who we test</h3></div>
+<div>
+<p>Teams that build or operate AI agents whose actions have consequences, and vendors who want an outside test of their own authority control. We test one question: is the action still authorized after an approval, policy, evidence or outcome changes?</p>
+<p>We may decline an engagement when a conflict of interest cannot be managed under the rules below.</p>
+</div>
+</article>
+<article>
+<div><h3>Where we test</h3></div>
+<div>
+<p>On the client&rsquo;s staging or synthetic systems only. We do not test production systems and we do not collect credentials; the client grants scoped test access.</p>
+<p>In defence-related work we verify only stop and control behaviour of autonomous systems, never targeting or weapon guidance.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="h-section" aria-labelledby="conflict-title">
+<div class="wrap">
+<h2 id="conflict-title">Conflicts of interest.</h2>
+<div class="h-detail">
+<article>
+<div><h3>Our own code, and RAB-1</h3></div>
+<div>
+<p>We publish EvidenceBound Core, an open technical reference for evidence, policy and recovery primitives. Our public benchmark, <a href="/rab1/">RAB-1</a>, tested EvidenceBound&rsquo;s own middleware on stock NVIDIA OpenShell v0.1.2. It is therefore not a vendor-independent benchmark, and we do not present it as one.</p>
+<p>Until we publish a run against an authority control that is not ours, reported in the same format and including failures, we make no claim of vendor independence for our results.</p>
+</div>
+</article>
+<article>
+<div><h3>We do not sell what we test</h3></div>
+<div>
+<p>We do not sell, license, build or operate the controls we test for the same client. If a control under test contains EvidenceBound code, the scope statement and the report say so before any result is given.</p>
+</div>
+</article>
+<article>
+<div><h3>Fees do not depend on results</h3></div>
+<div>
+<p>The fee is fixed before testing and is the same whether the result is PASS or FAIL. No one can pay to change a verdict, to remove a finding or to be listed on this site.</p>
+</div>
+</article>
+<article>
+<div><h3>What we disclose</h3></div>
+<div>
+<p>Before scoping we disclose any commercial, financial or personal relationship with the client, or with the vendor of the control under test. If one arises during an engagement, we disclose it in writing at once and in the report.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="h-section" aria-labelledby="evidence-title">
+<div class="wrap">
+<h2 id="evidence-title">Evidence, results and publication.</h2>
+<div class="h-detail">
+<article>
+<div><h3>What a result means</h3></div>
+<div>
+<p>Each tested transition gets one verdict: PASS, FAIL, BLOCKED or UNVERIFIED. A verdict applies only to the tested scenario, fixture and version. It is not a certification, a compliance statement or a guarantee of outcomes.</p>
+<p>The verifier contains no language model. A verdict can be recomputed from the retained raw evidence by code that does not import the system under test.</p>
+</div>
+</article>
+<article>
+<div><h3>Who owns the evidence</h3></div>
+<div>
+<p>The client owns its evidence and findings. We keep the raw evidence, its hash manifest and the verdicts for the period set in the engagement agreement, so that every finding can be re-verified or disputed. We delete them at the end of that period, or earlier on the client&rsquo;s written request, and confirm the deletion in writing.</p>
+<p>Client evidence is not used for any other client and not used to train any model.</p>
+</div>
+</article>
+<article>
+<div><h3>What we publish</h3></div>
+<div>
+<p>Nothing about an engagement is published without the client&rsquo;s written approval. A public case is anonymized and reviewed by the client before release. Until such a case exists, our <a href="/sample-report/">sample report</a> is labelled as a sample.</p>
+<p>When a statement we published turns out to be wrong, we correct it on the page and say what changed. Failed attempts stay on the record: RAB-1&rsquo;s first attempt failed two gates, and that record is kept.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="h-section" aria-labelledby="dispute-title">
+<div class="wrap">
+<h2 id="dispute-title">How a client disputes a finding.</h2>
+<div class="h-detail">
+<article>
+<div><h3>Four steps</h3></div>
+<div>
+<ol class="h-ol">
+<li>The client sends the finding and the reason for the dispute in writing.</li>
+<li>We recompute the verdict from the retained evidence with the same verifier, and re-run the transition when the agreed test conditions still allow it.</li>
+<li>If the recomputation or the re-run changes the verdict, we issue a corrected report that records the change and the reason.</li>
+<li>If it does not, the report records the client&rsquo;s position next to ours. We do not change a verdict without evidence.</li>
+</ol>
+<p>Response times are set in the engagement agreement.</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section class="h-close" aria-labelledby="close-title">
+<div class="wrap">
+<h2 id="close-title">Question a result, or report a conflict.</h2>
+<p class="h-lead">If you think one of our results or published statements is wrong, or that a conflict was not disclosed, write to us. We answer in writing.</p>
+<div class="h-actions">
+<a class="h-btn primary" href="mailto:ruslan@evidencebound.org?subject=Independence%20policy">Contact us</a>
+<a class="h-btn secondary" href="/assessment/">Assessment scope</a>
+<span class="h-textlink">ruslan@evidencebound.org</span>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer class="footer">
+<div class="wrap footerin">
+<div>EvidenceBound · Independent technical assurance for AI-agent control.</div>
+<div>
+<a href="/assessment/">Assessment</a> · <a href="/partners/oem/">OEM / Partners</a> · <a href="/privacy/">Privacy</a> · <a href="/linkedin/oauth/callback/">LinkedIn integration</a> · <a href="mailto:ruslan@evidencebound.org">ruslan@evidencebound.org</a>
+</div>
+</div>
+</footer>
+</body>
+</html>
