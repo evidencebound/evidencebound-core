@@ -187,7 +187,10 @@ def test_current_product_does_not_use_audit_compliance_platform_as_product_name(
 
 def test_signalreview_is_case_study_not_identity_home() -> None:
     html = read("case-studies/signalreview/index.html")
-    assert "production sports-intelligence reference implementation" in html.lower()
+    assert "sports-intelligence reference implementation" in html.lower()
+    assert "wound down in december 2026" in html.lower()
+    assert "production sports-intelligence" not in html.lower()
+    assert "signalreview.co" not in html.lower()
     assert "separate product" in html.lower()
     assert "does not transfer ownership" in html.lower()
     assert "EvidenceBound Core" in html
