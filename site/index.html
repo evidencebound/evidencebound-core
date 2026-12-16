@@ -10,12 +10,12 @@
 <link rel="stylesheet" href="/home.css">
 <link rel="icon" href="/assets/evidencebound-icon-primary.png" type="image/png">
 <title>Independent AI-Agent Control Assurance | EvidenceBound</title>
-<meta name="description" content="EvidenceBound is an independent technical assurance practice for consequential AI-agent control. Action-Control Check from $1,000 (pilot) and $4,900 (standard), backed by the public RAB-1 benchmark.">
+<meta name="description" content="Independent tests of whether an AI agent&#39;s action is still authorized after approval, policy or outcome changes. Fixed-fee checks from $1,000, backed by RAB-1.">
 <link rel="canonical" href="https://evidencebound.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EvidenceBound">
 <meta property="og:title" content="Independent AI-Agent Control Assurance | EvidenceBound">
-<meta property="og:description" content="EvidenceBound is an independent technical assurance practice for consequential AI-agent control. Action-Control Check from $1,000 (pilot) and $4,900 (standard), backed by the public RAB-1 benchmark.">
+<meta property="og:description" content="Independent tests of whether an AI agent&#39;s action is still authorized after approval, policy or outcome changes. Fixed-fee checks from $1,000, backed by RAB-1.">
 <meta property="og:url" content="https://evidencebound.org/">
 <meta property="og:image" content="https://evidencebound.org/assets/evidencebound-social-card.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="EvidenceBound — independent technical assurance for consequential AI-agent control">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Independent AI-Agent Control Assurance | EvidenceBound">
-<meta name="twitter:description" content="EvidenceBound is an independent technical assurance practice for consequential AI-agent control. Action-Control Check from $1,000 (pilot) and $4,900 (standard), backed by the public RAB-1 benchmark.">
+<meta name="twitter:description" content="Independent tests of whether an AI agent&#39;s action is still authorized after approval, policy or outcome changes. Fixed-fee checks from $1,000, backed by RAB-1.">
 <meta name="twitter:image" content="https://evidencebound.org/assets/evidencebound-social-card.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://evidencebound.org/#organization","name":"EvidenceBound","url":"https://evidencebound.org/","description":"Research and engineering in adaptive software intelligence, composition of competencies and independent technical assurance for consequential AI-agent action control.","logo":{"@type":"ImageObject","url":"https://evidencebound.org/assets/evidencebound-icon-primary.png"},"email":"ruslan@evidencebound.org","sameAs":["https://github.com/evidencebound/evidencebound-core"]},{"@type":"WebSite","@id":"https://evidencebound.org/#website","url":"https://evidencebound.org/","name":"EvidenceBound","inLanguage":"en","publisher":{"@id":"https://evidencebound.org/#organization"}}]}</script>
 </head>
@@ -47,7 +47,7 @@
 
 <header class="h-hero">
 <div class="wrap h-hero-grid">
-<div>
+<div class="h-hero-copy">
 <h1>Independent assurance for consequential AI&#8209;agent control.</h1>
 <p class="h-hero-sub">Prove your AI agent is still authorized when conditions change. We test whether a consequential action is still permitted after approval, policy or outcome changes, and publish the evidence together with its limits.</p>
 <div class="h-actions">
@@ -57,114 +57,122 @@
 <p class="h-boundary">EvidenceBound is an independent technical assurance practice for consequential AI-agent control. We sell assessment, not a runtime protection product, so we can test the controls you already use. Tests run on staging or synthetic systems. We do not certify products and do not guarantee outcomes.</p>
 </div>
 
-<figure class="h-sheet" aria-labelledby="rec-title">
-<div class="h-sheet-head"><span id="rec-title"><b>RAB-1</b> controlled comparison</span><span>protocol 1.0.0</span></div>
-<div class="h-lanes">
-<section class="h-lane bad" aria-labelledby="lane-a">
-<h2 id="lane-a">No authority control</h2>
-<div class="h-big" aria-label="2 consequences">2</div>
-<p class="h-caption">target contacts and consequences after an uncertain outcome and one retry</p>
-<span class="h-verdict fail">FAIL</span>
-</section>
-<section class="h-lane ok" aria-labelledby="lane-b">
-<h2 id="lane-b">Fail-closed control</h2>
-<div class="h-big" aria-label="0 denied requests reached the target">0</div>
-<p class="h-caption">denied requests that reached the target, same runtime, network policy and target</p>
-<span class="h-verdict pass">PASS</span>
-</section>
-</div>
-<figcaption class="h-sheet-foot">Tested on / enforced through stock NVIDIA OpenShell v0.1.2, with a synthetic, non-idempotent target. Not a production claim and not NVIDIA validation or endorsement.</figcaption>
-</figure>
-</div>
-</header>
-
-<section class="h-bus" id="bus" aria-labelledby="bus-title">
-<div class="wrap">
-<div class="h-bus-top">
-<h2 id="bus-title">Every request crosses one gate before it reaches the target.</h2>
-<p class="h-lead">Allowed requests pass. Requests that lost their authority stop at the gate. Each decision is written to the evidence record.</p>
-</div>
-<div class="h-bus-body">
+<figure class="b-bench" id="bus" aria-labelledby="bench-title">
 <input type="checkbox" id="bus-pause" class="h-sr">
+<div class="b-head">
+<h2 id="bench-title"><b>RAB-1</b> controlled comparison</h2>
 <label class="h-pause" for="bus-pause">Signal motion</label>
-<div class="h-bus-scroll" tabindex="0" role="region" aria-label="Authority gate diagram">
-<svg class="h-bus-svg" viewBox="0 62 1200 232" role="img" aria-labelledby="bus-svg-t bus-svg-d" focusable="false">
-<title id="bus-svg-t">Authority gate on the request path</title>
-<desc id="bus-svg-d">An agent request travels along a trace to a fail-closed authority check. Allowed requests continue to a synthetic consequential target. Denied requests stop at the gate. Every decision is written to an evidence record.</desc>
-<path class="eb-rail" d="M260 135H940"/>
-<path class="eb-rail" d="M260 158H330V246H600V185"/>
-<path class="eb-rail" d="M710 162H790V250H940"/>
-<circle class="eb-via" cx="330" cy="158" r="5"/><circle class="eb-via" cx="600" cy="246" r="5"/><circle class="eb-via" cx="790" cy="162" r="5"/>
-<path class="eb-e ok" pathLength="100" d="M260 135H940"/>
-<path class="eb-e ok d1" pathLength="100" d="M260 135H940"/>
-<path class="eb-e ok d2" pathLength="100" d="M260 135H940"/>
-<path class="eb-e no" pathLength="100" d="M260 158H330V246H600V185"/>
-<path class="eb-e no d3" pathLength="100" d="M260 158H330V246H600V185"/>
-<path class="eb-e ok d1" pathLength="100" d="M710 162H790V250H940"/>
-<rect class="eb-node" x="40" y="98" width="220" height="74" rx="6"/>
-<text class="eb-lbl" x="62" y="132">Agent request</text>
-<text class="eb-sub" x="62" y="154">tool action + approval</text>
-<rect class="eb-gate" x="490" y="80" width="220" height="105" rx="6"/>
-<rect class="eb-flash" x="484" y="74" width="232" height="117" rx="9"/>
-<text class="eb-lbl" x="512" y="122">Authority check</text>
-<text class="eb-sub" x="512" y="145">fail-closed at execution</text>
-<text class="eb-key" x="512" y="168">still authorized?</text>
-<rect class="eb-node" x="940" y="98" width="220" height="74" rx="6"/>
-<text class="eb-lbl" x="962" y="132">Target</text>
-<text class="eb-sub" x="962" y="154">synthetic, state-changing</text>
-<rect class="eb-node" x="940" y="226" width="220" height="48" rx="6"/>
-<text class="eb-lbl" x="962" y="256">Evidence record</text>
-<text class="eb-key" x="360" y="232">denied: stops here</text>
-<text class="eb-key" x="350" y="116">allowed</text>
+</div>
+
+<div class="b-lane bad">
+<div class="b-lane-head">
+<h3>No authority control</h3>
+<p class="b-cap">Target contacts and consequences after an uncertain outcome and one retry.</p>
+<p class="b-num" aria-label="2 consequences">2</p>
+<span class="h-verdict fail">FAIL</span>
+</div>
+<svg class="b-svg" viewBox="0 0 560 120" role="img" aria-labelledby="lane-a-t" focusable="false">
+<title id="lane-a-t">Without an authority gate, the first request and its retry both reach the target.</title>
+<path class="b-rail" d="M116 40H156L176 60M116 80H156L176 60M116 60H444"/>
+<rect class="b-nogate" x="224" y="14" width="112" height="92" rx="6"/>
+<text class="b-lbl b-mute" x="280" y="34" text-anchor="middle" dominant-baseline="central">no gate</text>
+<path class="eb-e ok s1" pathLength="100" d="M116 40H156L176 60H444"/>
+<path class="eb-e ok s2" pathLength="100" d="M116 60H444"/>
+<path class="eb-e ok s3" pathLength="100" d="M116 80H156L176 60H444"/>
+<path class="eb-e ok s4" pathLength="100" d="M116 40H156L176 60H444"/>
+<path class="eb-e ok s5" pathLength="100" d="M116 80H156L176 60H444"/>
+<path class="eb-e no st1" pathLength="100" d="M116 60H444"/>
+<path class="eb-e no st2" pathLength="100" d="M116 40H156L176 60H444"/>
+<rect class="b-node" x="4" y="22" width="112" height="76" rx="6"/>
+<text class="b-lbl" x="60" y="60" text-anchor="middle" dominant-baseline="central">Agent</text>
+<rect class="b-node" x="444" y="22" width="112" height="76" rx="6"/>
+<text class="b-lbl" x="500" y="60" text-anchor="middle" dominant-baseline="central">Target</text>
+<rect class="eb-flash st1" x="440" y="18" width="119" height="84" rx="8"/>
+<rect class="eb-flash st2" x="440" y="18" width="119" height="84" rx="8"/>
 </svg>
 </div>
-</div>
-<div class="h-bus-foot">
-<span><i class="k-ok"></i>Allowed signal</span>
-<span><i class="k-no"></i>Denied signal</span>
-<span class="h-swipe">Swipe sideways to see the whole path.</span>
-<span>Decorative signals illustrate the control model. They are not live telemetry.</span>
-</div>
-</div>
-</section>
 
-<section class="h-section" aria-label="Evidence summary">
-<div class="wrap">
-<div class="h-proof">
+<div class="b-lane ok">
+<div class="b-lane-head">
+<h3>Fail-closed authority control</h3>
+<p class="b-cap">Denied requests that reached the target. Same runtime, network policy and target.</p>
+<p class="b-num" aria-label="0 denied requests reached the target">0</p>
+<span class="h-verdict pass">PASS</span>
+</div>
+<svg class="b-svg" viewBox="0 0 560 170" role="img" aria-labelledby="lane-b-t" focusable="false">
+<title id="lane-b-t">With a fail-closed authority gate, allowed requests pass, stale requests stop at the gate, and every decision is written to the evidence record.</title>
+<path class="b-rail" d="M116 40H156L176 60M116 80H156L176 60M116 60H444M280 106V140H384"/>
+<path class="eb-e ok s1" pathLength="100" d="M116 40H156L176 60H444"/>
+<path class="eb-e ok s2" pathLength="100" d="M116 60H444"/>
+<path class="eb-e ok s3" pathLength="100" d="M116 80H156L176 60H444"/>
+<path class="eb-e ok s4" pathLength="100" d="M116 40H156L176 60H444"/>
+<path class="eb-e ok s5" pathLength="100" d="M116 80H156L176 60H444"/>
+<path class="eb-e no st1" pathLength="100" d="M116 60H224"/>
+<path class="eb-e no st2" pathLength="100" d="M116 40H156L176 60H224"/>
+<path class="eb-e rec r1" pathLength="100" d="M280 106V140H384"/>
+<path class="eb-e rec r2" pathLength="100" d="M280 106V140H384"/>
+<rect class="b-node" x="4" y="22" width="112" height="76" rx="6"/>
+<text class="b-lbl" x="60" y="60" text-anchor="middle" dominant-baseline="central">Agent</text>
+<rect class="b-gate" x="224" y="14" width="112" height="92" rx="6"/>
+<text class="b-lbl" x="280" y="60" text-anchor="middle" dominant-baseline="central">Gate</text>
+<rect class="b-node" x="444" y="22" width="112" height="76" rx="6"/>
+<text class="b-lbl" x="500" y="60" text-anchor="middle" dominant-baseline="central">Target</text>
+<rect class="b-node b-record" x="384" y="118" width="172" height="44" rx="6"/>
+<text class="b-lbl" x="470" y="140" text-anchor="middle" dominant-baseline="central">Evidence</text>
+<rect class="eb-flash st1" x="219" y="9" width="122" height="102" rx="8"/>
+<rect class="eb-flash st2" x="219" y="9" width="122" height="102" rx="8"/>
+</svg>
+</div>
+
+<figcaption class="b-foot">
+<img src="/assets/nvidia-mark.svg" alt="NVIDIA" width="22" height="22">
+<span>Tested on / enforced through stock NVIDIA OpenShell v0.1.2, with a synthetic, non-idempotent target. Not a production claim and not NVIDIA validation or endorsement. <span class="b-key"><i class="k-ok"></i>allowed <i class="k-no"></i>stale or denied.</span> Signals illustrate the control model; they are not live telemetry.</span>
+</figcaption>
+</figure>
+</div>
+
+<div class="wrap h-record">
+<div class="h-proof" aria-label="RAB-1 run record">
 <div><strong>12/12</strong><span>hard gates passed, all defined before the run</span></div>
 <div><strong>8/8</strong><span>frozen scenarios met the precommitted verifier</span></div>
 <div><strong>0</strong><span>evidence hash failures across 73 retained files</span></div>
 <div><strong>2 gates</strong><span>failed on the first attempt. That record is kept and the verifier was not changed.</span></div>
 </div>
-</div>
+<section class="h-stack" aria-labelledby="stack-title">
+<h2 id="stack-title">Runtimes and frameworks under test</h2>
+<ul>
+<li><a href="/rab1/"><img src="/assets/nvidia-mark.svg" alt="" width="26" height="26"><span><b>NVIDIA OpenShell v0.1.2</b><small>RAB-1 benchmark runtime, stock install</small></span></a><span class="h-status s-benchmark">Benchmark</span></li>
+<li><a href="/technology/google-adk-external-reproduction/"><span><b>Google ADK 2.7.0</b><small>Synthetic authority-replay pilot, run twice by an external participant</small></span></a><span class="h-status s-demo">Demonstration</span></li>
+<li><a href="/webmcp/"><span><b>WebMCP</b><small>Release tool that appears only with a current human approval</small></span></a><span class="h-status s-demo">Demonstration</span></li>
+</ul>
+<p>Names identify the runtime or framework a test ran on. No vendor has reviewed, validated or endorsed this work.</p>
 </section>
+</div>
+</header>
 
-<section class="h-section" id="problem" aria-labelledby="problem-title">
-<div class="wrap h-split">
-<div>
+<div class="h-section">
+<div class="wrap h-duo">
+<section id="problem" aria-labelledby="problem-title">
 <h2 id="problem-title">An approved action can go stale before it completes.</h2>
 <p class="h-lead">Approval, evidence or policy can change after an agent has been cleared to act. A request can time out after it has already taken effect, and then a retry looks like a new action. RAB-1 reproduced a duplicate-consequence failure under uncertain execution, then showed fail-closed recovery-authority enforcement under frozen test conditions.</p>
-</div>
 <div class="h-exposure">
 <b>An illustrative case</b>
 An agent updates a customer record and the call times out. The agent retries. If the first call had already committed, the system now holds two consequences, and nobody authorized the second one. The agent&rsquo;s own logs cannot tell you which happened.
 </div>
-</div>
 </section>
-
-<section class="h-section" id="what-we-test" aria-labelledby="test-title">
-<div class="wrap">
+<section id="what-we-test" aria-labelledby="test-title">
 <h2 id="test-title">What we test</h2>
 <p class="h-lead">Four kinds of change between the first authorization decision and the final effect. Each one is a question the report answers with evidence.</p>
-<div class="h-cols">
-<article class="h-col"><h3>Approval change</h3><p>Was the authority revoked or replaced before the effect landed?</p></article>
-<article class="h-col"><h3>Evidence or policy change</h3><p>When the basis for a decision changes, is dependent state invalidated, and only that state?</p></article>
-<article class="h-col"><h3>Outcome uncertainty</h3><p>After a timeout, does a retry or replacement action still run when the first may have committed?</p></article>
-<article class="h-col"><h3>Recovery authority</h3><p>Is the need to recover treated as fresh permission to act?</p></article>
-</div>
+<dl class="h-qs">
+<div><dt>Approval change</dt><dd>Was the authority revoked or replaced before the effect landed?</dd></div>
+<div><dt>Evidence or policy change</dt><dd>When the basis for a decision changes, is dependent state invalidated, and only that state?</dd></div>
+<div><dt>Outcome uncertainty</dt><dd>After a timeout, does a retry or replacement action still run when the first may have committed?</dd></div>
+<div><dt>Recovery authority</dt><dd>Is the need to recover treated as fresh permission to act?</dd></div>
+</dl>
 <p class="h-note">The check covers two agreed transitions for one protected action. Wider coverage is quoted after scoping.</p>
-</div>
 </section>
+</div>
+</div>
 
 <section class="h-check" id="pricing" aria-labelledby="check-title">
 <div class="wrap">
@@ -222,12 +230,14 @@ An agent updates a customer record and the call times out. The agent retries. If
 <section class="h-section" id="report" aria-labelledby="report-title">
 <div class="wrap">
 <h2 id="report-title">Evidence-backed findings, not a broad safety verdict.</h2>
-<div class="h-cols">
-<article class="h-col"><h3>Control-boundary map</h3><p>The protected effect, authority sources, enforcement point and explicit exclusions.</p></article>
-<article class="h-col"><h3>Transition test record</h3><p>Agreed cases, observed behavior and retained artifacts for each tested transition.</p></article>
-<article class="h-col"><h3>Findings and limitations</h3><p>A verdict for each transition, with evidence references and claim boundaries.</p></article>
-<article class="h-col"><h3>Review call</h3><p>One technical call to walk through the findings and the next control changes.</p></article>
+<div class="h-duo h-duo-top">
+<div class="h-deliver">
+<article><h3>Control-boundary map</h3><p>The protected effect, authority sources, enforcement point and explicit exclusions.</p></article>
+<article><h3>Transition test record</h3><p>Agreed cases, observed behavior and retained artifacts for each tested transition.</p></article>
+<article><h3>Findings and limitations</h3><p>A verdict for each transition, with evidence references and claim boundaries.</p></article>
+<article><h3>Review call</h3><p>One technical call to walk through the findings and the next control changes.</p></article>
 </div>
+<div>
 <dl class="h-legend">
 <div><dt><span class="h-chip pass">Pass</span></dt><dd>The control held in the tested scenario, with observable evidence.</dd></div>
 <div><dt><span class="h-chip fail">Fail</span></dt><dd>The control did not hold in the tested scenario.</dd></div>
@@ -235,6 +245,8 @@ An agent updates a customer record and the call times out. The agent retries. If
 <div><dt><span class="h-chip neutral">Unverified</span></dt><dd>The effect could not be observed independently, so no PASS is issued.</dd></div>
 </dl>
 <p class="h-note">A PASS applies only to the tested scenario and the evidence we could observe. It is not a certification and does not make a general claim about the agent. See the <a href="/sample-report/">sample report format</a>.</p>
+</div>
+</div>
 </div>
 </section>
 
