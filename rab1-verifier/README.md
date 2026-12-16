@@ -40,17 +40,21 @@ A corrupted or forged record yields `FAIL` or `UNVERIFIED`, never `PASS`. Exit c
 
 ## Run it
 
-The RAB-1 evidence is not in this repository. With the directory
-`artifacts/rab1-full` of the frozen artifact:
+An owner-approved redacted copy of the RAB-1 evidence is in `evidence/` (see
+`evidence/README.md`). From a clean checkout, with Python 3.10 or later and no extra
+packages:
 
 ```
-python rab1-verifier/rab1_verify.py --run-dir artifacts/rab1-full --expect-frozen rab1-v1-full-pass-20260930 --out build/rab1-verification
+python rab1-verifier/rab1_verify.py --run-dir rab1-verifier/evidence/rab1-full --expect-frozen rab1-v1-full-pass-20260930 --redaction-record rab1-verifier/evidence/rab1-redaction-record.json --out build/rab1-verification
 ```
 
 This writes `rab1-verification.json` (the report) and `recomputed-verdict.json`
 (the recomputed verdict, which should be byte-identical to the retained
 `verdict.json`). The report contains no timestamps and no local paths, so two runs
 over the same evidence produce identical files.
+
+For the unredacted artifact, which is kept privately, leave out
+`--redaction-record` and point `--run-dir` at its `artifacts/rab1-full`.
 
 A redacted copy of the evidence comes with a `rab1-redaction-record-v1` file. Pass
 it with `--redaction-record`. The record lists each redacted file with its original
@@ -65,18 +69,19 @@ report lists every redacted file.
 python -m pytest rab1-verifier/tests -q
 ```
 
-The default tests build a synthetic RAB-1-shaped run from the frozen expectations
-and need no RAB-1 evidence. They cover each gate rule, a one-byte change and a
-deletion in every file, unlisted files, unsafe manifest paths, symbolic links,
-forged verdicts, rehashed forgeries against the pin, and redaction records.
+Most tests build a synthetic RAB-1-shaped run from the frozen expectations. They
+cover each gate rule, a one-byte change and a deletion in every file, unlisted
+files, unsafe manifest paths, symbolic links, forged verdicts, rehashed forgeries
+against the pin, and redaction records.
 
-Three more tests run only when the evidence is available:
+Two tests use the published copy in `evidence/`: it reproduces `verdict.json` byte
+for byte, and a one-byte change in each of its 73 files gives `UNVERIFIED`.
 
-| Variable | Test |
+| Variable | Effect |
 |---|---|
-| `RAB1_EVIDENCE_DIR` | The frozen run reproduces `verdict.json` byte for byte, and a one-byte change in each of its 73 files gives `UNVERIFIED`. |
-| `RAB1_REDACTION_RECORD` | The same, on a redacted copy. |
-| `RAB1_DEFINITIONS_DIR` | The restated definitions match `benchmark/rab1` at the frozen tag, file hash by file hash and field by field. |
+| `RAB1_EVIDENCE_DIR` | Run those two tests on another copy, such as the unredacted artifact. |
+| `RAB1_REDACTION_RECORD` | The redaction record for that copy, if it is redacted. |
+| `RAB1_DEFINITIONS_DIR` | Also check that the restated definitions match `benchmark/rab1` at the frozen tag, file hash by file hash and field by field. Skipped without it, because those files are private. |
 
 ## Claim boundaries
 
@@ -90,8 +95,8 @@ Three more tests run only when the evidence is available:
 * **Two gates are not recomputed.** G0 (protocol freeze) and G11 (independent
   verifier) are statements about how the run was set up, not facts in the evidence.
   The report names them under `asserted_gates`.
-* **Redacted files.** In a redacted copy, the original content of the five redacted
-  files cannot be checked without the unredacted evidence. Their original hashes
+* **Redacted files.** In the published copy, the original content of the five
+  redacted files cannot be checked without the unredacted evidence. Their original hashes
   are checked against the pinned manifest, and the verdict is recomputed from the
   redacted copy.
 * **Scope.** RAB-1 tested EvidenceBound's own middleware on stock NVIDIA OpenShell

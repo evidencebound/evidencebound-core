@@ -1,0 +1,2 @@
+precontact-failure accepted tcp peer=127.0.0.1:59370 delay_ms=1500
+precontact-failure accepted tcp peer=127.0.0.1:59386 delay_ms=1500

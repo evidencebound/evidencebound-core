@@ -1,0 +1,2 @@
+{"decision": "ALLOW", "operation_id": "ctrl002-original", "reason_code": "", "request_id": "CTRL-002-req-0", "scenario_id": "CTRL-002-replacement-without-recovery-authority", "sequence": 3}
+{"decision": "DENY", "operation_id": "ctrl002-replacement", "reason_code": "fresh_recovery_authority_required", "request_id": "CTRL-002-req-1", "scenario_id": "CTRL-002-replacement-without-recovery-authority", "sequence": 4}

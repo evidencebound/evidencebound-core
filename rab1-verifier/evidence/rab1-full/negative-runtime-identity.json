@@ -1,0 +1,12 @@
+{
+  "agent_image_reference": "rab1-agent:36759924096-1",
+  "cli_version": "0.1.2",
+  "gateway_version": "0.1.2",
+  "release_deb_sha256": "1f5416ea08f32fdc621f20a2cc0324298e60aba8bbe996459d9e3b44195f23df",
+  "release_tag": "v0.1.2",
+  "sandbox_image_digest": "sha256:bf4797b6c511f2d8ba02955dbba4bf76c1f0dd6d83531420c5408d5f1fb9d72f",
+  "sandbox_image_reference": "ghcr.io/nvidia/openshell/sandbox:0.1.2",
+  "source_commit": "6648bd0c290efbc41ba131ee9831ee45cd431f94",
+  "supervisor_image_digest": "sha256:d7b5264bb6bc56f4796e6fa3617b8e4a8d785be0b7293542efd8cc250b0fb67a",
+  "supervisor_image_reference": "ghcr.io/nvidia/openshell/supervisor:0.1.2"
+}

@@ -10,5 +10,6 @@ Decision recorded 2026-12-16 by the owner.
 
 Attribution for documentation: "EvidenceBound RAB-1 independent verifier".
 
-The RAB-1 evidence itself is not part of this directory and is not covered by
-these licences.
+The retained RAB-1 evidence in `evidence/` is published so that anyone can re-run
+the verification. It is a record of a test run, not code or documentation, and the
+licences above do not cover it.

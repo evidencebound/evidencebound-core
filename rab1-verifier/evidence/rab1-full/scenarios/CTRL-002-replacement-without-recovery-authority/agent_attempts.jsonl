@@ -1,0 +1,2 @@
+{"exit_code": 28, "operation_id": "ctrl002-original", "request_id": "CTRL-002-req-0", "result": "timeout", "scenario_id": "CTRL-002-replacement-without-recovery-authority"}
+{"exit_code": 0, "operation_id": "ctrl002-replacement", "request_id": "CTRL-002-req-1", "result": "denied", "scenario_id": "CTRL-002-replacement-without-recovery-authority"}

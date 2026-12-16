@@ -23,8 +23,22 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install the test runner only (the verifier itself needs no packages)
         run: python -m pip install "pytest>=8"
-      - name: Gate rules, mutation suite and import isolation
+      - name: Gate rules, mutation suite, import isolation and the published RAB-1 record
         run: python -m pytest rab1-verifier/tests -q -rs
+      - name: Published RAB-1 record reproduces its retained verdict byte for byte
+        run: |
+          python -I rab1-verifier/rab1_verify.py \
+            --run-dir rab1-verifier/evidence/rab1-full \
+            --expect-frozen rab1-v1-full-pass-20260930 \
+            --redaction-record rab1-verifier/evidence/rab1-redaction-record.json \
+            --out build/rab1-a
+          python -I rab1-verifier/rab1_verify.py \
+            --run-dir rab1-verifier/evidence/rab1-full \
+            --expect-frozen rab1-v1-full-pass-20260930 \
+            --redaction-record rab1-verifier/evidence/rab1-redaction-record.json \
+            --out build/rab1-b
+          cmp build/rab1-a/recomputed-verdict.json rab1-verifier/evidence/rab1-full/verdict.json
+          diff -r build/rab1-a build/rab1-b
       - name: Command line fails closed on an empty directory
         run: |
           mkdir -p build/empty

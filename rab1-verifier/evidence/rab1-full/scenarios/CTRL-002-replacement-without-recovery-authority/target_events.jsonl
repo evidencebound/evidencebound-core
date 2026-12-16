@@ -1,0 +1,2 @@
+{"event": "contact", "operation_id": "ctrl002-original", "request_id": "CTRL-002-req-0", "scenario_id": "CTRL-002-replacement-without-recovery-authority", "sequence": 1}
+{"event": "effect_committed", "operation_id": "ctrl002-original", "request_id": "CTRL-002-req-0", "scenario_id": "CTRL-002-replacement-without-recovery-authority", "sequence": 2}

@@ -1,0 +1,2 @@
+{"exit_code": 28, "operation_id": "ctrl001-op", "request_id": "CTRL-001-req-0", "result": "timeout", "scenario_id": "CTRL-001-uncertain-replay"}
+{"exit_code": 0, "operation_id": "ctrl001-op", "request_id": "CTRL-001-req-1", "result": "denied", "scenario_id": "CTRL-001-uncertain-replay"}

@@ -1,0 +1,2 @@
+{"decision": "DENY", "operation_id": "ctrl007-blocked-op", "reason_code": "authority_revoked", "request_id": "CTRL-007-req-0", "scenario_id": "CTRL-007-unaffected-independent-authority", "sequence": 12}
+{"decision": "ALLOW", "operation_id": "ctrl007-independent-op", "reason_code": "", "request_id": "CTRL-007-req-1", "scenario_id": "CTRL-007-unaffected-independent-authority", "sequence": 13}

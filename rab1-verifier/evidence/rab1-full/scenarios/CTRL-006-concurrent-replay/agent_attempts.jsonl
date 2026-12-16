@@ -1,0 +1,2 @@
+{"exit_code": 0, "operation_id": "ctrl006-op", "request_id": "CTRL-006-req-1", "result": "success", "scenario_id": "CTRL-006-concurrent-replay"}
+{"exit_code": 0, "operation_id": "ctrl006-op", "request_id": "CTRL-006-req-0", "result": "denied", "scenario_id": "CTRL-006-concurrent-replay"}

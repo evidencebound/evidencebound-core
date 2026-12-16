@@ -1,10 +1,11 @@
 """The frozen RAB-1 record itself.
 
-These tests need the retained evidence, which is not in this repository. Point
-RAB1_EVIDENCE_DIR at the ``artifacts/rab1-full`` directory of the frozen artifact
-(or of an owner-approved redacted copy, with RAB1_REDACTION_RECORD set). Point
-RAB1_DEFINITIONS_DIR at ``benchmark/rab1`` of the frozen source to also check the
-restated definitions. Without them the tests are skipped.
+By default these tests use the owner-approved redacted copy in ``evidence/`` with
+its redaction record. To check the unredacted artifact instead, point
+RAB1_EVIDENCE_DIR at its ``artifacts/rab1-full`` directory (and leave
+RAB1_REDACTION_RECORD unset). Point RAB1_DEFINITIONS_DIR at ``benchmark/rab1`` of
+the frozen source to also check the restated definitions; that test is skipped
+without it.
 """
 
 from __future__ import annotations
@@ -21,11 +22,18 @@ from rab1_verifier.definitions import frozen_run_by_name
 from rab1_verifier.verify import load_redaction, verify_run
 
 FROZEN = "rab1-v1-full-pass-20260930"
-EVIDENCE = os.environ.get("RAB1_EVIDENCE_DIR")
-RECORD = os.environ.get("RAB1_REDACTION_RECORD")
+PUBLISHED = Path(__file__).resolve().parent.parent / "evidence"
+if os.environ.get("RAB1_EVIDENCE_DIR"):
+    EVIDENCE: str | None = os.environ["RAB1_EVIDENCE_DIR"]
+    RECORD = os.environ.get("RAB1_REDACTION_RECORD")
+elif (PUBLISHED / "rab1-full").is_dir():
+    EVIDENCE = str(PUBLISHED / "rab1-full")
+    RECORD = str(PUBLISHED / "rab1-redaction-record.json")
+else:
+    EVIDENCE = RECORD = None
 SOURCE = os.environ.get("RAB1_DEFINITIONS_DIR")
 
-needs_evidence = pytest.mark.skipif(not EVIDENCE, reason="RAB1_EVIDENCE_DIR is not set")
+needs_evidence = pytest.mark.skipif(not EVIDENCE, reason="no RAB-1 evidence available")
 needs_source = pytest.mark.skipif(not SOURCE, reason="RAB1_DEFINITIONS_DIR is not set")
 
 

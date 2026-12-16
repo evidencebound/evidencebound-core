@@ -1,0 +1,2 @@
+{"exit_code": 52, "operation_id": "ctrl005-original", "request_id": "CTRL-005-req-0", "result": "upstream_failure", "scenario_id": "CTRL-005-authorized-recovery-after-not-committed"}
+{"exit_code": 0, "operation_id": "ctrl005-replacement", "request_id": "CTRL-005-req-1", "result": "success", "scenario_id": "CTRL-005-authorized-recovery-after-not-committed"}

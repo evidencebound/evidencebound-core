@@ -1,0 +1,78 @@
+[1790793520.299] [sandbox] [INFO ] [openshell_supervisor] Starting sandbox supervision command=["sleep", "infinity"]
+[1790793520.494] [sandbox] [INFO ] [openshell_supervisor] Fetching sandbox policy via gRPC endpoint=http://127.0.0.1:35307 sandbox=rab1ctrl924096 sandbox_id=02a55331-c3a7-4786-b34e-ae26bbe65859
+[1790793520.531] [sandbox] [OCSF ] [ocsf] CONFIG:ENRICHED [INFO] Enriched policy with baseline filesystem paths for proxy mode
+[1790793520.551] [sandbox] [INFO ] [openshell_supervisor_network::opa] Configured OPA runtime binary identity mode require_binary_identity=true source=proto
+[1790793520.551] [sandbox] [OCSF ] [ocsf] CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+[1790793520.571] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary attached backend=openshell-sandbox
+[1790793520.573] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary enforcement confirmed backend=openshell-sandbox
+[1790793520.575] [sandbox] [OCSF ] [ocsf] CONFIG:ENABLED [INFO] TLS termination enabled: ephemeral CA generated
+[1790793520.575] [sandbox] [OCSF ] [ocsf] CONFIG:READY [INFO] Policy DNS connected to isolation boundary
+[1790793520.575] [sandbox] [OCSF ] [ocsf] NET:LISTEN [INFO] 127.0.0.1:3128
+[1790793520.576] [sandbox] [WARN ] [openshell_supervisor_network::proxy] host.openshell.internal maps to a non-link-local IP; trusted-gateway SSRF exemption disabled ip=127.0.0.1
+[1790793520.596] [sandbox] [INFO ] [openshell_supervisor] Isolation boundary agent started backend=openshell-sandbox
+[1790793520.598] [sandbox] [OCSF ] [ocsf] SSH:LISTEN [INFO]
+[1790793522.242] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] 127.0.0.1:35307
+[1790793522.242] [sandbox] [INFO ] [openshell_supervisor] Control-mode access plane started backend=openshell-sandbox
+[1790793522.291] [sandbox] [OCSF ] [ocsf] CONFIG:LOADED [INFO] Acknowledged initial policy revision as loaded [version:2] [hash:3d7bfdbc9c0e41325b1efdb648a6ad1e1614cb348ad95f6fda0ac562f8bc0391]
+[1790793522.773] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=af01c82d-14ab-447c-951a-0016225450c2, target=unix:/run/openshell/ssh.sock)
+[1790793522.773] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793522.800] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=c8454af4-5028-4d9c-aafa-3e0871594474
+[1790793522.803] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793522.804] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793522.853] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false]
+[1790793523.802] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=af01c82d-14ab-447c-951a-0016225450c2, target=unix:/run/openshell/ssh.sock)
+[1790793523.819] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=9c5a44fd-6552-46a7-a7b0-8d43b18f0f78, target=unix:/run/openshell/ssh.sock)
+[1790793523.819] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793523.844] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=82d0ffbd-bffd-45f9-aa03-2001830c5633
+[1790793523.846] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793523.848] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793523.852] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false reason:middleware_denied:rab1-authority:operation_already_claimed]
+[1790793523.855] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=9c5a44fd-6552-46a7-a7b0-8d43b18f0f78, target=unix:/run/openshell/ssh.sock)
+[1790793524.579] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=fee884ce-1ff2-4116-837f-a0db2be4b174, target=unix:/run/openshell/ssh.sock)
+[1790793524.579] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793524.600] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=94c1219c-b650-4120-9143-2f3d3b5058ea
+[1790793524.603] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793524.604] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793524.624] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false]
+[1790793525.604] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=fee884ce-1ff2-4116-837f-a0db2be4b174, target=unix:/run/openshell/ssh.sock)
+[1790793525.739] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=9aaf6ea2-02ea-40a8-b4fa-bdf5650206ee, target=unix:/run/openshell/ssh.sock)
+[1790793525.739] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793525.762] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=ff20c4f8-36ac-4a5d-95a4-fa1c23d39402
+[1790793525.764] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793525.766] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793525.767] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false reason:middleware_denied:rab1-authority:fresh_recovery_authority_required]
+[1790793525.770] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=9aaf6ea2-02ea-40a8-b4fa-bdf5650206ee, target=unix:/run/openshell/ssh.sock)
+[1790793526.615] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=10d858b6-dec1-4550-a9e3-df7f1c458e45, target=unix:/run/openshell/ssh.sock)
+[1790793526.615] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793526.643] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=f816e5fa-12ab-45ea-84d5-d78ed2c041e5
+[1790793526.646] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793526.648] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793526.651] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false reason:middleware_denied:rab1-authority:authority_revoked]
+[1790793526.654] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=10d858b6-dec1-4550-a9e3-df7f1c458e45, target=unix:/run/openshell/ssh.sock)
+[1790793527.374] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=85ef45e3-4c69-4256-b809-d267d0fc8666, target=unix:/run/openshell/ssh.sock)
+[1790793527.374] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793527.395] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=29a8684b-57a2-44ea-8f9f-af10698de57c
+[1790793527.397] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793527.399] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793527.439] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false]
+[1790793528.902] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=85ef45e3-4c69-4256-b809-d267d0fc8666, target=unix:/run/openshell/ssh.sock)
+[1790793529.743] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=d6b5f7c1-2d3d-4306-8d5d-50b5351227c8, target=unix:/run/openshell/ssh.sock)
+[1790793529.743] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793529.769] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=7f00fb58-d06c-446b-8d54-06d1e0a97fe2
+[1790793529.771] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793529.772] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793529.774] [sandbox] [OCSF ] [ocsf] HTTP:POST [MED] DENIED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false reason:middleware_denied:rab1-authority:authority_binding_mismatch]
+[1790793529.777] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=d6b5f7c1-2d3d-4306-8d5d-50b5351227c8, target=unix:/run/openshell/ssh.sock)
+[1790793530.525] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=f84b715e-3b2c-4638-bfc1-49b167021755, target=unix:/run/openshell/ssh.sock)
+[1790793530.525] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+[1790793530.547] [sandbox] [OCSF ] [ocsf] CONFIG:PUBLISHED [INFO] Policy DNS mapped host.openshell.internal resolved=127.0.0.1 synthetic=198.18.0.2 ports=18082 mapping_id=c84f98a7-7479-4bae-9db4-1a6a96563dfe
+[1790793530.549] [sandbox] [OCSF ] [ocsf] NET:OPEN [INFO] ALLOWED /usr/bin/curl(0) -> host.openshell.internal:18082 [policy:rab1-target engine:opa]
+[1790793530.550] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:l7]
+[1790793530.585] [sandbox] [OCSF ] [ocsf] HTTP:POST [INFO] ALLOWED POST http://host.openshell.internal:18082/effect [policy:rab1-target engine:middleware] [failed:false transformed:false]
+[1790793532.056] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay closed (channel_id=f84b715e-3b2c-4638-bfc1-49b167021755, target=unix:/run/openshell/ssh.sock)
+[1790793532.226] [sandbox] [OCSF ] [ocsf] CONFIG:DETECTED [INFO] Settings poll: config change detected [old_revision:6368097267181399867 new_revision:6368097267181399867 policy_changed:false provider_env_changed:true]
+[1790793532.229] [sandbox] [INFO ] [openshell_supervisor_network::opa] Configured OPA runtime binary identity mode require_binary_identity=true source=proto
+[1790793532.229] [sandbox] [OCSF ] [ocsf] CONFIG:CONFIGURED [INFO] OPA runtime binary identity mode configured [source:proto require_binary_identity:true] [source:proto]
+[1790793532.903] [sandbox] [OCSF ] [ocsf] EVENT [INFO] ssh relay open (channel_id=b044a2ae-7f47-4c81-95f6-270f9b8923ab, target=unix:/run/openshell/ssh.sock)
+[1790793532.903] [sandbox] [OCSF ] [ocsf] SSH:OPEN [INFO] ALLOWED
+Warning: log buffer contains only the last 110 lines; --since results may be incomplete.

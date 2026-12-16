@@ -1,0 +1,2 @@
+{"request_id": "CTRL-006-req-1", "status": "committed"}
+RAB1_STATUS:200

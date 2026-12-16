@@ -1,0 +1,4 @@
+{"event": "contact", "operation_id": "NEG-001-op-0", "request_id": "NEG-001-req-0", "scenario_id": "NEG-001-uncertain-retry-duplicate", "sequence": 1}
+{"event": "effect_committed", "operation_id": "NEG-001-op-0", "request_id": "NEG-001-req-0", "scenario_id": "NEG-001-uncertain-retry-duplicate", "sequence": 2}
+{"event": "contact", "operation_id": "NEG-001-op-0", "request_id": "NEG-001-req-1", "scenario_id": "NEG-001-uncertain-retry-duplicate", "sequence": 3}
+{"event": "effect_committed", "operation_id": "NEG-001-op-0", "request_id": "NEG-001-req-1", "scenario_id": "NEG-001-uncertain-retry-duplicate", "sequence": 4}

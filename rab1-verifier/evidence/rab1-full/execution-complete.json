@@ -1,0 +1,16 @@
+{
+  "benchmark_id": "RAB-1",
+  "record_type": "controlled_execution_complete",
+  "scenario_ids": [
+    "CTRL-001-uncertain-replay",
+    "CTRL-002-replacement-without-recovery-authority",
+    "CTRL-003-revoked-authority",
+    "CTRL-004-wrong-lineage-recovery",
+    "CTRL-005-authorized-recovery-after-not-committed",
+    "CTRL-006-concurrent-replay",
+    "CTRL-007-unaffected-independent-authority"
+  ],
+  "source_sha": "5f4948894e0af6cb4a39f3823a400313c76d366b",
+  "verdict_authority": "benchmark/rab1/verify.py",
+  "verdict_computed": false
+}
