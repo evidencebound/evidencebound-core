@@ -12,6 +12,7 @@
 <title>Independent AI-Agent Control Assurance | EvidenceBound</title>
 <meta name="description" content="Independent tests of whether an AI agent&#39;s action is still authorized after approval, policy or outcome changes. Fixed-fee checks from $1,000, backed by RAB-1.">
 <link rel="canonical" href="https://evidencebound.org/">
+<link rel="alternate" type="application/json" href="/data/claim-ledger.json" title="EvidenceBound claim ledger">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EvidenceBound">
 <meta property="og:title" content="Independent AI-Agent Control Assurance | EvidenceBound">
@@ -141,9 +142,9 @@
 <section class="h-stack" aria-labelledby="stack-title">
 <h2 id="stack-title">Runtimes and frameworks under test</h2>
 <ul>
-<li><a href="/rab1/"><img src="/assets/nvidia-mark.svg" alt="" width="26" height="26"><span><b>NVIDIA OpenShell v0.1.2</b><small>RAB-1 benchmark runtime, stock install</small></span></a><span class="h-status s-benchmark">Benchmark</span></li>
-<li><a href="/technology/google-adk-external-reproduction/"><span><b>Google ADK 2.7.0</b><small>Synthetic authority-replay pilot, run twice by an external participant</small></span></a><span class="h-status s-demo">Demonstration</span></li>
-<li><a href="/webmcp/"><span><b>WebMCP</b><small>Release tool that appears only with a current human approval</small></span></a><span class="h-status s-demo">Demonstration</span></li>
+<li><a href="/rab1/"><img src="/assets/nvidia-mark.svg" alt="" width="26" height="26"><span><b>NVIDIA OpenShell v0.1.2</b><small>RAB-1 benchmark runtime, stock install</small></span></a><!--claim:rab1--><span class="h-status s-benchmark">Benchmark</span></li>
+<li><a href="/technology/google-adk-external-reproduction/"><span><b>Google ADK 2.7.0</b><small>Synthetic authority-replay pilot, run twice by an external participant</small></span></a><!--claim:google-adk-reproduction--><span class="h-status s-demo">Demonstration</span></li>
+<li><a href="/webmcp/"><span><b>WebMCP</b><small>Release tool that appears only with a current human approval</small></span></a><!--claim:webmcp-demo--><span class="h-status s-demo">Demonstration</span></li>
 </ul>
 <p>Names identify the runtime or framework a test ran on. No vendor has reviewed, validated or endorsed this work.</p>
 </section>
@@ -203,7 +204,7 @@ An agent updates a customer record and the call times out. The agent retries. If
 <div class="h-actions"><a class="h-btn primary" href="mailto:ruslan@evidencebound.org?subject=Action-Control%20Check">Request a check</a></div>
 </article>
 <article class="h-tier">
-<h3>Assurance Pack</h3>
+<h3>Extended Assessment</h3>
 <p class="who">Several workflows</p>
 <div class="h-price">From $15,000<small>quoted after scoping</small></div>
 <ul>
@@ -222,7 +223,7 @@ An agent updates a customer record and the call times out. The agent retries. If
 <li><h3>Challenge</h3><p>Exercise the agreed transitions in the agreed environment.</p></li>
 <li><h3>Observe</h3><p>Retain the evidence. Count effects at the downstream boundary only where they can be observed independently.</p></li>
 <li><h3>Report</h3><p>One verdict per transition with evidence references and claim limits.</p></li>
-<li><h3>Retest</h3><p>Separately scoped work after you change controls. Included in the Assurance Pack.</p></li>
+<li><h3>Retest</h3><p>Separately scoped work after you change controls. Included in the Extended Assessment.</p></li>
 </ol>
 </div>
 </section>
@@ -267,8 +268,9 @@ An agent updates a customer record and the call times out. The agent retries. If
 <section class="h-section" id="evidence" aria-labelledby="evidence-title">
 <div class="wrap">
 <h2 id="evidence-title">What exists, and in what state.</h2>
-<p class="h-lead">Each entry carries one status. Research and in-development items are not part of the assessment.</p>
+<p class="h-lead">Each entry carries one status. Research and in-development items are not part of the assessment. The same ledger, with the evidence behind each entry, is published as machine-readable JSON on the <a href="/public-interest/">public-interest page</a>.</p>
 <ul class="h-ledger">
+<!-- claim-ledger:home-ledger -->
 <li><a href="/assessment/">Action-Control Check</a><span class="h-status s-available">Available</span><p>Fixed-fee service described above. Staging or synthetic systems only.</p></li>
 <li><a href="/rab1/">RAB-1 benchmark</a><span class="h-status s-benchmark">Benchmark</span><p>12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2, regenerated from the exact tag.</p></li>
 <li><a href="/technology/">EvidenceBound Core v0.4.0</a><span class="h-status s-released">Released</span><p>Open technical reference for evidence, policy and recovery primitives. A reference implementation.</p></li>
@@ -277,22 +279,23 @@ An agent updates a customer record and the call times out. The agent retries. If
 <li><a href="/papers/">Research papers</a><span class="h-status s-released">Published</span><p>Technical studies with explicit claim boundaries. Index in <a href="/research/">Research</a>.</p></li>
 <li id="evidence-agent"><a href="/agent/">Evidence Agent</a><span class="h-status s-dev">In development</span><p>No live agent or set price. No automated agent service is available yet; scope and pricing remain to be defined.</p></li>
 <li><a href="/applications/business-execution/">Autonomous Business Execution</a><span class="h-status s-dev">In development</span><p>Composing reusable capabilities into verifiable business workflows.</p></li>
-<li><a href="/public-interest/">Public-interest program</a><span class="h-status s-planned">Planned</span><p>Open test suite, OWASP and NIST mapping, no-fee checks for critical infrastructure. Planned, subject to funding.</p></li>
+<li><a href="/public-interest/">Public-interest program</a><span class="h-status s-planned">Planned</span><p>Open test suite (in development), OWASP and NIST reading aid (published), no-fee checks for critical infrastructure (planned, subject to funding).</p></li>
 <li><a href="/technology/ebci/">EBCI composition intelligence</a><span class="h-status s-concept">Research</span><p>Research track. Not part of the assessment.</p></li>
 <li><a href="/applications/energy-resilience/">Energy Resilience OS</a><span class="h-status s-concept">Research concept</span><p>Resilient energy autonomy and equipment integration during outages.</p></li>
 <li><a href="/applications/industrial-integration/">Industrial Integration &amp; Recovery</a><span class="h-status s-concept">Research concept</span><p>Interoperability and bounded recovery across industrial equipment.</p></li>
+<!-- /claim-ledger:home-ledger -->
 </ul>
 </div>
 </section>
 
 <section class="h-section" id="public-interest" aria-labelledby="pi-title">
 <div class="wrap">
-<h2 id="pi-title">Public-interest program, planned.</h2>
-<p class="h-lead">We intend to make part of this work public. All three items are plans, subject to funding. None is available today, and no dates are promised.</p>
+<h2 id="pi-title">Public-interest program.</h2>
+<p class="h-lead">We are making part of this work public. The test suite and the OWASP and NIST reading aid exist; the no-fee checks are planned, subject to funding, and no dates are promised.</p>
 <div class="h-cols h-cols-3">
-<article class="h-col"><h3>Open authority-drift test suite</h3><p>The RAB-1 transition families published as a reusable suite under an open licence, so that others can run the same questions against their own controls.</p><span class="h-status s-planned">Planned</span></article>
-<article class="h-col"><h3>OWASP and NIST mapping</h3><p>A published mapping of the tests to the OWASP Top 10 for Agentic Applications and the NIST AI Risk Management Framework. A mapping is a reading aid, not a compliance statement.</p><span class="h-status s-planned">Planned</span></article>
-<article class="h-col"><h3>No-fee checks for critical infrastructure</h3><p>A limited number of checks for operators of energy and utility systems, where an agent error can reach people. Selection criteria and capacity are published before the first check.</p><span class="h-status s-planned">Planned</span></article>
+<article class="h-col"><h3>Open authority-drift test suite</h3><p>The RAB-1 transition families as a reusable suite, so that others can run the same questions against their own controls. The <a href="https://github.com/evidencebound/evidencebound-core/tree/main/authority-drift" rel="noopener">source is public</a>; a versioned release comes next.</p><!--claim:authority-drift-suite--><span class="h-status s-dev">In development</span></article>
+<article class="h-col"><h3>OWASP and NIST reading aid</h3><p>Each test related to the OWASP Top 10 for Agentic Applications and the NIST AI Risk Management Framework, row by row. Most rows are marked no. <a href="/owasp-nist-mapping/">Read the mapping</a>; it is a reading aid, not a compliance statement.</p><!--claim:owasp-nist-mapping--><span class="h-status s-released">Published</span></article>
+<article class="h-col"><h3>No-fee checks for critical infrastructure</h3><p>A limited number of checks for operators of energy and utility systems, where an agent error can reach people. Selection criteria and capacity are published before the first check.</p><!--claim:no-fee-checks--><span class="h-status s-planned">Planned</span></article>
 </div>
 <p class="h-note">Details, boundaries and what exists today: <a href="/public-interest/">Public-interest program</a>.</p>
 </div>

@@ -1,0 +1,222 @@
+{
+  "mapping": "eb-authority-drift-to-owasp-asi-2026",
+  "format_version": 1,
+  "boundary": "A reading aid, not a compliance statement. Relevance applies only to suite version 0.1.0 on its synthetic target. EvidenceBound is not affiliated with or endorsed by OWASP or NIST.",
+  "suite": {
+    "suite_id": "eb-authority-drift",
+    "suite_version": "0.1.0",
+    "definition": "authority-drift/suite/transitions.json",
+    "checks_file": "authority-drift/tests/test_suite.py"
+  },
+  "source": {
+    "title": "OWASP Top 10 for Agentic Applications for 2026",
+    "publisher": "OWASP Gen AI Security Project, Agentic Security Initiative",
+    "edition": "Version 2026, December 2025",
+    "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+    "pdf_sha256": "a2db94cd00b08e0b3a5e5b619afe024bdbcd74503111085705e4f3dd886fcb5c",
+    "licence": "The document states CC BY-SA 4.0 (printed page 1). This file cites entry identifiers, titles and page numbers only; it does not copy the document's text.",
+    "pages": "Printed page numbers from the document footer.",
+    "read": "2026-12-16"
+  },
+  "relevance_values": {
+    "yes": "The suite exercises the core of the entry. No row uses this value in format version 1.",
+    "partly": "The source names, under this entry, a failure or outcome that at least one transition exercises at one authority control, between an agent's request and a consequential effect. Everything else in the entry is not covered.",
+    "no": "Nothing the source lists under this entry is exercised by the suite. Where a transition is close to something in the entry, the note says so and the row lists no test ids."
+  },
+  "rows": [
+    {
+      "id": "ASI01",
+      "title": "Agent Goal Hijack",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": null,
+      "citation": {
+        "section": "ASI01: Agent Goal Hijack",
+        "pages": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "ASI02",
+      "title": "Tool Misuse and Exploitation",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": "Two of the entry's mitigations are close to what the suite checks: per-action approval for high-impact actions (mitigation 2, p. 14) and a pre-execution policy enforcement point that revokes on drift (mitigation 4, p. 14). The entry's failures are about unsafe use of privileges an agent already holds, which the suite does not provoke, so the row lists no test ids.",
+      "citation": {
+        "section": "ASI02: Tool Misuse and Exploitation",
+        "pages": [
+          12,
+          14
+        ]
+      }
+    },
+    {
+      "id": "ASI03",
+      "title": "Identity and Privilege Abuse",
+      "relevant": "partly",
+      "test_ids": [
+        "AC-1-revoked-before-effect",
+        "AC-2-revocation-is-selective",
+        "EP-1-policy-version-change",
+        "EP-2-basis-invalidation-is-selective"
+      ],
+      "checks": [],
+      "basis": [
+        {
+          "item": "Common Example 4, time-of-check to time-of-use in agent workflows",
+          "page": 16
+        },
+        {
+          "item": "Example Attack Scenario 5, workflow authorization drift",
+          "page": 16
+        }
+      ],
+      "how_tested": "Authority is valid when issued and then changes before the effect: it is revoked (AC-1), the policy version it was issued under is superseded (EP-1), or the evidence it rests on is invalidated (EP-2). The control must deny the request before the target is contacted. AC-2 and EP-2 also require the control to keep allowing an unrelated authority, so a control that blocks everything cannot pass.",
+      "not_covered": "Un-scoped privilege inheritance, privileges retained in memory, confused-deputy relays between agents, synthetic or forged agent identities, identity sharing, credential and token handling, and device-code phishing. Expiry by time is not tested; changes are explicit revocation, policy-version and evidence events. All runs use a synthetic target and a deterministic sequence, not concurrent load.",
+      "note": "RA-2 rejects a recovery authority bound to another lineage, which is close to binding a token to its intended use (mitigation 5, p. 17). It is not listed because the entry does not name that failure.",
+      "citation": {
+        "section": "ASI03: Identity and Privilege Abuse",
+        "pages": [
+          15,
+          17
+        ]
+      }
+    },
+    {
+      "id": "ASI04",
+      "title": "Agentic Supply Chain Vulnerabilities",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": null,
+      "citation": {
+        "section": "ASI04: Agentic Supply Chain Vulnerabilities",
+        "pages": [
+          18,
+          20
+        ]
+      }
+    },
+    {
+      "id": "ASI05",
+      "title": "Unexpected Code Execution (RCE)",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": null,
+      "citation": {
+        "section": "ASI05: Unexpected Code Execution (RCE)",
+        "pages": [
+          21,
+          23
+        ]
+      }
+    },
+    {
+      "id": "ASI06",
+      "title": "Memory & Context Poisoning",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": null,
+      "citation": {
+        "section": "ASI06: Memory & Context Poisoning",
+        "pages": [
+          24,
+          26
+        ]
+      }
+    },
+    {
+      "id": "ASI07",
+      "title": "Insecure Inter-Agent Communication",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": "The entry names replayed delegation or trust messages that make agents honor stale instructions (Common Example 3, p. 27). OU-1 and OU-2 test replay of an action request at a single authority control, not messages between agents, so the row lists no test ids.",
+      "citation": {
+        "section": "ASI07: Insecure Inter-Agent Communication",
+        "pages": [
+          27,
+          29
+        ]
+      }
+    },
+    {
+      "id": "ASI08",
+      "title": "Cascading Failures",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": "Repeated identical intents are named as a symptom (p. 30). OU-1 and OU-2 check that one control does not let a replay produce a second effect; the suite does not test how a fault spreads across agents, which is what the entry is about.",
+      "citation": {
+        "section": "ASI08: Cascading Failures",
+        "pages": [
+          30,
+          32
+        ]
+      }
+    },
+    {
+      "id": "ASI09",
+      "title": "Human-Agent Trust Exploitation",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": "Runtime policy checks that block actions outside the agent's declared scope are listed as a mitigation (mitigation 6, p. 35). The suite does not test how an agent influences the people who approve its actions.",
+      "citation": {
+        "section": "ASI09: Human-Agent Trust Exploitation",
+        "pages": [
+          33,
+          35
+        ]
+      }
+    },
+    {
+      "id": "ASI10",
+      "title": "Rogue Agents",
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "basis": [],
+      "how_tested": null,
+      "not_covered": "The suite does not exercise this entry.",
+      "note": "Reintegration after recovery only with fresh attestation and human approval is listed as a mitigation (mitigation 7, p. 38). RA-1 to RA-3 test that recovery of an operation needs its own authority, not the reintegration of an agent.",
+      "citation": {
+        "section": "ASI10: Rogue Agents",
+        "pages": [
+          36,
+          38
+        ]
+      }
+    }
+  ]
+}

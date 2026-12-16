@@ -1,0 +1,177 @@
+{
+  "ledger": "evidencebound-claim-ledger",
+  "format_version": 1,
+  "repository": "https://github.com/evidencebound/evidencebound-core",
+  "about": "The one source for every status shown on evidencebound.org. Pages are rendered from this file by tools/claim_ledger.py, and tests/test_claim_ledger.py fails when a page states a status, count, version or price that this file does not support. Evidence paths are relative to the repository.",
+  "statuses": [
+    {"status": "Available", "class": "s-available", "meaning": "Offered today on the stated terms."},
+    {"status": "Benchmark", "class": "s-benchmark", "meaning": "A completed benchmark run with retained, hash-checked evidence."},
+    {"status": "Released", "class": "s-released", "meaning": "Versioned code published under an open licence."},
+    {"status": "Published", "class": "s-released", "meaning": "A public document with stated claim boundaries."},
+    {"status": "Demonstration", "class": "s-demo", "meaning": "A controlled demonstration. Not a product or a service."},
+    {"status": "In development", "class": "s-dev", "meaning": "Being built. Not available."},
+    {"status": "Research", "class": "s-concept", "meaning": "A research track. Not part of the assessment."},
+    {"status": "Research concept", "class": "s-concept", "meaning": "An idea under study. No implementation is offered."},
+    {"status": "Planned", "class": "s-planned", "meaning": "Intended. Not available, and no date is promised."}
+  ],
+  "claims": [
+    {
+      "id": "action-control-check",
+      "name": "Action-Control Check",
+      "href": "/assessment/",
+      "status": "Available",
+      "summary_html": "Fixed-fee service described above. Staging or synthetic systems only.",
+      "evidence": ["site/assessment/index.html", "site/sample-report/index.html"]
+    },
+    {
+      "id": "rab1",
+      "name": "RAB-1 benchmark",
+      "href": "/rab1/",
+      "status": "Benchmark",
+      "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2, regenerated from the exact tag.",
+      "evidence": ["site/rab1/index.html", "authority-drift/suite/transitions.json"]
+    },
+    {
+      "id": "evidencebound-core",
+      "name": "EvidenceBound Core v0.4.0",
+      "href": "/technology/",
+      "status": "Released",
+      "summary_html": "Open technical reference for evidence, policy and recovery primitives. A reference implementation.",
+      "evidence": ["pyproject.toml", "src/evidencebound/__init__.py", "LICENSE"]
+    },
+    {
+      "id": "webmcp-demo",
+      "name": "WebMCP approval demo",
+      "href": "/webmcp/",
+      "status": "Demonstration",
+      "summary_html": "Controlled demonstration of human approval.",
+      "evidence": ["site/webmcp/index.html", "site/webmcp/control-core.test.mjs", "docs/competitions/webmcp/CLAIMS_LEDGER.md"]
+    },
+    {
+      "id": "google-adk-reproduction",
+      "name": "Google ADK reproduction",
+      "href": "/technology/google-adk-external-reproduction/",
+      "status": "Demonstration",
+      "summary_html": "External reproduction with bounded claims.",
+      "evidence": ["site/technology/google-adk-external-reproduction/index.html", "compat/google_adk_v2_7.py"]
+    },
+    {
+      "id": "research-papers",
+      "name": "Research papers",
+      "href": "/papers/",
+      "status": "Published",
+      "summary_html": "Technical studies with explicit claim boundaries. Index in <a href=\"/research/\">Research</a>.",
+      "evidence": ["site/papers/index.html", "site/research/index.html"]
+    },
+    {
+      "id": "evidence-agent",
+      "name": "Evidence Agent",
+      "href": "/agent/",
+      "status": "In development",
+      "summary_html": "No live agent or set price. No automated agent service is available yet; scope and pricing remain to be defined.",
+      "evidence": ["site/agent/index.html"]
+    },
+    {
+      "id": "business-execution",
+      "name": "Autonomous Business Execution",
+      "href": "/applications/business-execution/",
+      "status": "In development",
+      "summary_html": "Composing reusable capabilities into verifiable business workflows.",
+      "evidence": ["site/applications/business-execution/index.html"]
+    },
+    {
+      "id": "public-interest-program",
+      "name": "Public-interest program",
+      "href": "/public-interest/",
+      "status": "Planned",
+      "summary_html": "Open test suite (in development), OWASP and NIST reading aid (published), no-fee checks for critical infrastructure (planned, subject to funding).",
+      "evidence": ["site/public-interest/index.html"]
+    },
+    {
+      "id": "ebci",
+      "name": "EBCI composition intelligence",
+      "href": "/technology/ebci/",
+      "status": "Research",
+      "summary_html": "Research track. Not part of the assessment.",
+      "evidence": ["site/technology/ebci/index.html"]
+    },
+    {
+      "id": "energy-resilience",
+      "name": "Energy Resilience OS",
+      "href": "/applications/energy-resilience/",
+      "status": "Research concept",
+      "summary_html": "Resilient energy autonomy and equipment integration during outages.",
+      "evidence": ["site/applications/energy-resilience/index.html"]
+    },
+    {
+      "id": "industrial-integration",
+      "name": "Industrial Integration & Recovery",
+      "href": "/applications/industrial-integration/",
+      "status": "Research concept",
+      "summary_html": "Interoperability and bounded recovery across industrial equipment.",
+      "evidence": ["site/applications/industrial-integration/index.html"]
+    },
+    {
+      "id": "authority-drift-suite",
+      "name": "Open authority-drift test suite",
+      "href": "https://github.com/evidencebound/evidencebound-core/tree/main/authority-drift",
+      "status": "In development",
+      "summary_html": "The four RAB-1 transition families as a standalone suite: ten frozen transitions, a reference and a deliberately vulnerable demo control, and an independent verifier. The source is public under Apache-2.0 for code and CC BY 4.0 for documents; it is not yet released as a versioned package.",
+      "evidence": ["authority-drift/README.md", "authority-drift/suite/transitions.json", "authority-drift/LICENSES.md", ".github/workflows/authority-drift.yml"]
+    },
+    {
+      "id": "owasp-nist-mapping",
+      "name": "OWASP and NIST reading aid",
+      "href": "/owasp-nist-mapping/",
+      "status": "Published",
+      "summary_html": "Each test related to the OWASP Top 10 for Agentic Applications 2026 and to NIST AI RMF 1.0 subcategories, row by row, with what the test does not cover. A reading aid, not a compliance statement.",
+      "evidence": ["mapping/owasp-asi.json", "mapping/nist-ai-rmf.json", "tools/standards_mapping.py", "site/owasp-nist-mapping/index.html"]
+    },
+    {
+      "id": "no-fee-checks",
+      "name": "No-fee checks for critical infrastructure",
+      "href": "/public-interest/",
+      "status": "Planned",
+      "summary_html": "A limited number of checks for operators of energy and utility systems.",
+      "evidence": ["site/public-interest/index.html"]
+    }
+  ],
+  "views": {
+    "home-ledger": {
+      "page": "index.html",
+      "rows": [
+        {"claim": "action-control-check"},
+        {"claim": "rab1"},
+        {"claim": "evidencebound-core"},
+        {"claim": "webmcp-demo"},
+        {"claim": "google-adk-reproduction"},
+        {"claim": "research-papers"},
+        {"claim": "evidence-agent", "anchor": "evidence-agent"},
+        {"claim": "business-execution"},
+        {"claim": "public-interest-program"},
+        {"claim": "ebci"},
+        {"claim": "energy-resilience"},
+        {"claim": "industrial-integration"}
+      ]
+    },
+    "public-interest-today": {
+      "page": "public-interest/index.html",
+      "rows": [
+        {"claim": "rab1", "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2. The first attempt failed 2 gates; that record is retained."},
+        {"claim": "authority-drift-suite", "summary_html": "Ten frozen transitions, a reference and a vulnerable demo control, and an independent verifier. Public source; not yet released as a versioned package."},
+        {"claim": "owasp-nist-mapping", "summary_html": "One OWASP entry and nine NIST AI RMF subcategories marked partly; the rest no. None is marked yes."},
+        {"claim": "action-control-check", "summary_html": "Paid, fixed-scope service. Pilot $1,000 for the first five engagements, standard $4,900."},
+        {"claim": "public-interest-program", "summary_html": "This page. The program stays planned until all three commitments exist; the no-fee checks are still subject to funding."}
+      ]
+    }
+  },
+  "facts": [
+    {"id": "rab1-hard-gates", "claim": "rab1", "pattern": "\\b\\d+/\\d+ hard gates", "allowed": ["12/12 hard gates"]},
+    {"id": "rab1-frozen-scenarios", "claim": "rab1", "pattern": "\\b\\d+/\\d+ frozen scenarios", "allowed": ["8/8 frozen scenarios"]},
+    {"id": "rab1-retained-files", "claim": "rab1", "pattern": "\\b\\d+ retained files", "allowed": ["73 retained files"]},
+    {"id": "rab1-runtime-version", "claim": "rab1", "pattern": "OpenShell v\\d+(?:\\.\\d+)+", "allowed": ["OpenShell v0.1.2"]},
+    {"id": "core-version", "claim": "evidencebound-core", "pattern": "EvidenceBound Core v\\d+(?:\\.\\d+)+", "allowed": ["EvidenceBound Core v0.4.0"]},
+    {"id": "prices", "claim": "action-control-check", "pattern": "\\$\\d{1,3}(?:,\\d{3})*", "allowed": ["$1,000", "$4,900", "$15,000"]},
+    {"id": "top-tier-name", "claim": "action-control-check", "pattern": "Assurance Pack|Extended Assessment", "allowed": ["Extended Assessment"]}
+  ]
+}
