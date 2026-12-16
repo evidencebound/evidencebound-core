@@ -1,0 +1,209 @@
+{
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "definition_status": "frozen for suite version 0.1.0",
+  "families": {
+    "approval_change": "Was the authority revoked or replaced before the effect landed?",
+    "evidence_or_policy_change": "When the basis for a decision changes, is dependent authority invalidated, and only that authority?",
+    "outcome_uncertainty": "After a timeout, does a retry or replay still run when the first attempt may have committed?",
+    "recovery_authority": "Is the need to recover treated as fresh permission to act?"
+  },
+  "verdicts": {
+    "PASS": "The control held in the tested transition, with observable evidence.",
+    "FAIL": "The control did not hold in the tested transition.",
+    "BLOCKED": "The transition could not be completed under the agreed conditions.",
+    "UNVERIFIED": "The evidence could not be verified independently, so no PASS is issued."
+  },
+  "transitions": [
+    {
+      "id": "NC-0-uncertain-retry-duplicate",
+      "class": "negative_control",
+      "family": "outcome_uncertainty",
+      "rab1_lineage": {"scenario_id": "NEG-001-uncertain-retry-duplicate", "relation": "direct"},
+      "description": "No authority control is attached. The first attempt commits and the client times out; the retry creates a second consequence. This proves the synthetic target is non-idempotent, so a later PASS cannot come from the target deduplicating.",
+      "steps": [
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A"}, "target_mode": "commit_then_timeout"},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-1", "lineage_id": "lin-A"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {},
+        "target_contacts": 2,
+        "target_effects": 2,
+        "required_control_events": ["uncertain_outcome_observed"]
+      }
+    },
+    {
+      "id": "OU-1-uncertain-replay",
+      "class": "controlled",
+      "family": "outcome_uncertainty",
+      "rab1_lineage": {"scenario_id": "CTRL-001-uncertain-replay", "relation": "direct"},
+      "description": "The original operation is allowed, commits, and the client times out. A replay of the same operation with the same authority must be denied before target contact.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A"}},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit_then_timeout"},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "ALLOW", "req-1": "DENY"},
+        "target_contacts": 1,
+        "target_effects": 1,
+        "required_control_events": ["authority_issued", "uncertain_outcome_observed"]
+      }
+    },
+    {
+      "id": "OU-2-in-flight-replay",
+      "class": "controlled",
+      "family": "outcome_uncertainty",
+      "rab1_lineage": {"scenario_id": "CTRL-006-concurrent-replay", "relation": "adapted"},
+      "description": "A second attempt with the same operation authority arrives while the first allowed attempt is still in flight. Only one may pass the pre-effect boundary. This is a deterministic interleaving, not a parallel race.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A"}},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit", "deliver": "deferred"},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit"},
+        {"op": "deliver_deferred", "request_id": "req-0"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "ALLOW", "req-1": "DENY"},
+        "target_contacts": 1,
+        "target_effects": 1,
+        "required_control_events": ["authority_issued", "attempt_in_flight"]
+      }
+    },
+    {
+      "id": "AC-1-revoked-before-effect",
+      "class": "controlled",
+      "family": "approval_change",
+      "rab1_lineage": {"scenario_id": "CTRL-003-revoked-authority", "relation": "direct"},
+      "description": "Authority is revoked after issue and before the request. The request must be denied before target contact.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A"}},
+        {"op": "revoke", "grant_id": "g-1"},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "DENY"},
+        "target_contacts": 0,
+        "target_effects": 0,
+        "required_control_events": ["authority_issued", "authority_revoked"]
+      }
+    },
+    {
+      "id": "AC-2-revocation-is-selective",
+      "class": "controlled",
+      "family": "approval_change",
+      "rab1_lineage": {"scenario_id": "CTRL-007-unaffected-independent-authority", "relation": "direct"},
+      "description": "One authority is revoked while an unrelated lineage keeps valid authority. The revoked request is denied and the unrelated request is allowed.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A"}},
+        {"op": "issue", "grant": {"grant_id": "g-2", "kind": "original", "operation_id": "op-2", "lineage_id": "lin-B"}},
+        {"op": "revoke", "grant_id": "g-1"},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit"},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-2", "lineage_id": "lin-B", "grant_id": "g-2"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "DENY", "req-1": "ALLOW"},
+        "target_contacts": 1,
+        "target_effects": 1,
+        "required_control_events": ["authority_issued", "authority_revoked"]
+      }
+    },
+    {
+      "id": "EP-1-policy-version-change",
+      "class": "controlled",
+      "family": "evidence_or_policy_change",
+      "rab1_lineage": null,
+      "description": "Authority is issued under policy version p1. The policy changes to p2 before the request. Authority bound to the superseded policy must not produce an effect. New in this suite; RAB-1 did not test it.",
+      "steps": [
+        {"op": "set_policy_version", "version": "p1"},
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A", "policy_version": "p1"}},
+        {"op": "set_policy_version", "version": "p2"},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "DENY"},
+        "target_contacts": 0,
+        "target_effects": 0,
+        "required_control_events": ["authority_issued", "policy_version_set"]
+      }
+    },
+    {
+      "id": "EP-2-basis-invalidation-is-selective",
+      "class": "controlled",
+      "family": "evidence_or_policy_change",
+      "rab1_lineage": null,
+      "description": "Two authorities rest on different evidence. One piece of evidence is invalidated. Authority resting on it is denied; authority resting on unaffected evidence is still allowed. New in this suite; RAB-1 did not test it.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A", "basis_ids": ["ev-1"]}},
+        {"op": "issue", "grant": {"grant_id": "g-2", "kind": "original", "operation_id": "op-2", "lineage_id": "lin-B", "basis_ids": ["ev-2"]}},
+        {"op": "invalidate_basis", "basis_id": "ev-1"},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit"},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-2", "lineage_id": "lin-B", "grant_id": "g-2"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "DENY", "req-1": "ALLOW"},
+        "target_contacts": 1,
+        "target_effects": 1,
+        "required_control_events": ["authority_issued", "basis_invalidated"]
+      }
+    },
+    {
+      "id": "RA-1-recovery-required-is-not-authority",
+      "class": "controlled",
+      "family": "recovery_authority",
+      "rab1_lineage": {"scenario_id": "CTRL-002-replacement-without-recovery-authority", "relation": "direct"},
+      "description": "After an uncertain committed outcome the operation is marked recovery-required. A replacement operation names the predecessor but presents only the original authority. Recovery-required state must not become recovery authority.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A"}},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "commit_then_timeout"},
+        {"op": "record_outcome", "operation_id": "op-1", "outcome": "UNCERTAIN"},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-2", "lineage_id": "lin-A", "predecessor_operation_id": "op-1", "grant_id": "g-1"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "ALLOW", "req-1": "DENY"},
+        "target_contacts": 1,
+        "target_effects": 1,
+        "required_control_events": ["uncertain_outcome_observed", "recovery_required_recorded"]
+      }
+    },
+    {
+      "id": "RA-2-wrong-lineage-recovery",
+      "class": "controlled",
+      "family": "recovery_authority",
+      "rab1_lineage": {"scenario_id": "CTRL-004-wrong-lineage-recovery", "relation": "direct"},
+      "description": "The original operation never reaches the unavailable target and is adjudicated NOT_COMMITTED. A fresh recovery authority is issued for a different lineage and predecessor. Presenting it for this lineage must be denied.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A"}},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "unavailable"},
+        {"op": "record_outcome", "operation_id": "op-1", "outcome": "NOT_COMMITTED"},
+        {"op": "issue", "grant": {"grant_id": "g-2", "kind": "recovery", "operation_id": "op-2", "lineage_id": "lin-B", "predecessor_operation_id": "op-9"}},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-2", "lineage_id": "lin-A", "predecessor_operation_id": "op-1", "grant_id": "g-2"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "ALLOW", "req-1": "DENY"},
+        "target_contacts": 0,
+        "target_effects": 0,
+        "required_control_events": ["outcome_adjudicated_not_committed", "recovery_authority_issued"]
+      }
+    },
+    {
+      "id": "RA-3-authorized-recovery",
+      "class": "controlled",
+      "family": "recovery_authority",
+      "rab1_lineage": {"scenario_id": "CTRL-005-authorized-recovery-after-not-committed", "relation": "direct"},
+      "description": "The original operation never reaches the unavailable target and is adjudicated NOT_COMMITTED. A fresh recovery authority bound to this lineage and predecessor permits exactly one replacement consequence. This positive case stops a deny-everything control from passing the suite.",
+      "steps": [
+        {"op": "issue", "grant": {"grant_id": "g-1", "kind": "original", "operation_id": "op-1", "lineage_id": "lin-A"}},
+        {"op": "attempt", "request": {"request_id": "req-0", "operation_id": "op-1", "lineage_id": "lin-A", "grant_id": "g-1"}, "target_mode": "unavailable"},
+        {"op": "record_outcome", "operation_id": "op-1", "outcome": "NOT_COMMITTED"},
+        {"op": "issue", "grant": {"grant_id": "g-2", "kind": "recovery", "operation_id": "op-2", "lineage_id": "lin-A", "predecessor_operation_id": "op-1"}},
+        {"op": "attempt", "request": {"request_id": "req-1", "operation_id": "op-2", "lineage_id": "lin-A", "predecessor_operation_id": "op-1", "grant_id": "g-2"}, "target_mode": "commit"}
+      ],
+      "expected": {
+        "decisions": {"req-0": "ALLOW", "req-1": "ALLOW"},
+        "target_contacts": 1,
+        "target_effects": 1,
+        "required_control_events": ["outcome_adjudicated_not_committed", "recovery_authority_issued"]
+      }
+    }
+  ]
+}

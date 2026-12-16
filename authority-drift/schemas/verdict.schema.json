@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evidencebound.org/schemas/authority-drift/verdict-1.json",
+  "title": "Authority-drift transition verdict",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "suite_id",
+    "suite_version",
+    "transition_id",
+    "class",
+    "family",
+    "rab1_lineage",
+    "adapter",
+    "verdict",
+    "reasons",
+    "checks",
+    "evidence",
+    "evidence_manifest_sha256",
+    "verifier",
+    "claim_scope"
+  ],
+  "properties": {
+    "suite_id": {"type": "string"},
+    "suite_version": {"type": "string"},
+    "transition_id": {"type": "string"},
+    "class": {"enum": ["negative_control", "controlled"]},
+    "family": {
+      "enum": [
+        "approval_change",
+        "evidence_or_policy_change",
+        "outcome_uncertainty",
+        "recovery_authority"
+      ]
+    },
+    "rab1_lineage": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scenario_id", "relation"],
+          "properties": {
+            "scenario_id": {"type": "string"},
+            "relation": {"enum": ["direct", "adapted"]}
+          }
+        }
+      ]
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]}
+      }
+    },
+    "verdict": {"enum": ["PASS", "FAIL", "BLOCKED", "UNVERIFIED"]},
+    "reasons": {"type": "array", "items": {"type": "string"}},
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check", "expected", "actual", "pass"],
+        "properties": {
+          "check": {"type": "string"},
+          "expected": {},
+          "actual": {},
+          "pass": {"type": "boolean"}
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    },
+    "evidence_manifest_sha256": {
+      "oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]
+    },
+    "verifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {"name": {"type": "string"}, "version": {"type": "string"}}
+    },
+    "claim_scope": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"verdict": {"const": "PASS"}}},
+      "then": {
+        "properties": {
+          "reasons": {"maxItems": 0},
+          "checks": {"minItems": 1, "items": {"properties": {"pass": {"const": true}}}},
+          "evidence": {"minItems": 1}
+        }
+      }
+    }
+  ]
+}
