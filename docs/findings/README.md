@@ -48,10 +48,12 @@ to match SPEC §4, and the owner may still ask for a revert.
 | E1 | Lone surrogates raise `UnicodeEncodeError`, not `CanonicalizationError` (both are `ValueError`) | T9, `tests/test_conformance.py` | info | open | **E1-A** raise `CanonicalizationError`; **E1-B** keep and document | `OWNER: E1-<A\|B>` | `tests/test_conformance.py::test_invalid_json_corpus_python_reference_outcomes_are_pinned` |
 | E2 | Stdlib `json.loads` keeps the last duplicate key, so duplicate-key rejection is the integrator's job | T9, `tests/test_conformance.py` | info | open | **E2-A** document in INTEGRATION.md; **E2-B** no change | `OWNER: E2-<A\|B>` | `tests/test_conformance.py::test_invalid_json_corpus_python_reference_outcomes_are_pinned` |
 | E3 | An integer over CPython's int-to-str limit (4300 digits by default) raises a plain `ValueError`, not `CanonicalizationError`; the accepted range is interpreter configuration | T22, `tests/test_conformance.py` | info | open | **E3-A** keep and document; **E3-B** raise `CanonicalizationError`; **E3-C** add a corpus note that the integer range is implementation-defined | `OWNER: E3-<A\|B\|C>` | `tests/test_conformance.py::test_pinned_e3_over_limit_int_raises_plain_value_error`<br>`tests/test_conformance.py::test_e3_int_at_the_digit_limit_is_canonicalized_exactly`<br>`tests/test_conformance.py::test_pinned_e3_verification_raises_and_never_returns`<br>`tests/test_conformance.py::test_pinned_e3_sqlite_store_writes_nothing_for_over_limit_ints`<br>`tests/test_conformance.py::test_pinned_e3_limit_is_interpreter_config_and_reload_fails_closed` |
+| R1 | `verify_signed_receipt` with a non-`str` signature raises `AttributeError` instead of returning `INVALID_SIGNATURE` | T24, `tests/test_guard_paths.py` | info | open | **R1-A** keep and document; **R1-B** return `INVALID_SIGNATURE` | `OWNER: R1-<A\|B>` | `tests/test_guard_paths.py::test_non_str_signature_raises_before_the_verifier` |
+| R2 | A stored row rewritten to deeply nested JSON raises a raw `RecursionError`, not `PersistenceIntegrityError` | T24, `tests/test_persistence_guard_paths.py` | info | open | **R2-A** keep and document; **R2-B** map to `PersistenceIntegrityError` | `OWNER: R2-<A\|B>` | `tests/test_persistence_guard_paths.py::test_deeply_nested_row_payload_raises_recursion_error` |
 
 ## Items without a finding document
 
-The night plan (T5–T10, T22) recorded these. The register is their written record.
+The night plan (T5–T10, T22, T24) recorded these. The register is their written record.
 
 - **C1.** Each bundle is well bound on its own, so `commit_bundle` does not look at the graph.
   Two bundles can form a cycle (`a → b`, `b → a`) or a self-loop. Reconstruction raises
@@ -81,3 +83,12 @@ The night plan (T5–T10, T22) recorded these. The register is their written rec
   `ALLOW` and persists, and reopening that store under the default limit raises
   `PersistenceIntegrityError("malformed canonical JSON ...")`. No EBCJ-1 vector exceeds the
   limit.
+- **R1.** `_decode_signature` catches `UnicodeEncodeError`, `ValueError` and `binascii.Error`,
+  but a non-`str` signature (int, bytes, None, list, float) has no `str.encode`, so
+  `AttributeError` escapes. No result is returned and the verifier is never called, so it
+  fails closed. The dataclass type says `str`, so mypy strict rejects these callers (cf. V4).
+- **R2.** `_decode_json_object` catches `JSONDecodeError`, `TypeError` and `ValueError`, but
+  not the `RecursionError` that `json.loads` raises on deeply nested input. A row rewritten to
+  200 000 nested arrays makes `load_verification` and `load_recovery_state` raise it. Nothing
+  is returned or written, so it fails closed, but `RecursionError` is not a `PersistenceError`,
+  so a caller catching only the documented classes does not see it.
