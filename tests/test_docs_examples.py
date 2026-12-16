@@ -474,6 +474,43 @@ def test_persistence_restart_block_reconstructs_and_plans_like_in_memory(
     assert parent.checkpoint_id in ns["plan"].recompute
 
 
+def test_persistence_restart_block_reuses_only_through_the_reloaded_verification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # T21: a scratch doc mutant that passed ``verification={}`` to plan_recovery survived,
+    # because with the parent invalidated nothing is reusable either way. With no
+    # invalidation, reuse depends on the reloaded verification results, so the block
+    # must feed them to plan_recovery for both checkpoints to be reusable.
+    from evidencebound import plan_recovery
+    from evidencebound.providers.sqlite import SQLiteStore
+
+    monkeypatch.chdir(tmp_path)
+    eb, parent, child = _two_step_workflow()
+    parent_result = eb.verify(parent)
+    child_result = eb.verify(child)
+    with SQLiteStore("agent-state.sqlite3") as store:
+        store.commit_bundle(parent, parent_result)
+
+    consequential = {child.checkpoint_id}
+    ns = run_block(
+        PERSISTENCE,
+        0,
+        {
+            "__name__": "__docs__",
+            "checkpoint": child,
+            "verification": child_result,
+            "invalidations": {},
+            "consequential_checkpoint_ids": consequential,
+        },
+    )
+    plan = ns["plan"]
+    assert set(plan.reusable) == {parent.checkpoint_id, child.checkpoint_id}
+    assert not plan.requires_verification and not plan.recompute
+    # Without the reloaded results the same graph would not be reusable.
+    unverified = plan_recovery(ns["graph"], {}, verification={}, consequential=consequential)
+    assert not unverified.reusable
+
+
 # --- docs/PERSISTENCE.md block 1: replay after restart -----------------------------------
 
 
@@ -634,6 +671,35 @@ def test_signed_receipts_ed25519_block_runs_and_verifies() -> None:
     assert checked.verified is True
     assert checked.status is SignedReceiptStatus.VERIFIED
     assert checked.signature_valid and checked.binding_valid
+
+
+def test_signed_receipts_ed25519_block_passes_the_verification_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # T21: a scratch doc mutant that dropped ``verification_result=`` from the
+    # verify_signed_receipt call survived, because the call still reports VERIFIED.
+    # Per finding S2, the signed decision is only authenticated when the caller
+    # passes the result, so the documented example must pass it.
+    real = evidencebound.verify_signed_receipt
+    calls: list[dict[str, Any]] = []
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        calls.append(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(evidencebound, "verify_signed_receipt", spy)
+    base = _persistence_fragment_namespace()
+    run_block(
+        SIGNED_RECEIPTS,
+        1,
+        {
+            "__name__": "__docs__",
+            "checkpoint": base["checkpoint"],
+            "verification_result": base["verification_result"],
+        },
+    )
+    assert len(calls) == 1
+    assert calls[0].get("verification_result") is base["verification_result"]
 
 
 def _signed_example() -> dict[str, Any]:

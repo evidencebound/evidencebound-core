@@ -356,6 +356,20 @@ def test_mutable_non_mapping_state_is_written_but_gate_stays_closed():
     assert adk_consequential_action_allowed(state.data)
 
 
+@pytest.mark.parametrize(
+    "action",
+    ["allow", "Allow", "aLLOW", " ALLOW", "ALLOW ", "ALLOW\n", "ALLOW\x00", "ＡＬＬＯＷ",
+     b"ALLOW", ["ALLOW"], {"value": "ALLOW"}, True, 1, None],
+    ids=repr,
+)
+def test_gate_accepts_only_the_exact_serialized_allow_string(action):
+    # T21: a scratch mutant that case-folded the comparison survived the T14 suite.
+    # The gate opens only for the exact string "ALLOW"; near misses stay closed.
+    assert not adk_consequential_action_allowed({KEY: {"action": action}})
+    assert adk_consequential_action_allowed({KEY: {"action": "ALLOW"}})
+    assert adk_consequential_action_allowed({KEY: {"action": ActionDecision.ALLOW}})
+
+
 @pytest.mark.parametrize("context", [SimpleNamespace(), SimpleNamespace(state=None)],
                          ids=["no-state-attribute", "state-none"])
 def test_missing_state_is_skipped_and_last_verification_is_updated(context):
