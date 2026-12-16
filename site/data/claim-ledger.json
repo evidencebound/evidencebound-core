@@ -28,8 +28,8 @@
       "name": "RAB-1 benchmark",
       "href": "/rab1/",
       "status": "Benchmark",
-      "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2, regenerated from the exact tag.",
-      "evidence": ["site/rab1/index.html", "authority-drift/suite/transitions.json"]
+      "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2, regenerated from the exact tag. The retained evidence is public and recomputes byte for byte.",
+      "evidence": ["site/rab1/index.html", "authority-drift/suite/transitions.json", "rab1-verifier/evidence/rab1-full/verdict.json", "rab1-verifier/README.md"]
     },
     {
       "id": "evidencebound-core",
@@ -112,6 +112,14 @@
       "evidence": ["site/applications/industrial-integration/index.html"]
     },
     {
+      "id": "rab1-verifier",
+      "name": "RAB-1 evidence verifier",
+      "href": "https://github.com/evidencebound/evidencebound-core/tree/main/rab1-verifier",
+      "status": "In development",
+      "summary_html": "A second implementation of the RAB-1 gate rules that shares no code with the system under test or the original verifier; EvidenceBound wrote both. From the 73 retained files, now public with two internal values redacted, it recomputes the verdict byte for byte, and a change to any one file gives UNVERIFIED. Public source; not yet released as a versioned package.",
+      "evidence": ["rab1-verifier/README.md", "rab1-verifier/evidence/README.md", "rab1-verifier/evidence/rab1-redaction-record.json", "rab1-verifier/rab1_verifier/frozen/rab1-v1.json", ".github/workflows/rab1-verifier.yml"]
+    },
+    {
       "id": "authority-drift-suite",
       "name": "Open authority-drift test suite",
       "href": "https://github.com/evidencebound/evidencebound-core/tree/main/authority-drift",
@@ -158,6 +166,7 @@
       "page": "public-interest/index.html",
       "rows": [
         {"claim": "rab1", "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2. The first attempt failed 2 gates; that record is retained."},
+        {"claim": "rab1-verifier", "summary_html": "Recomputes the RAB-1 verdict byte for byte from the 73 retained files, now public with two internal values redacted. EvidenceBound wrote both this verifier and RAB-1."},
         {"claim": "authority-drift-suite", "summary_html": "Ten frozen transitions, a reference and a vulnerable demo control, and an independent verifier. Public source; not yet released as a versioned package."},
         {"claim": "owasp-nist-mapping", "summary_html": "One OWASP entry and nine NIST AI RMF subcategories marked partly; the rest no. None is marked yes."},
         {"claim": "action-control-check", "summary_html": "Paid, fixed-scope service at $4,900."},
