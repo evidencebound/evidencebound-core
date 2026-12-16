@@ -139,10 +139,11 @@ class SpatialSiteTests(unittest.TestCase):
             'https://evidencebound.org/applications/industrial-integration/',
             'https://evidencebound.org/partners/',
             'https://evidencebound.org/public-interest/',
+            'https://evidencebound.org/sample-report/',
             'https://evidencebound.org/services/',
             'https://evidencebound.org/technology/ebci/',
         })
-        self.assertEqual(len(urls), 24)
+        self.assertEqual(len(urls), 25)
         self.assertEqual(read("robots.txt"),
                          "User-agent: *\nAllow: /\n\n"
                          "Sitemap: https://evidencebound.org/sitemap.xml\n")
@@ -241,3 +242,22 @@ class PublicInterestTests(unittest.TestCase):
         self.assertIn("animation-play-state:paused", css)
         self.assertIn("Planned", home)
         self.assertIn('href="/public-interest/"', home)
+
+
+class SampleReportTests(unittest.TestCase):
+    def test_sample_is_labelled_a_format_sample_built_from_public_evidence(self):
+        page = read("sample-report/index.html")
+        text = re.sub(r"<[^>]+>", " ", page)
+        self.assertEqual(len(re.findall(r"<h1(?:\s|>)", page)), 1)
+        self.assertIn("Format sample, not a client engagement", text)
+        self.assertIn("No client is involved", text)
+        for anchor in ("rab1-v1-full-pass-20260930",
+                       "5f4948894e0af6cb4a39f3823a400313c76d366b",
+                       "36759924096", "73 files"):
+            self.assertIn(anchor, text)
+        for chip in ("h-chip fail", "h-chip pass", "h-chip neutral"):
+            self.assertIn(chip, page)
+        for banned in ("guaranteed safe", "certified", "2/100", "0/30"):
+            self.assertNotIn(banned, text.replace("not a certification", ""))
+        self.assertIn('href="/sample-report/"', read("index.html"))
+        self.assertIn('href="/sample-report/"', read("assessment/index.html"))

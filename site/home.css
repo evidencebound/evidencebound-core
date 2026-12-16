@@ -258,3 +258,22 @@
 .h-swipe{display:none}
 .h-bus-scroll:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
 @media (max-width:900px){.h-swipe{display:inline}.h-bus-svg{min-width:760px}}
+
+/* sample report */
+.h-facts{margin-top:28px;border-top:2px solid var(--ink)}
+.h-facts>div{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,2fr);gap:24px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.h-facts dt{font:600 .9375rem/1.4 var(--sans);color:var(--ink)}
+.h-facts dd{color:#223f63;max-width:70ch}
+.h-tablewrap{margin-top:28px;overflow-x:auto}
+.h-table{width:100%;border-collapse:collapse;border-top:2px solid var(--ink);font-size:.9375rem;min-width:640px}
+.h-table th,.h-table td{padding:13px 16px 13px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.h-table thead th{font:600 .8125rem/1.3 var(--sans);color:var(--muted)}
+.h-table tbody th{font-weight:600;color:var(--ink)}
+.h-table td{color:#223f63}
+.h-table code{font:500 .8125rem/1.4 var(--mono);word-break:break-all}
+.h-spacer{height:88px}
+.h-detail .h-chip{margin-top:10px}
+@media (max-width:680px){.h-facts>div{grid-template-columns:1fr;gap:4px}}
+.home .h-table th,.home .h-table td{background:transparent;text-transform:none;letter-spacing:0}
+.home .h-table thead th{font-size:.8125rem;color:var(--muted)}
+.home .h-table tbody th{font-size:.9375rem;color:var(--ink)}
