@@ -152,7 +152,8 @@ The suite does **not** cover:
 
 - corruption of stored bytes, which is provider-specific (see `tests/test_persistence_faults.py` for SQLite);
 - crash injection inside a transaction;
-- concurrency or multi-process access;
+- concurrency or multi-process access (covered for SQLite by `tests/test_persistence_concurrency.py`;
+  see register rows K1 and K2 in `docs/findings/README.md`);
 - whether plain and bundle operations share one replay namespace.
 
 Passing it is necessary, not sufficient, for a provider to be trustworthy.
