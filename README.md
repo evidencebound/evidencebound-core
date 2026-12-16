@@ -182,6 +182,12 @@ The maintained compatibility CI currently installs **exactly `google-adk==2.7.0`
 
 See [`docs/INTEGRATION.md`](docs/INTEGRATION.md).
 
+### Downstream conformance in a third-party repository
+
+EvidenceBound Core is listed in [`agentrust-io/integrations`](https://github.com/agentrust-io/integrations/tree/main/integrations/evidencebound-core) (tier: `community`). The thin TRACE integration was contributed by the EvidenceBound maintainer and reviewed and merged by the agentrust-io maintainers ([PR #285](https://github.com/agentrust-io/integrations/pull/285), 2026-10-05). Their own CI workflow, [`evidencebound-core conformance`](https://github.com/agentrust-io/integrations/actions/workflows/evidencebound-core-conformance.yml), installs the **published** `evidencebound-core[crypto]==0.4.0` from PyPI on Python 3.11, 3.12 and 3.13 every Monday, runs the integration tests and enforces TRACE Level 0 on the emitted record.
+
+As of 2026-12-16: 48 runs since 2026-10-05, 47 successful, the latest 45 in a row. This is third-party-hosted, scheduled downstream install-and-conformance evidence. It is not evidence of an independent adopter (the adapter is maintainer-authored) and not a TRACE Level 1/2 claim.
+
 ## Verify this checkout
 
 ```bash

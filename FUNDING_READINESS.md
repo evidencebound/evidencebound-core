@@ -20,12 +20,14 @@ The following post-v0.3 hardening was included in the published `v0.4.0` release
 - versioned EBCJ-1 language-neutral conformance vectors and deterministic property-based trust/graph invariants; issue #17 accepted on exact-main CI;
 - CI-generated sdist/wheel SHA-256 manifest and CycloneDX SBOM plus trusted-main GitHub/Sigstore SLSA provenance and SBOM attestations; issue #19 accepted at `main` `f6f46d4f21d6fcb2dc53cfeb0ebe70a742a34d9c`, exact-main run `31995557238` SUCCESS.
 
+**Third-party downstream conformance (since 2026-10-05).** The agentrust-io maintainers reviewed and merged a maintainer-contributed TRACE integration into [`agentrust-io/integrations`](https://github.com/agentrust-io/integrations/tree/main/integrations/evidencebound-core) ([PR #285](https://github.com/agentrust-io/integrations/pull/285), listed as tier `community`). Their CI workflow [`evidencebound-core conformance`](https://github.com/agentrust-io/integrations/actions/workflows/evidencebound-core-conformance.yml) installs the published `evidencebound-core[crypto]==0.4.0` from PyPI on Python 3.11–3.13 every Monday, runs the integration tests and enforces TRACE Level 0. As of 2026-12-16: 48 runs, 47 successful, the latest 45 in a row. Cite this as third-party-hosted downstream install and conformance evidence, not as independent adoption (the adapter is maintainer-authored).
+
 Only executable/public artifacts, exact commits/runs, published source releases and independently inspectable integration evidence should be cited as technical evidence. Reference hackathon/application repositories demonstrate prior exploration but are not evidence of independent external adoption.
 
 ## Missing maturity
 
 - independently verified external adopter/integration outside maintainer-owned projects;
-- independent downstream verification of released artifact provenance and installation;
+- independent downstream verification of released artifact provenance (downstream *installation* of the PyPI release is already checked weekly in a third-party repository, see above);
 - formal state-machine specification/model checking beyond generated property tests;
 - a second independent runtime implementation consuming the EBCJ-1 conformance corpus;
 - additional maintained framework integrations only where external demand justifies maintenance;
