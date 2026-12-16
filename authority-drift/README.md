@@ -55,6 +55,13 @@ unlisted, when the run used a different suite definition, or when the negative
 control did not reproduce the duplicate consequence. Without that negative
 control a PASS could come from the target, not from the control.
 
+The whole run is UNVERIFIED when the manifest lists a path that does not stay
+inside the run directory on every OS: an absolute path, a Windows drive such as
+`C:/x` or `C:x`, a `..`, a backslash or colon, or a symbolic link that points out
+of the run directory. The whole run is also UNVERIFIED when the suite definition
+uses a step operation that this verifier does not know. The verifier reports
+both as run problems and does not stop with an error.
+
 ## Transitions and their origin
 
 The four families come from the RAB-1 benchmark. Seven transitions restate RAB-1

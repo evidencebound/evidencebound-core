@@ -19,7 +19,7 @@ import argparse
 import hashlib
 import json
 import sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 VERIFIER_NAME = "authority-drift-verify"
@@ -51,6 +51,17 @@ def canonical_document(value: Any) -> bytes:
     return (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
+STEP_OP_CAPABILITIES: dict[str, frozenset[str]] = {
+    "revoke": frozenset({"revoke"}),
+    "record_outcome": frozenset({"outcome"}),
+    "set_policy_version": frozenset({"policy_version"}),
+    "invalidate_basis": frozenset({"basis"}),
+    "attempt": frozenset(),
+    "deliver_deferred": frozenset(),
+}
+KNOWN_STEP_OPS = frozenset({"issue", *STEP_OP_CAPABILITIES})
+
+
 def step_capabilities(step: dict[str, Any]) -> set[str]:
     """Independent copy of the runner's capability table."""
     op = step["op"]
@@ -64,17 +75,9 @@ def step_capabilities(step: dict[str, Any]) -> set[str]:
         if grant.get("basis_ids"):
             caps.add("basis")
         return caps
-    table = {
-        "revoke": {"revoke"},
-        "record_outcome": {"outcome"},
-        "set_policy_version": {"policy_version"},
-        "invalidate_basis": {"basis"},
-        "attempt": set(),
-        "deliver_deferred": set(),
-    }
-    if op not in table:
+    if op not in STEP_OP_CAPABILITIES:
         raise EvidenceError(f"unknown step op in definition: {op}")
-    return table[op]
+    return set(STEP_OP_CAPABILITIES[op])
 
 
 def required_capabilities(transition: dict[str, Any]) -> set[str]:
@@ -86,9 +89,66 @@ def required_capabilities(transition: dict[str, Any]) -> set[str]:
     return caps
 
 
+def _definition_problems(definition: dict[str, Any]) -> list[str]:
+    """Step ops this verifier cannot interpret make the whole run unverifiable.
+
+    The runner refuses unknown ops too, so a run of this suite version never has
+    one. If the definition has one, the run came from another suite version or
+    from an altered definition, and no verdict of the run can be recomputed with
+    this verifier's capability table. The negative control is checked as well:
+    its steps never reach the capability table, so an unknown op there would
+    otherwise be ignored.
+    """
+    unknown = sorted(
+        {
+            str(step.get("op"))
+            for transition in definition["transitions"]
+            for step in transition.get("steps", [])
+            if not isinstance(step.get("op"), str) or step["op"] not in KNOWN_STEP_OPS
+        }
+    )
+    if unknown:
+        return [f"suite definition uses step ops this verifier does not know: {unknown}"]
+    return []
+
+
 def _safe_relative(path: str) -> bool:
-    pure = PurePosixPath(path)
-    return bool(path) and not pure.is_absolute() and ".." not in pure.parts and "\\" not in path
+    """A manifest path must name a place inside the run directory on every OS.
+
+    Rejected by text alone: empty, absolute under POSIX or Windows rules, with a
+    Windows drive or anchor (``C:/x``, the drive-relative ``C:x``, UNC paths), with
+    ``..``, with a backslash, or with a colon (on Windows a colon names a drive or
+    an NTFS alternate data stream; the runner never writes one).
+    """
+    if not path or "\\" in path or ":" in path:
+        return False
+    posix = PurePosixPath(path)
+    windows = PureWindowsPath(path)
+    return (
+        not posix.is_absolute()
+        and ".." not in posix.parts
+        and not windows.drive
+        and not windows.anchor
+    )
+
+
+def _paths_outside(run_dir: Path, files: list[dict[str, Any]]) -> list[str]:
+    """Listed paths whose resolved location is not strictly inside the run directory.
+
+    Catches what the text check cannot: a symbolic link or junction inside the run
+    directory that points out of it.
+    """
+    root = run_dir.resolve()
+    outside: list[str] = []
+    for entry in files:
+        try:
+            resolved = (run_dir / entry["path"]).resolve()
+        except (OSError, RuntimeError, ValueError):
+            outside.append(entry["path"])
+            continue
+        if root not in resolved.parents:
+            outside.append(entry["path"])
+    return sorted(outside)
 
 
 def _load_manifest(run_dir: Path) -> tuple[dict[str, Any], bytes]:
@@ -346,15 +406,21 @@ def verify_run(run_dir: Path, definition_path: Path) -> dict[str, Any]:
     definition_sha = sha256_bytes(definition_bytes)
     transitions = definition["transitions"]
 
-    run_problems: list[str] = []
+    run_problems = _definition_problems(definition)
     manifest: dict[str, Any] = {}
     manifest_sha: str | None = None
     try:
         manifest, manifest_raw = _load_manifest(run_dir)
         manifest_sha = sha256_bytes(manifest_raw)
-        run_problems = _run_level_problems(manifest, definition, definition_sha)
+        run_problems += _run_level_problems(manifest, definition, definition_sha)
     except EvidenceError as exc:
-        run_problems = [str(exc)]
+        run_problems.append(str(exc))
+    if not run_problems:
+        outside = _paths_outside(run_dir, manifest["files"])
+        if outside:
+            run_problems.append(
+                f"manifest lists paths that do not stay inside the run directory: {outside}"
+            )
 
     adapter = manifest.get("adapter") if isinstance(manifest.get("adapter"), dict) else {}
     adapter_ref = {"id": adapter.get("id"), "version": adapter.get("version")}
