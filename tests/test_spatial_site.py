@@ -139,11 +139,12 @@ class SpatialSiteTests(unittest.TestCase):
             'https://evidencebound.org/applications/industrial-integration/',
             'https://evidencebound.org/partners/',
             'https://evidencebound.org/public-interest/',
+            'https://evidencebound.org/independence/',
             'https://evidencebound.org/sample-report/',
             'https://evidencebound.org/services/',
             'https://evidencebound.org/technology/ebci/',
         })
-        self.assertEqual(len(urls), 25)
+        self.assertEqual(len(urls), 26)
         self.assertEqual(read("robots.txt"),
                          "User-agent: *\nAllow: /\n\n"
                          "Sitemap: https://evidencebound.org/sitemap.xml\n")

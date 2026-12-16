@@ -45,7 +45,7 @@ HOME_VIEWPORTS = [
     (1440, 900),
     (1920, 1080),
 ]
-BUYER_PAGES = ["assessment/", "rab1/", "sample-report/", "public-interest/"]
+BUYER_PAGES = ["assessment/", "rab1/", "sample-report/", "public-interest/", "independence/"]
 BUYER_VIEWPORTS = [(320, 568), (390, 844), (1440, 900)]
 SCREENSHOT_WIDTHS = (390, 1440)
 MIN_TARGET = 44
