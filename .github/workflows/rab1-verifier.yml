@@ -1,0 +1,33 @@
+name: RAB-1 independent verifier
+on:
+  push:
+    paths:
+      - "rab1-verifier/**"
+      - ".github/workflows/rab1-verifier.yml"
+  pull_request:
+    paths:
+      - "rab1-verifier/**"
+      - ".github/workflows/rab1-verifier.yml"
+permissions:
+  contents: read
+jobs:
+  verifier:
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the test runner only (the verifier itself needs no packages)
+        run: python -m pip install "pytest>=8"
+      - name: Gate rules, mutation suite and import isolation
+        run: python -m pytest rab1-verifier/tests -q -rs
+      - name: Command line fails closed on an empty directory
+        run: |
+          mkdir -p build/empty
+          set +e
+          python -I rab1-verifier/rab1_verify.py --run-dir build/empty
+          test $? -eq 2
