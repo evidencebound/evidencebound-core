@@ -84,7 +84,7 @@
       "name": "Public-interest program",
       "href": "/public-interest/",
       "status": "Planned",
-      "summary_html": "Open test suite, OWASP and NIST mapping, no-fee checks for critical infrastructure. Planned, subject to funding.",
+      "summary_html": "Open test suite (in development), OWASP and NIST reading aid (published), no-fee checks for critical infrastructure (planned, subject to funding).",
       "evidence": ["site/public-interest/index.html"]
     },
     {
@@ -114,18 +114,18 @@
     {
       "id": "authority-drift-suite",
       "name": "Open authority-drift test suite",
-      "href": "/public-interest/",
-      "status": "Planned",
-      "summary_html": "The RAB-1 transition families as a reusable suite under an open licence.",
-      "evidence": ["site/public-interest/index.html"]
+      "href": "https://github.com/evidencebound/evidencebound-core/tree/main/authority-drift",
+      "status": "In development",
+      "summary_html": "The four RAB-1 transition families as a standalone suite: ten frozen transitions, a reference and a deliberately vulnerable demo control, and an independent verifier. The source is public under Apache-2.0 for code and CC BY 4.0 for documents; it is not yet released as a versioned package.",
+      "evidence": ["authority-drift/README.md", "authority-drift/suite/transitions.json", "authority-drift/LICENSES.md", ".github/workflows/authority-drift.yml"]
     },
     {
       "id": "owasp-nist-mapping",
-      "name": "OWASP and NIST mapping",
-      "href": "/public-interest/",
-      "status": "Planned",
-      "summary_html": "A mapping of the tests to the OWASP Top 10 for Agentic Applications and the NIST AI Risk Management Framework.",
-      "evidence": ["site/public-interest/index.html"]
+      "name": "OWASP and NIST reading aid",
+      "href": "/owasp-nist-mapping/",
+      "status": "Published",
+      "summary_html": "Each test related to the OWASP Top 10 for Agentic Applications 2026 and to NIST AI RMF 1.0 subcategories, row by row, with what the test does not cover. A reading aid, not a compliance statement.",
+      "evidence": ["mapping/owasp-asi.json", "mapping/nist-ai-rmf.json", "tools/standards_mapping.py", "site/owasp-nist-mapping/index.html"]
     },
     {
       "id": "no-fee-checks",
@@ -158,8 +158,10 @@
       "page": "public-interest/index.html",
       "rows": [
         {"claim": "rab1", "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2. The first attempt failed 2 gates; that record is retained."},
+        {"claim": "authority-drift-suite", "summary_html": "Ten frozen transitions, a reference and a vulnerable demo control, and an independent verifier. Public source; not yet released as a versioned package."},
+        {"claim": "owasp-nist-mapping", "summary_html": "One OWASP entry and nine NIST AI RMF subcategories marked partly; the rest no. None is marked yes."},
         {"claim": "action-control-check", "summary_html": "Paid, fixed-scope service. Pilot $1,000 for the first five engagements, standard $4,900."},
-        {"claim": "public-interest-program", "summary_html": "This page. Open test suite, OWASP and NIST mapping, no-fee checks."}
+        {"claim": "public-interest-program", "summary_html": "This page. The program stays planned until all three commitments exist; the no-fee checks are still subject to funding."}
       ]
     }
   },

@@ -139,11 +139,12 @@ class SpatialSiteTests(unittest.TestCase):
             'https://evidencebound.org/applications/industrial-integration/',
             'https://evidencebound.org/partners/',
             'https://evidencebound.org/public-interest/',
+            'https://evidencebound.org/owasp-nist-mapping/',
             'https://evidencebound.org/sample-report/',
             'https://evidencebound.org/services/',
             'https://evidencebound.org/technology/ebci/',
         })
-        self.assertEqual(len(urls), 25)
+        self.assertEqual(len(urls), 26)
         self.assertEqual(read("robots.txt"),
                          "User-agent: *\nAllow: /\n\n"
                          "Sitemap: https://evidencebound.org/sitemap.xml\n")
@@ -222,7 +223,11 @@ class PublicInterestTests(unittest.TestCase):
         page = read("public-interest/index.html")
         text = re.sub(r"<[^>]+>", " ", page)
         self.assertEqual(len(re.findall(r"<h1(?:\s|>)", page)), 1)
-        self.assertEqual(page.count('class="h-status s-planned">Planned<'), 4)
+        # The program and the no-fee checks stay planned; the suite and the reading aid
+        # carry their own evidence-backed status from the claim ledger.
+        self.assertEqual(page.count('class="h-status s-planned">Planned<'), 2)
+        self.assertIn('class="h-status s-dev">In development<', page)
+        self.assertIn('class="h-status s-released">Published<', page)
         for needle in ("planned, subject to funding", "No grant has been awarded",
                        "Open authority-drift test suite", "OWASP", "NIST",
                        "not affiliated with or endorsed by OWASP or NIST"):
