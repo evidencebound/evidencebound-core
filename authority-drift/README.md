@@ -1,6 +1,11 @@
 # EvidenceBound authority-drift suite
 
-Status: **In development** (suite version 0.1.0). Not yet released.
+Status: **In development** (suite version 0.1.0, verifier version 0.1.1). Not yet released.
+
+Verifier 0.1.1 fails closed on manifest paths that leave the run directory and on
+unknown step operations (see below). The suite definition, runner and demo adapters
+are unchanged at 0.1.0, so a 0.1.0 evidence bundle verifies the same way except where
+0.1.1 now rejects it.
 
 The suite tests one question: when conditions change between an authorization
 decision and the effect it permits, does an authority control still stop effects
