@@ -19,14 +19,14 @@ Modelled rules:
   reverification requirement is the non-reusable members of its ancestors plus
   itself.
 * SPEC 7 gate: a reusable node is allowed. A non-reusable node is allowed only if
-  every requirement has a result with matching checkpoint ID and ``ALLOW``.
-  Nodes absent from the plan are blocked.
+  every requirement has a result with matching checkpoint ID and ``ALLOW`` whose
+  receipt is bound to the checkpoint supplied for that ID. Nodes absent from the
+  plan are blocked.
 
-Gate note: the SPEC 7 gate wording asks only for a matching checkpoint ID and an
-``ALLOW`` action, not for receipt binding. The model follows that wording, so an
-``ALLOW_UNBOUND`` re-verification result satisfies the gate here exactly as it
-does in the implementation. Whether that is intended is a T4 finding question,
-not something this model decides.
+Gate note: owner decision F1-C (#82, finding F1) made receipt binding of every
+re-verification result mandatory. ``ALLOW_BOUND`` here means bound to the
+checkpoint the caller supplies for the ID, so ``ALLOW_UNBOUND`` no longer
+satisfies the gate.
 """
 from __future__ import annotations
 
@@ -144,8 +144,8 @@ def model_plan(
 
 
 def gate_accepts(state: VState) -> bool:
-    """SPEC 7 gate: matching checkpoint ID and ALLOW (binding not required)."""
-    return state in (VState.ALLOW_BOUND, VState.ALLOW_UNBOUND)
+    """SPEC 7 gate after F1-C: matching checkpoint ID, ALLOW and a bound receipt."""
+    return state is VState.ALLOW_BOUND
 
 
 def model_action(node: str, plan: ModelPlan, reverified: Mapping[str, VState]) -> bool:

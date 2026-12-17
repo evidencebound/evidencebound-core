@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from .graph import DependencyGraph
-from .models import ActionDecision, InvalidationReason, VerificationResult
+from .models import ActionDecision, Checkpoint, InvalidationReason, VerificationResult
 from .verification import verify_verification_receipt
 
 
@@ -117,8 +117,17 @@ def action_after_recovery(
     plan: RecoveryPlan,
     *,
     reverified: Mapping[str, VerificationResult],
+    checkpoints: Mapping[str, Checkpoint],
 ) -> ActionDecision:
-    """Allow only trusted reusable state or successfully re-verified prerequisites."""
+    """Allow only trusted reusable state or successfully re-verified prerequisites.
+
+    ``checkpoints`` holds the checkpoints the re-verification results are for:
+    after a step is recomputed under the same ID, that is the rebuilt checkpoint,
+    not the one in the graph the plan was computed from. Every required result
+    must have an ``ALLOW`` action and a receipt bound to ``checkpoints[id]``
+    (``verify_verification_receipt``). A missing result or checkpoint, a
+    checkpoint with another ID, or an unbound result blocks.
+    """
     if checkpoint_id in plan.reusable:
         return ActionDecision.ALLOW
 
@@ -128,10 +137,14 @@ def action_after_recovery(
 
     for required_id in required:
         result = reverified.get(required_id)
+        checkpoint = checkpoints.get(required_id)
         if (
             result is None
+            or checkpoint is None
             or result.checkpoint_id != required_id
+            or checkpoint.checkpoint_id != required_id
             or result.action is not ActionDecision.ALLOW
+            or not verify_verification_receipt(result, checkpoint)
         ):
             return ActionDecision.BLOCK
     return ActionDecision.ALLOW

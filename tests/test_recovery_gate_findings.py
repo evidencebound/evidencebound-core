@@ -6,9 +6,10 @@ semantics stay unchanged until the repository owner picks a remediation option
 in the finding; whoever implements that option must update the tests marked
 ``PINNED`` in the same change.
 
-F1  ``action_after_recovery`` accepts any re-verification result whose
-    ``checkpoint_id`` matches and whose ``action`` is ``ALLOW``. It never checks
-    the result's receipt binding, so an unbound or hand-built result passes.
+F1  Fixed by owner decision F1-C (#82): ``action_after_recovery`` takes a
+    mandatory ``checkpoints`` mapping (the rebuilt checkpoints) and requires every
+    required re-verification result to pass ``verify_verification_receipt``
+    against it. The F1 tests below are regression tests for that gate.
 F2  ``plan_recovery`` can mark a checkpoint ``reusable`` (gate: ALLOW, not
     blocked) while an ancestor on its dependency path is in
     ``requires_verification``, including an ancestor whose own verification
@@ -71,29 +72,51 @@ def _plan_after_invalidating_analysis(
     return plan
 
 
+def _rebuilt(graph: DependencyGraph) -> DependencyGraph:
+    """``analysis`` and ``decision`` recomputed under the same IDs with new payloads."""
+    return DependencyGraph(
+        [
+            graph.get("source"),
+            cp("analysis", ("source",), payload="recomputed"),
+            cp("decision", ("analysis",), payload="recomputed"),
+        ]
+    )
+
+
+def _checkpoints(graph: DependencyGraph) -> dict[str, Checkpoint]:
+    return {node: graph.get(node) for node in graph.topological_order()}
+
+
 def test_f1_control_gate_blocks_without_reverification(chain):
     graph, verification = chain
     plan = _plan_after_invalidating_analysis(graph, verification)
-    assert action_after_recovery("decision", plan, reverified={}) is ActionDecision.BLOCK
+    assert (
+        action_after_recovery("decision", plan, reverified={}, checkpoints=_checkpoints(graph))
+        is ActionDecision.BLOCK
+    )
 
 
-def test_f1_pinned_unbound_same_id_allow_result_opens_gate(chain):
-    """PINNED: ALLOW results for checkpoints with the right IDs but unrelated payloads pass."""
+def test_f1_unbound_same_id_allow_result_keeps_gate_blocked(chain):
+    """F1-C: ALLOW results for checkpoints with the right IDs but other payloads block."""
     graph, verification = chain
     plan = _plan_after_invalidating_analysis(graph, verification)
+    rebuilt = _rebuilt(graph)
     unrelated = {
         "analysis": verify_checkpoint(cp("analysis", ("source",), payload="unrelated")),
         "decision": verify_checkpoint(cp("decision", ("analysis",), payload="unrelated")),
     }
-    # Neither result binds the checkpoint that the plan was computed from ...
     for node, result in unrelated.items():
-        assert verify_verification_receipt(result, graph.get(node)) is False
-    # ... yet the gate opens, because it checks only checkpoint_id and action.
-    assert action_after_recovery("decision", plan, reverified=unrelated) is ActionDecision.ALLOW
+        assert result.action is ActionDecision.ALLOW
+        assert verify_verification_receipt(result, rebuilt.get(node)) is False
+    for checkpoints in (_checkpoints(graph), _checkpoints(rebuilt)):
+        assert (
+            action_after_recovery("decision", plan, reverified=unrelated, checkpoints=checkpoints)
+            is ActionDecision.BLOCK
+        )
 
 
-def test_f1_pinned_hand_built_allow_result_opens_gate(chain):
-    """PINNED: a REVIEW/BLOCK result with its action field rewritten to ALLOW passes."""
+def test_f1_hand_built_allow_result_keeps_gate_blocked(chain):
+    """F1-C: a BLOCK result with its action field rewritten to ALLOW blocks."""
     graph, verification = chain
     plan = _plan_after_invalidating_analysis(graph, verification)
     forged: dict[str, VerificationResult] = {}
@@ -101,49 +124,110 @@ def test_f1_pinned_hand_built_allow_result_opens_gate(chain):
         honest = verify_checkpoint(graph.get(node), current_evidence={})
         assert honest.action is ActionDecision.BLOCK
         forged[node] = dataclasses.replace(honest, action=ActionDecision.ALLOW)
-        # The rewritten result no longer matches its own receipt's verification digest.
         assert verify_verification_receipt(forged[node], graph.get(node)) is False
-    assert action_after_recovery("decision", plan, reverified=forged) is ActionDecision.ALLOW
+    assert (
+        action_after_recovery("decision", plan, reverified=forged, checkpoints=_checkpoints(graph))
+        is ActionDecision.BLOCK
+    )
+
+
+def test_f1_one_unbound_result_on_the_path_keeps_gate_blocked(chain):
+    """F1-C: every required result is checked, not only the target's own."""
+    graph, verification = chain
+    plan = _plan_after_invalidating_analysis(graph, verification)
+    rebuilt = _rebuilt(graph)
+    honest = {node: verify_checkpoint(rebuilt.get(node)) for node in ("analysis", "decision")}
+    for node in ("analysis", "decision"):
+        mixed = dict(honest)
+        mixed[node] = verify_checkpoint(cp(node, graph.get(node).depends_on, payload="other"))
+        assert (
+            action_after_recovery(
+                "decision", plan, reverified=mixed, checkpoints=_checkpoints(rebuilt)
+            )
+            is ActionDecision.BLOCK
+        )
+
+
+def test_f1_missing_or_foreign_checkpoint_keeps_gate_blocked(chain):
+    """F1-C: a required ID without a checkpoint, or with a checkpoint for another ID, blocks."""
+    graph, verification = chain
+    plan = _plan_after_invalidating_analysis(graph, verification)
+    rebuilt = _rebuilt(graph)
+    honest = {node: verify_checkpoint(rebuilt.get(node)) for node in ("analysis", "decision")}
+    for node in ("analysis", "decision"):
+        missing = _checkpoints(rebuilt)
+        del missing[node]
+        assert (
+            action_after_recovery("decision", plan, reverified=honest, checkpoints=missing)
+            is ActionDecision.BLOCK
+        )
+    foreign = _checkpoints(rebuilt)
+    foreign["analysis"] = rebuilt.get("decision")
+    assert (
+        action_after_recovery("decision", plan, reverified=honest, checkpoints=foreign)
+        is ActionDecision.BLOCK
+    )
+    assert (
+        action_after_recovery("decision", plan, reverified=honest, checkpoints={})
+        is ActionDecision.BLOCK
+    )
+
+
+def test_f1_checkpoints_argument_is_mandatory(chain):
+    """F1-C: the binding check cannot be skipped by leaving ``checkpoints`` out."""
+    graph, verification = chain
+    plan = _plan_after_invalidating_analysis(graph, verification)
+    with pytest.raises(TypeError):
+        action_after_recovery("decision", plan, reverified={})  # type: ignore[call-arg]
 
 
 def test_f1_control_honest_non_allow_and_wrong_id_results_still_block(chain):
     graph, verification = chain
     plan = _plan_after_invalidating_analysis(graph, verification)
+    checkpoints = _checkpoints(graph)
     honest_block = {
         node: verify_checkpoint(graph.get(node), current_evidence={})
         for node in ("analysis", "decision")
     }
-    assert action_after_recovery("decision", plan, reverified=honest_block) is ActionDecision.BLOCK
+    assert (
+        action_after_recovery("decision", plan, reverified=honest_block, checkpoints=checkpoints)
+        is ActionDecision.BLOCK
+    )
     wrong_id = {
         "analysis": verify_checkpoint(cp("other")),
         "decision": verify_checkpoint(cp("decision", ("analysis",))),
     }
-    assert action_after_recovery("decision", plan, reverified=wrong_id) is ActionDecision.BLOCK
+    assert (
+        action_after_recovery("decision", plan, reverified=wrong_id, checkpoints=checkpoints)
+        is ActionDecision.BLOCK
+    )
 
 
-def test_f1_context_rebuilt_checkpoint_results_do_not_bind_the_planned_graph(chain):
-    """Why a naive fix is not enough: a correctly rebuilt checkpoint is a new payload.
+def test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoints(chain):
+    """The legitimate path: results bind the REBUILT checkpoints, which the caller supplies.
 
     After ``analysis`` is recomputed under the same ID, its honest re-verification
-    result binds the NEW checkpoint, not the one in the graph the plan came from.
-    A binding check against the planning graph would therefore also reject the
-    legitimate path. Any remediation has to say which checkpoint the result must
-    bind (see the finding, options B and C).
+    result binds the new checkpoint, not the one in the graph the plan came from.
+    So ``checkpoints`` holds the rebuilt checkpoints. Passing the planning graph's
+    checkpoints instead fails closed.
     """
     graph, verification = chain
     plan = _plan_after_invalidating_analysis(graph, verification)
-    rebuilt = DependencyGraph(
-        [
-            graph.get("source"),
-            cp("analysis", ("source",), payload="recomputed"),
-            cp("decision", ("analysis",), payload="recomputed"),
-        ]
-    )
+    rebuilt = _rebuilt(graph)
     honest = {node: verify_checkpoint(rebuilt.get(node)) for node in ("analysis", "decision")}
     for node, result in honest.items():
         assert verify_verification_receipt(result, rebuilt.get(node)) is True
         assert verify_verification_receipt(result, graph.get(node)) is False
-    assert action_after_recovery("decision", plan, reverified=honest) is ActionDecision.ALLOW
+    assert (
+        action_after_recovery(
+            "decision", plan, reverified=honest, checkpoints=_checkpoints(rebuilt)
+        )
+        is ActionDecision.ALLOW
+    )
+    assert (
+        action_after_recovery("decision", plan, reverified=honest, checkpoints=_checkpoints(graph))
+        is ActionDecision.BLOCK
+    )
 
 
 # --- F2: reusable descendant of a non-reusable ancestor ------------------------------------
@@ -178,8 +262,14 @@ def test_f2_pinned_reusable_descendant_of_non_reusable_ancestor(ancestor_state, 
     assert plan.reusable == ("report",)
     assert plan.blocked == ()
     assert "report" not in plan.reverification_requirements
-    assert action_after_recovery("report", plan, reverified={}) is ActionDecision.ALLOW
-    assert action_after_recovery("source", plan, reverified={}) is ActionDecision.BLOCK
+    assert (
+        action_after_recovery("report", plan, reverified={}, checkpoints={})
+        is ActionDecision.ALLOW
+    )
+    assert (
+        action_after_recovery("source", plan, reverified={}, checkpoints={})
+        is ActionDecision.BLOCK
+    )
 
 
 def test_f2_pinned_also_holds_next_to_an_unrelated_invalidation():
@@ -203,7 +293,10 @@ def test_f2_pinned_also_holds_next_to_an_unrelated_invalidation():
     assert plan.requires_verification == ("source",)
     assert plan.reusable == ("report",)
     assert plan.blocked == ("other_child",)
-    assert action_after_recovery("report", plan, reverified={}) is ActionDecision.ALLOW
+    assert (
+        action_after_recovery("report", plan, reverified={}, checkpoints={})
+        is ActionDecision.ALLOW
+    )
 
 
 def test_f2_control_non_reusable_ancestor_is_required_for_an_affected_descendant():

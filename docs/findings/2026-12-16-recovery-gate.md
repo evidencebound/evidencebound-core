@@ -13,6 +13,13 @@ reusable state or successfully re-verified prerequisites") suggests.
 
 ## F1 — `action_after_recovery` does not check receipt binding of re-verification results
 
+**Owner decision F1-C (#82), code change night 2026-12-17 (T2).** `action_after_recovery` now
+takes a mandatory keyword `checkpoints: Mapping[str, Checkpoint]` (the rebuilt checkpoints) and
+blocks unless every required result passes `verify_verification_receipt(result,
+checkpoints[id])`. The rows marked **`ALLOW`** below now give `BLOCK`. CHANGELOG, SPEC §7 and
+coverage-doc updates are task T3; the register row stays `open` until then. Not decided: whether
+the gate should also require `integrity is VERIFIED`.
+
 **Proposed severity:** medium (owner to confirm).
 
 ### Behaviour
@@ -40,9 +47,10 @@ invalidated. The plan is `recompute = (analysis, decision)`, `blocked = (decisio
 | honest `BLOCK` results with `action` rewritten to `ALLOW` via `dataclasses.replace` (the result no longer matches its own receipt) | no | **`ALLOW`** |
 | honest `ALLOW` results for the correctly rebuilt checkpoints | no (they bind the *new* payloads) | `ALLOW` |
 
-Tests: `test_f1_pinned_unbound_same_id_allow_result_opens_gate`,
-`test_f1_pinned_hand_built_allow_result_opens_gate`,
-`test_f1_control_*`, `test_f1_context_rebuilt_checkpoint_results_do_not_bind_the_planned_graph`.
+Tests (before F1-C, these pinned the rows above; since night 2026-12-17 they are regression
+tests for the F1-C gate): `test_f1_unbound_same_id_allow_result_keeps_gate_blocked`,
+`test_f1_hand_built_allow_result_keeps_gate_blocked`, `test_f1_control_*`,
+`test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoints`.
 
 ### Impact
 
