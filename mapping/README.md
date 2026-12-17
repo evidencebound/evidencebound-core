@@ -35,6 +35,12 @@ The NIST Generative AI Profile (NIST AI 600-1) and the initial public draft of N
 (December 2026) were also read. The draft uses the same 72 subcategory identifiers. This mapping
 stays on the final AI RMF 1.0 until a successor is final.
 
+On 2026-12-17 both documents were re-read from the same copies by a separate reader that did not
+see these files: an AI agent, not a person. It agreed on every OWASP row. On NIST it marked
+three subcategories partly where this file had nine; the six it did not support (MAP 2.3,
+MEASURE 2.1, MEASURE 2.3, MEASURE 2.13, MANAGE 2.4, MANAGE 4.1) were lowered to no, and
+each row's note says why. A person other than the author has not yet checked the mapping.
+
 ## Check it
 
 ```

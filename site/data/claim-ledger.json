@@ -195,7 +195,7 @@
         {"claim": "third-party-run", "summary_html": "The suite against the Cedar policy engine, through an adapter we wrote: 7 PASS, 2 FAIL. Shows the suite can test code we did not write; it does not make our results vendor-independent."},
         {"claim": "evidence-package", "summary_html": "An archive anyone can verify alone: hashes, raw evidence, verdicts, scope and limits. A changed file makes verification fail."},
         {"claim": "report-generator", "summary_html": "Regenerates the sample report byte for byte from the RAB-1 evidence. The build fails if a client name, host, account id or secret is left in."},
-        {"claim": "owasp-nist-mapping", "summary_html": "One OWASP entry and nine NIST AI RMF subcategories marked partly; the rest no. None is marked yes."},
+        {"claim": "owasp-nist-mapping", "summary_html": "One OWASP entry and three NIST AI RMF subcategories marked partly; the rest no. None is marked yes."},
         {"claim": "action-control-check", "summary_html": "Paid, fixed-scope service at $4,900."},
         {"claim": "public-interest-program", "summary_html": "This page. The program stays planned until all three commitments exist; the no-fee checks are still subject to funding."}
       ]

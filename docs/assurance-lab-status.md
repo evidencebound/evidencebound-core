@@ -32,7 +32,7 @@ numbers refer to this repository.
 |---|---|---|---|---|
 | A1 | Authority-drift suite 0.1.0: 10 transitions (9 controlled, 1 negative control) in four families, runner, verdict and manifest schemas, verifier 0.1.1 | `authority-drift/` | Reference demo control 9 PASS; deliberately vulnerable control 3 PASS, 5 FAIL, 1 BLOCKED; reruns byte-identical | #83, #93, #94 |
 | A2 | Independent RAB-1 verifier (standard library only, no LLM, does not import the system under test) and the owner-approved redacted copy of the retained evidence | `rab1-verifier/` | Recomputed verdict matches the frozen `verdict.json` byte for byte; a one-byte change in any of the 73 files gives UNVERIFIED | #95 |
-| A3 | OWASP Top 10 for Agentic Applications and NIST AI RMF 1.0 reading aid, read from primary sources | `mapping/`, `/owasp-nist-mapping/` | OWASP: 1 of 10 categories partly relevant, 9 no. NIST: 9 of 72 subcategories partly, 63 no | #89 |
+| A3 | OWASP Top 10 for Agentic Applications and NIST AI RMF 1.0 reading aid, read from primary sources | `mapping/`, `/owasp-nist-mapping/` | OWASP: 1 of 10 categories partly relevant, 9 no. NIST: 3 of 72 subcategories partly, 69 no; 6 lowered to no after a re-read on 2026-12-17 | #89 |
 | A4 | No-fee check criteria (draft) and a synthetic feeder-curtailment fixture | `no-fee-checks/` | Reference control 2 PASS; vulnerable control PASS on EN-1, FAIL on EN-2 | #103 |
 | B1 | Evidence package format `eb-evidence-package-v1` with `verify`, `build` and `regress` commands and a CI example | `evidence-package/` | A tampered archive is rejected; verdicts recompute from the archive alone | #97 |
 | B2 | Report generator with a redaction scan that fails the build on a leftover client name, host, account id or secret pattern | `report-generator/` | RAB-1 data regenerates `/sample-report/` byte for byte; seeded leaks are caught | #99 |
@@ -129,7 +129,7 @@ prices has been tested with a buyer.
 4. **Redacted evidence.** The public RAB-1 copy changes 5 of 73 files (a runner path and
    a private host address). Their original content cannot be checked from the public
    copy; the unredacted archive is retained privately.
-5. **Single reader of the mapping.** The OWASP and NIST calls have one author. NIST has
+5. **No human second reader of the mapping.** A machine re-read from the primary sources on 2026-12-17 agreed on OWASP and was stricter on six NIST subcategories, which were then lowered to no. No person other than the author has checked it. NIST has
    published a draft successor to AI RMF 1.0 that keeps the same 72 subcategory
    identifiers; the final text may differ.
 6. **Pinned engines.** The Cedar result holds for `cedarpy` 4.12.2. A newer engine may
