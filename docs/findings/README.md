@@ -61,6 +61,7 @@ after owner decision F1-C (#82).
 | R1 | `verify_signed_receipt` with a non-`str` signature raises `AttributeError` instead of returning `INVALID_SIGNATURE` | T24, `tests/test_guard_paths.py` | info | open | **R1-A** keep and document; **R1-B** return `INVALID_SIGNATURE` | `OWNER: R1-<A\|B>` | `tests/test_guard_paths.py::test_non_str_signature_raises_before_the_verifier` |
 | R2 | A stored row rewritten to deeply nested JSON raises a raw `RecursionError`, not `PersistenceIntegrityError` | T24, `tests/test_persistence_guard_paths.py` | info | open | **R2-A** keep and document; **R2-B** map to `PersistenceIntegrityError` | `OWNER: R2-<A\|B>` | `tests/test_persistence_guard_paths.py::test_deeply_nested_row_payload_raises_recursion_error` |
 | O1 | `action_after_recovery` trusts the `RecoveryPlan` it is given: any ID in `plan.reusable` gets `ALLOW`, and an empty or shortened `reverification_requirements` entry drops prerequisites; `blocked`, `recompute` and `reasons` are not read, and nothing checks the plan against a graph | T5/T13, `tests/test_recovery_gate_findings.py` | medium | open | **O1-A** keep and document the plan as caller-trusted input (only `plan_recovery` output gives invariant 7); **O1-B** check the plan against a graph in the gate (breaking) | `OWNER: O1-<A\|B>` | `tests/test_recovery_gate_findings.py::test_pinned_o1_hand_built_plan_allows_an_id_absent_from_any_graph`<br>`tests/test_recovery_gate_findings.py::test_pinned_o1_edited_plan_allows_a_blocked_target_without_reverification`<br>`tests/test_recovery_gate_findings.py::test_pinned_o1_empty_requirement_list_allows_without_any_result`<br>`tests/test_recovery_gate_findings.py::test_pinned_o1_shortened_requirement_list_skips_the_dropped_prerequisite` |
+| M1 | A store migration through the `PersistenceStore` protocol alone cannot carry replay state: the protocol has no replay export and SQLite keeps only payload digests, so without the caller's original payloads a plain operation is `APPLIED` again on the target and bundle operations record the digest of `None` | night 2026-12-17 T12, `tests/test_schema_migration_conformance.py` | info | open | **M1-A** keep and document that a migration needs the original operation payloads; **M1-B** add a replay export/import of operation digests to the protocol (changes the provider contract) | `OWNER: M1-<A\|B>` | `tests/test_schema_migration_conformance.py::test_pinned_m1_protocol_only_migration_loses_plain_replay_state` |
 
 ## Items without a finding document
 
@@ -114,3 +115,11 @@ The night plan (T5–T10, T22, T24) recorded these. The register is their writte
   would need the graph (or the planning inputs) as a gate argument, so it is a breaking change
   like F1-C. Severity medium is a proposal, matching F1: the fail-open needs a caller that
   forwards a plan it did not compute.
+- **M1.** Found on night 2026-12-17 (T12) while migrating the frozen schema-v1 store
+  (`conformance/persistence-v1/`) into a fresh SQLite file and into the dict reference
+  provider. With the original payloads the migration is byte-stable: the migrated SQLite
+  dump equals `store-v1.sql`, and digests, receipts, plans and replay answers match the
+  manifest on both targets. Without the payloads, checkpoints and verification results still
+  migrate intact, and no `ALLOW` changes, but replay answers are wrong on the target (cf. D2).
+  A wrong payload passed by the caller cannot be detected against the source either, because
+  the protocol cannot read the stored digests. Severity info is a proposal.
