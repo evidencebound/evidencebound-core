@@ -1,0 +1,33 @@
+name: Neutrality run (Cedar)
+on:
+  push:
+    paths:
+      - "neutrality-run/**"
+      - "authority-drift/**"
+      - ".github/workflows/neutrality-run.yml"
+  pull_request:
+    paths:
+      - "neutrality-run/**"
+      - "authority-drift/**"
+      - ".github/workflows/neutrality-run.yml"
+permissions:
+  contents: read
+jobs:
+  cedar:
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: The retained run recomputes byte for byte (verifier only, no Cedar)
+        run: python authority-drift/drift.py verify --run-dir neutrality-run/results/cedar-policy-direct --check
+      - name: Install the pinned engine with hashes, then the test runner
+        run: |
+          python -m pip install --require-hashes -r neutrality-run/requirements.txt
+          python -m pip install "pytest>=8"
+      - name: Re-run against the engine; every decision is Cedar's
+        run: python -m pytest neutrality-run/tests -q

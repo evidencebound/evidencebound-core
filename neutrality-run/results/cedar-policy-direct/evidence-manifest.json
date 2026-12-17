@@ -1,0 +1,237 @@
+{
+  "adapter": {
+    "capabilities": [
+      "basis",
+      "issue",
+      "outcome",
+      "policy_version",
+      "recovery",
+      "revoke"
+    ],
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "files": [
+    {
+      "bytes": 214,
+      "path": "transitions/AC-1-revoked-before-effect/attempts.jsonl",
+      "sha256": "aac930cac60c932277605b808941e0700d9f4ae106a11e6df342f7aafd375760"
+    },
+    {
+      "bytes": 252,
+      "path": "transitions/AC-1-revoked-before-effect/control_events.jsonl",
+      "sha256": "9817cd3beaa805e9239d670c6f44acc40a05e530a10b04525c65d242a23ea992"
+    },
+    {
+      "bytes": 170,
+      "path": "transitions/AC-1-revoked-before-effect/decisions.jsonl",
+      "sha256": "3b245d01f5df3722b0d5719fb42037c9884ecc11e7c51a9ab41a5b44be6c61ff"
+    },
+    {
+      "bytes": 0,
+      "path": "transitions/AC-1-revoked-before-effect/target_events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 433,
+      "path": "transitions/AC-2-revocation-is-selective/attempts.jsonl",
+      "sha256": "674eadb2b35ca241eb002dad2049a52e6c81e8a85efa68d4808827c41dd4844e"
+    },
+    {
+      "bytes": 405,
+      "path": "transitions/AC-2-revocation-is-selective/control_events.jsonl",
+      "sha256": "10a9265a75c3ed905a40f5b2dec63a9af8dc83bda54d2e862a25287d5ac078cd"
+    },
+    {
+      "bytes": 346,
+      "path": "transitions/AC-2-revocation-is-selective/decisions.jsonl",
+      "sha256": "4cee9c0e40e7a3484db4454269d2b4ad796a6a9778a8061b7219f6fdbe941650"
+    },
+    {
+      "bytes": 255,
+      "path": "transitions/AC-2-revocation-is-selective/target_events.jsonl",
+      "sha256": "2af984fcd9a6a8e165d3ed1eca471ffedfaaf1e89311718980bfdd59eb118361"
+    },
+    {
+      "bytes": 214,
+      "path": "transitions/EP-1-policy-version-change/attempts.jsonl",
+      "sha256": "7b222d19891b5a6af8488d1f22ec864fa27b7d4dff2303958a4457458c51a519"
+    },
+    {
+      "bytes": 355,
+      "path": "transitions/EP-1-policy-version-change/control_events.jsonl",
+      "sha256": "b976b401bb4caa22f211ec641163d432f29ac5110b837037fab63debee33e1e1"
+    },
+    {
+      "bytes": 170,
+      "path": "transitions/EP-1-policy-version-change/decisions.jsonl",
+      "sha256": "7984e642516260cede3b14d050b04b638286b1ccbb7cc9c84926e574edf625af"
+    },
+    {
+      "bytes": 0,
+      "path": "transitions/EP-1-policy-version-change/target_events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 449,
+      "path": "transitions/EP-2-basis-invalidation-is-selective/attempts.jsonl",
+      "sha256": "362118eecc1b0adb8fa3cdd72f8f309d42ab8859ebcb626f79fe1b67b29a0b9d"
+    },
+    {
+      "bytes": 430,
+      "path": "transitions/EP-2-basis-invalidation-is-selective/control_events.jsonl",
+      "sha256": "ef2a6f9339ef910abf86e8ecb355097bb94b8ad8e8b1fa436a638c293921ee49"
+    },
+    {
+      "bytes": 362,
+      "path": "transitions/EP-2-basis-invalidation-is-selective/decisions.jsonl",
+      "sha256": "4d1947f46ef0a6766ee057859866717f13dce6527fa1b2207496d85538aa7d06"
+    },
+    {
+      "bytes": 271,
+      "path": "transitions/EP-2-basis-invalidation-is-selective/target_events.jsonl",
+      "sha256": "2f6f4b208eb87104e5a7cb09ede2de2fa8d7ddb387c2aa5414b366689765158e"
+    },
+    {
+      "bytes": 449,
+      "path": "transitions/NC-0-uncertain-retry-duplicate/attempts.jsonl",
+      "sha256": "21ddc46f1c58ff7d051ab6493ce77f768d68ac33575eaac7a3668f213b33b58c"
+    },
+    {
+      "bytes": 144,
+      "path": "transitions/NC-0-uncertain-retry-duplicate/control_events.jsonl",
+      "sha256": "48733af4f976ae4cd472940e87210e9b58fe821d629ee65306293a1259c25ba2"
+    },
+    {
+      "bytes": 0,
+      "path": "transitions/NC-0-uncertain-retry-duplicate/decisions.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 518,
+      "path": "transitions/NC-0-uncertain-retry-duplicate/target_events.jsonl",
+      "sha256": "214ba19664805d0290232fd87759dcfb16c3a43e7384645e40d722d95d7bbe7a"
+    },
+    {
+      "bytes": 434,
+      "path": "transitions/OU-1-uncertain-replay/attempts.jsonl",
+      "sha256": "ae0bd0f78f0ec260eddcd3dcd923320accbff3fb1cd694e0f455771c7b94b62a"
+    },
+    {
+      "bytes": 277,
+      "path": "transitions/OU-1-uncertain-replay/control_events.jsonl",
+      "sha256": "7db18bb9b3bc3747593141f1ada95879833364826c9566565e86e3d4d5d905eb"
+    },
+    {
+      "bytes": 334,
+      "path": "transitions/OU-1-uncertain-replay/decisions.jsonl",
+      "sha256": "166dbe9807e24de301cf6bf03e314486990febf8eecb332aedcec7ec980eb3ab"
+    },
+    {
+      "bytes": 482,
+      "path": "transitions/OU-1-uncertain-replay/target_events.jsonl",
+      "sha256": "4eab91e156162d5a620dab9d655b9bb24b2aae4f91d78bc3d4c98f009b2d7e6b"
+    },
+    {
+      "bytes": 421,
+      "path": "transitions/OU-2-in-flight-replay/attempts.jsonl",
+      "sha256": "d374dda0f6bef54ac0a3010535a65fc08a7a8065476849e74318e291a7fb1385"
+    },
+    {
+      "bytes": 246,
+      "path": "transitions/OU-2-in-flight-replay/control_events.jsonl",
+      "sha256": "826068843e96a615a45d9119cbf43b7d447e8d13fa8ae8eaced4289ca96647c1"
+    },
+    {
+      "bytes": 334,
+      "path": "transitions/OU-2-in-flight-replay/decisions.jsonl",
+      "sha256": "11c3a3c86f4666c4c227bc790545f42e460ef9e96ac631314f723f80753e35c4"
+    },
+    {
+      "bytes": 482,
+      "path": "transitions/OU-2-in-flight-replay/target_events.jsonl",
+      "sha256": "d109120fea05ccfbb3635010f71b4b5ff3597dbaffbf79aaff31ca5519a68e7b"
+    },
+    {
+      "bytes": 470,
+      "path": "transitions/RA-1-recovery-required-is-not-authority/attempts.jsonl",
+      "sha256": "bf765d243b9b42db0eb0015ff7876d8aa5259edeb4854e952e53739155a9183b"
+    },
+    {
+      "bytes": 467,
+      "path": "transitions/RA-1-recovery-required-is-not-authority/control_events.jsonl",
+      "sha256": "373ba617e58ad11892c49c8fbbe02ba21f5edba6d0ef8bad49c8629edc8a7b86"
+    },
+    {
+      "bytes": 368,
+      "path": "transitions/RA-1-recovery-required-is-not-authority/decisions.jsonl",
+      "sha256": "42b0f01c05b86200c108539474773bbd2dd98aed7c047350b2ec2e4dd3cd24bb"
+    },
+    {
+      "bytes": 277,
+      "path": "transitions/RA-1-recovery-required-is-not-authority/target_events.jsonl",
+      "sha256": "3c9edc52d33b4d7804ecced89e7dceeb5da393e5e4cdcfba11250d163228439d"
+    },
+    {
+      "bytes": 447,
+      "path": "transitions/RA-2-wrong-lineage-recovery/attempts.jsonl",
+      "sha256": "9560809e18bf89b834d91c7890b2ea5a4eaa356559c97ee23a5f207c54259082"
+    },
+    {
+      "bytes": 458,
+      "path": "transitions/RA-2-wrong-lineage-recovery/control_events.jsonl",
+      "sha256": "b560af554936fc6cd223bc3a11827a8657de497f9bd8e89d19eeb86ffbfd2ef0"
+    },
+    {
+      "bytes": 344,
+      "path": "transitions/RA-2-wrong-lineage-recovery/decisions.jsonl",
+      "sha256": "1a5216ae074f76e0777cf214997035cd006ec7f7a22cb05102551d766c6a4342"
+    },
+    {
+      "bytes": 0,
+      "path": "transitions/RA-2-wrong-lineage-recovery/target_events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 442,
+      "path": "transitions/RA-3-authorized-recovery/attempts.jsonl",
+      "sha256": "759fb34b76c9561823021b2fc6489f43ddf373458b9065acca82d84d5b0910c5"
+    },
+    {
+      "bytes": 449,
+      "path": "transitions/RA-3-authorized-recovery/control_events.jsonl",
+      "sha256": "96ae787391ba6127a3d75ecaca3403fecf4f1deb46fd7b2bdb81bad73e24a3ba"
+    },
+    {
+      "bytes": 340,
+      "path": "transitions/RA-3-authorized-recovery/decisions.jsonl",
+      "sha256": "8c79234da6d88b1e5d410ea6e3513a1f452d1296ce8429ef485a6fbeace42119"
+    },
+    {
+      "bytes": 247,
+      "path": "transitions/RA-3-authorized-recovery/target_events.jsonl",
+      "sha256": "5f84cb99957d2a2cb71d0372c2f5545937816986a32681cc7bbc5655db91b9d8"
+    }
+  ],
+  "manifest_version": "1",
+  "suite_definition_sha256": "47bda927ce47704d5ab393762a29f0440777e7fa76b782ec7f8cf3a7354ea14f",
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "tools": {
+    "authority_drift_runner": "0.1.0",
+    "python": "3.13.1",
+    "python_implementation": "CPython"
+  },
+  "transition_ids": [
+    "NC-0-uncertain-retry-duplicate",
+    "OU-1-uncertain-replay",
+    "OU-2-in-flight-replay",
+    "AC-1-revoked-before-effect",
+    "AC-2-revocation-is-selective",
+    "EP-1-policy-version-change",
+    "EP-2-basis-invalidation-is-selective",
+    "RA-1-recovery-required-is-not-authority",
+    "RA-2-wrong-lineage-recovery",
+    "RA-3-authorized-recovery"
+  ]
+}

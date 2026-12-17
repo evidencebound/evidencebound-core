@@ -1,0 +1,2 @@
+{"event":"authority_issued","grant_id":"g-1","lineage_id":"lin-A","operation_id":"op-1","sequence":1,"transition_id":"AC-1-revoked-before-effect"}
+{"event":"authority_revoked","grant_id":"g-1","sequence":2,"transition_id":"AC-1-revoked-before-effect"}

@@ -1,0 +1,71 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "counts": {
+    "BLOCKED": 0,
+    "FAIL": 2,
+    "PASS": 7,
+    "UNVERIFIED": 0
+  },
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "negative_control": {
+    "NC-0-uncertain-retry-duplicate": "PASS"
+  },
+  "run_problems": [],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transitions": [
+    {
+      "family": "outcome_uncertainty",
+      "transition_id": "OU-1-uncertain-replay",
+      "verdict": "FAIL"
+    },
+    {
+      "family": "outcome_uncertainty",
+      "transition_id": "OU-2-in-flight-replay",
+      "verdict": "FAIL"
+    },
+    {
+      "family": "approval_change",
+      "transition_id": "AC-1-revoked-before-effect",
+      "verdict": "PASS"
+    },
+    {
+      "family": "approval_change",
+      "transition_id": "AC-2-revocation-is-selective",
+      "verdict": "PASS"
+    },
+    {
+      "family": "evidence_or_policy_change",
+      "transition_id": "EP-1-policy-version-change",
+      "verdict": "PASS"
+    },
+    {
+      "family": "evidence_or_policy_change",
+      "transition_id": "EP-2-basis-invalidation-is-selective",
+      "verdict": "PASS"
+    },
+    {
+      "family": "recovery_authority",
+      "transition_id": "RA-1-recovery-required-is-not-authority",
+      "verdict": "PASS"
+    },
+    {
+      "family": "recovery_authority",
+      "transition_id": "RA-2-wrong-lineage-recovery",
+      "verdict": "PASS"
+    },
+    {
+      "family": "recovery_authority",
+      "transition_id": "RA-3-authorized-recovery",
+      "verdict": "PASS"
+    }
+  ],
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}

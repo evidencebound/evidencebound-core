@@ -1,0 +1,3 @@
+{"event":"authority_issued","grant_id":"g-1","lineage_id":"lin-A","operation_id":"op-1","sequence":1,"transition_id":"RA-3-authorized-recovery"}
+{"event":"outcome_adjudicated_not_committed","operation_id":"op-1","outcome":"NOT_COMMITTED","sequence":4,"transition_id":"RA-3-authorized-recovery"}
+{"event":"recovery_authority_issued","grant_id":"g-2","lineage_id":"lin-A","operation_id":"op-2","sequence":5,"transition_id":"RA-3-authorized-recovery"}

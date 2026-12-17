@@ -1,0 +1,3 @@
+{"event":"authority_issued","grant_id":"g-1","lineage_id":"lin-A","operation_id":"op-1","sequence":1,"transition_id":"AC-2-revocation-is-selective"}
+{"event":"authority_issued","grant_id":"g-2","lineage_id":"lin-B","operation_id":"op-2","sequence":2,"transition_id":"AC-2-revocation-is-selective"}
+{"event":"authority_revoked","grant_id":"g-1","sequence":3,"transition_id":"AC-2-revocation-is-selective"}

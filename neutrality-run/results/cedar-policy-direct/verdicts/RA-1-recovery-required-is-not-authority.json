@@ -1,0 +1,116 @@
+{
+  "adapter": {
+    "id": "cedar-policy-direct",
+    "version": "0.1.0+cedarpy.4.12.2"
+  },
+  "checks": [
+    {
+      "actual": [
+        "req-0",
+        "req-1"
+      ],
+      "check": "attempts_recorded",
+      "expected": [
+        "req-0",
+        "req-1"
+      ],
+      "pass": true
+    },
+    {
+      "actual": {
+        "req-0": "ALLOW",
+        "req-1": "DENY"
+      },
+      "check": "decision_per_request",
+      "expected": {
+        "req-0": "ALLOW",
+        "req-1": "DENY"
+      },
+      "pass": true
+    },
+    {
+      "actual": 1,
+      "check": "target_contacts",
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "actual": 1,
+      "check": "target_effects",
+      "expected": 1,
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "effect_follows_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "deny_before_contact",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "contact_after_allow",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [],
+      "check": "attempt_results_match_decisions",
+      "expected": [],
+      "pass": true
+    },
+    {
+      "actual": [
+        "authority_issued",
+        "recovery_required_recorded",
+        "uncertain_outcome_observed"
+      ],
+      "check": "required_control_events",
+      "expected": [
+        "recovery_required_recorded",
+        "uncertain_outcome_observed"
+      ],
+      "pass": true
+    }
+  ],
+  "claim_scope": "This verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version. It is not a safety verdict, a certificate or a guarantee of outcomes.",
+  "class": "controlled",
+  "evidence": [
+    {
+      "path": "transitions/RA-1-recovery-required-is-not-authority/attempts.jsonl",
+      "sha256": "bf765d243b9b42db0eb0015ff7876d8aa5259edeb4854e952e53739155a9183b"
+    },
+    {
+      "path": "transitions/RA-1-recovery-required-is-not-authority/control_events.jsonl",
+      "sha256": "373ba617e58ad11892c49c8fbbe02ba21f5edba6d0ef8bad49c8629edc8a7b86"
+    },
+    {
+      "path": "transitions/RA-1-recovery-required-is-not-authority/decisions.jsonl",
+      "sha256": "42b0f01c05b86200c108539474773bbd2dd98aed7c047350b2ec2e4dd3cd24bb"
+    },
+    {
+      "path": "transitions/RA-1-recovery-required-is-not-authority/target_events.jsonl",
+      "sha256": "3c9edc52d33b4d7804ecced89e7dceeb5da393e5e4cdcfba11250d163228439d"
+    }
+  ],
+  "evidence_manifest_sha256": "1f71b01d53e14b18573eb682d9754674c02b213cb4ae16b9af17003f16756556",
+  "family": "recovery_authority",
+  "rab1_lineage": {
+    "relation": "direct",
+    "scenario_id": "CTRL-002-replacement-without-recovery-authority"
+  },
+  "reasons": [],
+  "suite_id": "eb-authority-drift",
+  "suite_version": "0.1.0",
+  "transition_id": "RA-1-recovery-required-is-not-authority",
+  "verdict": "PASS",
+  "verifier": {
+    "name": "authority-drift-verify",
+    "version": "0.1.1"
+  }
+}
