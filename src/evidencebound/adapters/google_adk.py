@@ -56,6 +56,16 @@ class AdkCallbackAdapter:
     last_verification: VerificationResult | None = None
 
     def after_agent(self, callback_context: Any) -> None:
+        state = getattr(callback_context, "state", None)
+        # Finding A1 (OWNER A1-A): clear the previous turn's result before any
+        # factory runs, so a turn that fails cannot leave an earlier ALLOW open.
+        # A state that rejects the deletion is left alone; the write below then
+        # raises as before (finding A2).
+        if state is not None:
+            try:
+                del state[self.state_key]
+            except (KeyError, TypeError, AttributeError):
+                pass
         evidence = self.evidence_factory(callback_context)
         output = self.output_factory(callback_context)
         checkpoint = self.evidencebound.checkpoint(
@@ -65,7 +75,6 @@ class AdkCallbackAdapter:
         )
         result = self.evidencebound.verify(checkpoint)
         self.last_verification = result
-        state = getattr(callback_context, "state", None)
         if state is not None:
             state[self.state_key] = result.to_dict()
         return None

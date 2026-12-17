@@ -23,7 +23,8 @@ so no task adds CI jobs.
 
 ### Subtasks (ranked; one per session, each <= 60 min)
 
-- [ ] T1 - A1-A: `AdkCallbackAdapter.after_agent` clears the gate state key at the start of every turn
+- [x] T1 - A1-A (EXECUTE 06:32): key cleared at start of `after_agent`; `pytest -q tests/test_adapter_faults.py -k a1` red (6 failed) before the fix; after it all 5 gates green (`pytest -q` 100%, ruff `All checks passed!`, mypy `Success`, `GOLDEN_ACCEPTANCE_PASS`, IP boundary PASS). Stale-BLOCK and A3 pins updated to the new state (key cleared, gate closed). Open: the early-stop pin is unchanged; A1-A cannot cover a callback that never runs (needs A1-B), so it is left for an owner decision. Finding doc status line not yet updated.
+- T1 - A1-A: `AdkCallbackAdapter.after_agent` clears the gate state key at the start of every turn
   - files: `src/evidencebound/adapters/google_adk.py`, `tests/test_adapter_faults.py` (flip `test_finding_a1_stale_allow_survives_a_failed_later_turn` and `test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state` into regression tests asserting the gate stays closed; rename only if the register is updated in the same commit), `docs/findings/README.md` (A1 row -> `fixed (night 2026-12-17, commit <sha>)`), `docs/findings/2026-12-16-adk-adapter-state.md`, `CHANGELOG.md` `Unreleased`
   - acceptance: failing test first (`.venv/Scripts/python -m pytest -q tests/test_adapter_faults.py -k a1` red before the code change), then green; `.venv/Scripts/python -m pytest -q tests/test_findings_register.py` green; all 5 gates green
   - serves: #82 OWNER A1-A; invariant 12 (adapter lifecycle must not create an implicit `ALLOW`)

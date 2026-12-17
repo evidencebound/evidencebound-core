@@ -240,29 +240,32 @@ def test_failure_before_write_keeps_gate_closed_when_no_prior_allow(path, prior)
     adapter, error = _failing_adapter(path)
     state: dict[str, Any] = {}
     _prime_ok(adapter, state, prior)
-    before_state = dict(state)
     before_last = adapter.last_verification
     with pytest.raises(error):
         adapter.after_agent(_failing_turn(adapter, state))
-    assert state == before_state
+    # A1-A: the key is cleared before any factory runs, so a failed turn leaves none.
+    assert state == {}
     assert adapter.last_verification is before_last
     assert not adk_consequential_action_allowed(state)
 
 
 @pytest.mark.parametrize("path", FAILURE_PATHS)
 def test_finding_a1_stale_allow_survives_a_failed_later_turn(path):
-    """A1 (pinned): the exception propagates, but the earlier ALLOW stays in state."""
+    """A1 (fixed, OWNER A1-A): a failed later turn closes the gate an earlier ALLOW opened.
+
+    ``after_agent`` clears the state key before calling any factory, so the
+    exception still propagates but the earlier ALLOW is gone.
+    """
     adapter, error = _failing_adapter(path)
-    state: dict[str, Any] = {}
+    state: dict[str, Any] = {"unrelated": 1}
     _prime_ok(adapter, state, "ALLOW")
-    before_state = dict(state)
     before_last = adapter.last_verification
     with pytest.raises(error):
         adapter.after_agent(_failing_turn(adapter, state))
-    assert state == before_state
+    assert KEY not in state
+    assert state == {"unrelated": 1}
     assert adapter.last_verification is before_last
-    # Fail-open path: the gate still answers for the *earlier* turn.
-    assert adk_consequential_action_allowed(state)
+    assert not adk_consequential_action_allowed(state)
 
 
 def test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state():
@@ -393,12 +396,12 @@ def test_finding_a3_identical_repeat_raises_and_keeps_previous_result(prior):
     evidence = _good_evidence("same") if prior == "ALLOW" else _blocking_evidence("same")
     adapter.after_agent(_context(state, evidence=evidence, output={"same": True}))
     first = adapter.last_verification
-    snapshot = dict(state)
     with pytest.raises(ValueError, match="duplicate checkpoint id"):
         adapter.after_agent(_context(state, evidence=evidence, output={"same": True}))
     assert adapter.last_verification is first
-    assert state == snapshot
-    assert adk_consequential_action_allowed(state) is (prior == "ALLOW")
+    # Since A1-A the failed repeat clears the previous result: the gate is closed.
+    assert KEY not in state
+    assert not adk_consequential_action_allowed(state)
 
 
 def test_repeat_with_changed_output_is_a_new_checkpoint_and_replaces_state():
