@@ -4,6 +4,9 @@ All notable changes are documented here. The project follows Semantic Versioning
 
 ## [Unreleased]
 
+### Added
+- `conformance/EBCJ-1/check_vectors.mjs`: a second, non-Python EBCJ-1 runtime. It is a Node.js checker that uses only Node built-in modules (no npm packages, no `JSON.parse`) and checks the same corpus files as `check_vectors.py`. It has its own strict JSON parser with BigInt integers and duplicate-key rejection, and it orders keys by code point, not UTF-16. `tests/test_conformance_second_runtime.py` guards its imports and checks that it passes the corpus. It also checks that the checker catches corrupted copies (rounded big integers, UTF-16 key order, escaped U+2028, surrogate-pair escapes, duplicate keys) and agrees with the production implementation on generated values. These tests are skipped when no `node` is on `PATH`. The package itself has no new dependency.
+
 ### Changed (breaking)
 - `action_after_recovery` now requires a keyword argument `checkpoints: Mapping[str, Checkpoint]` and checks the receipt binding of every required re-verification result with `verify_verification_receipt(result, checkpoints[id])`. It returns `BLOCK` when a required result or checkpoint is missing, either carries another ID, the result is not `ALLOW`, or its receipt is not bound to that checkpoint. Before, a hand-built or unbound `ALLOW` result with a matching ID opened the gate (finding F1, owner decision F1-C).
   - Migration: pass the checkpoints the results were produced for, e.g. `action_after_recovery(cid, plan, reverified=results, checkpoints={c.checkpoint_id: c for c in rebuilt})`. After a step is recomputed under the same ID, pass the rebuilt checkpoint, not the one in the graph the plan was computed from; results for rebuilt checkpoints are not bound to the planning graph. Calls without `checkpoints=` now raise `TypeError`.

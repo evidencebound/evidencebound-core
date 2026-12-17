@@ -55,6 +55,23 @@ EBCJ1_VECTORS_PASS
 
 A runtime in another language can port it directly. The test suite runs it from outside the repository, checks that it catches corrupted corpus copies, and checks on generated values that it agrees with the production implementation.
 
+## Second runtime (Node.js)
+
+`check_vectors.mjs` is the same checker for Node.js. It uses only Node built-in modules (`node:crypto`, `node:fs`, `node:path`, `node:url`), no npm packages, no Python and no `JSON.parse`. It checks the same files with the same rules and prints the same result:
+
+```text
+node conformance/EBCJ-1/check_vectors.mjs
+EBCJ1_VECTORS_PASS
+```
+
+It avoids three JavaScript defaults that break EBCJ-1:
+
+- `JSON.parse` rounds integers beyond 2^53 and keeps the last of two duplicate keys. The checker has its own strict parser, which reads integers as `BigInt` and rejects duplicate keys.
+- `Array.prototype.sort()` orders strings by UTF-16 code unit. The checker sorts keys by code point.
+- JavaScript strings can hold lone surrogates. The checker rejects them before UTF-8 encoding instead of replacing them with U+FFFD.
+
+`tests/test_conformance_second_runtime.py` checks that the file imports only those built-ins. It runs the checker from outside the repository and checks that it catches corrupted corpus copies (a rounded 2^53+1, UTF-16 key order, an escaped U+2028, an escaped surrogate pair, a duplicate key resolved to the last value). It also checks that the checker accepts a corpus generated from the production implementation on random values, including integers beyond 2^53 and keys whose code-point and UTF-16 orders differ. The tests that run Node are skipped when no `node` executable is on `PATH`.
+
 ## Python-specific invalid cases
 
 `invalid-python.json` documents values that cannot be represented directly as JSON fixtures but must fail the Python implementation, including floats, bytes, nested floats, and mappings with non-string keys. The test suite maps each case ID to an actual Python value and checks for `CanonicalizationError`.
