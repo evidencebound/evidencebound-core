@@ -1,9 +1,9 @@
 # Finding 2026-12-16: recovery gate trusts unbound results and non-transitive reuse
 
-- Status: **open — awaiting owner decision** (control issue #80, night task T4)
+- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **open** (owner decision F2-B, not yet implemented). Recorded in control issue #80, night task T4
 - Scope: `src/evidencebound/recovery.py` (`plan_recovery`, `action_after_recovery`), SPEC §7
 - Pinned by: `tests/test_recovery_gate_findings.py`
-- Trust semantics: **unchanged**. This record only describes and pins current behaviour.
+- Trust semantics: changed for F1 only (F1-C, see below); the F2 text describes and pins current behaviour.
 
 Both observations are consistent with the current SPEC §7 text and with the independent
 reference model in `tests/model/recovery_model.py` (T3). They are therefore not
@@ -16,8 +16,10 @@ reusable state or successfully re-verified prerequisites") suggests.
 **Owner decision F1-C (#82), code change night 2026-12-17 (T2).** `action_after_recovery` now
 takes a mandatory keyword `checkpoints: Mapping[str, Checkpoint]` (the rebuilt checkpoints) and
 blocks unless every required result passes `verify_verification_receipt(result,
-checkpoints[id])`. The rows marked **`ALLOW`** below now give `BLOCK`. CHANGELOG, SPEC §7 and
-coverage-doc updates are task T3; the register row stays `open` until then. Not decided: whether
+checkpoints[id])`. The rows marked **`ALLOW`** below now give `BLOCK`. F1 is **fixed**
+(commit e92ba6c): the breaking change and migration note are in `CHANGELOG.md` `Unreleased`,
+SPEC §7 and `docs/INTEGRATION.md` describe the binding check, and invariant 7 in
+`docs/SECURITY_INVARIANT_COVERAGE.md` is `covered` (night 2026-12-17, T3). Not decided: whether
 the gate should also require `integrity is VERIFIED`.
 
 **Proposed severity:** medium (owner to confirm).

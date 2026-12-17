@@ -209,8 +209,13 @@ def test_known_gaps_named_in_the_plan_are_stated() -> None:
     # The map must not mark these invariants plainly covered while the pinned gaps stay open.
     _, rows = coverage()
     gaps = {row[0]: set(register_ids(row[3])) for row in rows}
+    related = {row[0]: set(register_ids(row[4])) for row in rows}
     assert "A1" in gaps["12"]
-    assert "F1" in gaps["7"]
+    # F1 was fixed by owner decision F1-C (night 2026-12-17): invariant 7 must still cite it,
+    # now as related, and must not list it as an open gap.
+    assert "F1" not in gaps["7"]
+    assert "F1" in related["7"]
+    assert register_statuses()["F1"] == "fixed"
     assert "F2" in gaps["6"]
 
 

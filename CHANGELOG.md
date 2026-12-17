@@ -4,6 +4,10 @@ All notable changes are documented here. The project follows Semantic Versioning
 
 ## [Unreleased]
 
+### Changed (breaking)
+- `action_after_recovery` now requires a keyword argument `checkpoints: Mapping[str, Checkpoint]` and checks the receipt binding of every required re-verification result with `verify_verification_receipt(result, checkpoints[id])`. It returns `BLOCK` when a required result or checkpoint is missing, either carries another ID, the result is not `ALLOW`, or its receipt is not bound to that checkpoint. Before, a hand-built or unbound `ALLOW` result with a matching ID opened the gate (finding F1, owner decision F1-C).
+  - Migration: pass the checkpoints the results were produced for, e.g. `action_after_recovery(cid, plan, reverified=results, checkpoints={c.checkpoint_id: c for c in rebuilt})`. After a step is recomputed under the same ID, pass the rebuilt checkpoint, not the one in the graph the plan was computed from; results for rebuilt checkpoints are not bound to the planning graph. Calls without `checkpoints=` now raise `TypeError`.
+
 ### Fixed
 - `AdkCallbackAdapter.after_agent` now removes `state[state_key]` before it calls any factory, so a later turn that raises can no longer leave an earlier `ALLOW` opening `adk_consequential_action_allowed` (finding A1, owner decision A1-A). Callers that read the key mid-turn now see it absent. A turn whose callback never runs (early stop) is not covered by this change.
 - `verify_checkpoint` now returns `BLOCK` for a checkpoint with no evidence even when its policy has `require_provenance=False`, as SPEC §4 requires. Before, it returned `ALLOW`, or `REVIEW_REQUIRED` when only new current evidence was supplied (`docs/findings/2026-12-16-verification-input-types.md`, V0).
