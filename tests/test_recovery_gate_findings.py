@@ -10,10 +10,11 @@ F1  Fixed by owner decision F1-C (#82): ``action_after_recovery`` takes a
     mandatory ``checkpoints`` mapping (the rebuilt checkpoints) and requires every
     required re-verification result to pass ``verify_verification_receipt``
     against it. The F1 tests below are regression tests for that gate.
-F2  ``plan_recovery`` can mark a checkpoint ``reusable`` (gate: ALLOW, not
-    blocked) while an ancestor on its dependency path is in
-    ``requires_verification``, including an ancestor whose own verification
-    result is ``BLOCK``.
+F2  Fixed by owner decision F2-B (#82): reuse is transitive. A checkpoint is
+    ``reusable`` only if it and every ancestor are; otherwise it goes to
+    ``requires_verification`` (reason ``ancestor_not_reusable:<ids>`` when its
+    own result is a bound ALLOW) and gets path requirements. The F2 tests below
+    are regression tests for that rule.
 """
 from __future__ import annotations
 
@@ -242,8 +243,8 @@ def test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoin
         ("unbound", "verification_binding_invalid"),
     ],
 )
-def test_f2_pinned_reusable_descendant_of_non_reusable_ancestor(ancestor_state, expected_reason):
-    """PINNED: ``report`` is reusable and its gate opens although ``source`` is not reusable."""
+def test_f2_descendant_of_non_reusable_ancestor_is_not_reusable(ancestor_state, expected_reason):
+    """F2-B: ``report`` has its own bound ALLOW, but ``source`` is not reusable, so nor is it."""
     graph = DependencyGraph([cp("source"), cp("report", ("source",))])
     verification = {"report": verify_checkpoint(graph.get("report"))}
     if ancestor_state == "block":
@@ -257,23 +258,66 @@ def test_f2_pinned_reusable_descendant_of_non_reusable_ancestor(ancestor_state, 
 
     plan = plan_recovery(graph, {}, verification=verification, consequential={"report"})
 
-    assert plan.requires_verification == ("source",)
+    assert plan.requires_verification == ("source", "report")
     assert plan.reasons["source"] == expected_reason
-    assert plan.reusable == ("report",)
-    assert plan.blocked == ()
-    assert "report" not in plan.reverification_requirements
+    assert plan.reasons["report"] == "ancestor_not_reusable:source"
+    assert plan.reusable == ()
+    assert plan.recompute == ()
+    assert plan.blocked == ("report",)
+    assert plan.reverification_requirements["report"] == ("source", "report")
+    checkpoints = _checkpoints(graph)
     assert (
-        action_after_recovery("report", plan, reverified={}, checkpoints={})
+        action_after_recovery("report", plan, reverified={}, checkpoints=checkpoints)
+        is ActionDecision.BLOCK
+    )
+    # The report's own ALLOW is not enough: the ancestor must be re-verified too.
+    own_only = {"report": verification["report"]}
+    assert (
+        action_after_recovery("report", plan, reverified=own_only, checkpoints=checkpoints)
+        is ActionDecision.BLOCK
+    )
+    both = {node: verify_checkpoint(graph.get(node)) for node in ("source", "report")}
+    assert (
+        action_after_recovery("report", plan, reverified=both, checkpoints=checkpoints)
+        is ActionDecision.ALLOW
+    )
+
+
+def test_f2_reuse_is_transitive_over_a_longer_path():
+    """F2-B: a non-reusable root makes every unaffected descendant non-reusable."""
+    graph = DependencyGraph(
+        [cp("source"), cp("analysis", ("source",)), cp("decision", ("analysis",)), cp("free")]
+    )
+    verification = {node: verify_checkpoint(graph.get(node)) for node in graph.topological_order()}
+    verification["source"] = verify_checkpoint(graph.get("source"), current_evidence={})
+    plan = plan_recovery(graph, {}, verification=verification, consequential={"decision", "free"})
+    assert plan.reusable == ("free",)
+    assert plan.requires_verification == ("source", "analysis", "decision")
+    assert plan.reasons["analysis"] == "ancestor_not_reusable:source"
+    assert plan.reasons["decision"] == "ancestor_not_reusable:analysis,source"
+    assert plan.blocked == ("decision",)
+    assert plan.reverification_requirements["decision"] == ("source", "analysis", "decision")
+    checkpoints = _checkpoints(graph)
+    assert (
+        action_after_recovery("free", plan, reverified={}, checkpoints=checkpoints)
         is ActionDecision.ALLOW
     )
     assert (
-        action_after_recovery("source", plan, reverified={}, checkpoints={})
+        action_after_recovery("decision", plan, reverified={}, checkpoints=checkpoints)
         is ActionDecision.BLOCK
     )
 
 
-def test_f2_pinned_also_holds_next_to_an_unrelated_invalidation():
-    """PINNED: an invalidation elsewhere does not change F2 for an unaffected branch."""
+def test_f2_own_reason_wins_over_ancestor_reason():
+    """F2-B: a node that fails on its own keeps its own reason, not ``ancestor_not_reusable``."""
+    graph = DependencyGraph([cp("source"), cp("report", ("source",))])
+    plan = plan_recovery(graph, {}, verification={}, consequential={"report"})
+    assert plan.requires_verification == ("source", "report")
+    assert plan.reasons == {"source": "verification_missing", "report": "verification_missing"}
+
+
+def test_f2_also_holds_next_to_an_unrelated_invalidation():
+    """F2-B: an invalidation elsewhere does not hide a non-reusable ancestor."""
     graph = DependencyGraph(
         [cp("source"), cp("report", ("source",)), cp("other"), cp("other_child", ("other",))]
     )
@@ -290,12 +334,13 @@ def test_f2_pinned_also_holds_next_to_an_unrelated_invalidation():
         consequential={"report", "other_child"},
     )
     assert plan.recompute == ("other", "other_child")
-    assert plan.requires_verification == ("source",)
-    assert plan.reusable == ("report",)
-    assert plan.blocked == ("other_child",)
+    assert plan.requires_verification == ("source", "report")
+    assert plan.reasons["report"] == "ancestor_not_reusable:source"
+    assert plan.reusable == ()
+    assert set(plan.blocked) == {"report", "other_child"}
     assert (
-        action_after_recovery("report", plan, reverified={}, checkpoints={})
-        is ActionDecision.ALLOW
+        action_after_recovery("report", plan, reverified={}, checkpoints=_checkpoints(graph))
+        is ActionDecision.BLOCK
     )
 
 

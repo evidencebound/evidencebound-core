@@ -139,10 +139,18 @@ def test_concrete_results_have_the_modelled_shape() -> None:
     assert results[VState.ALLOW_WRONG_ID].checkpoint_id != "b"
     assert results[VState.REVIEW].action is ActionDecision.REVIEW_REQUIRED
     assert results[VState.BLOCK].action is ActionDecision.BLOCK
-    # Only ALLOW_BOUND yields reusable when unaffected.
+    # Only ALLOW_BOUND yields reusable when unaffected (with a reusable parent, F2-B).
+    for state in PLAN_STATES:
+        plan = plan_recovery(
+            dep_graph,
+            {},
+            verification=_concrete(graph, {"a": VState.ALLOW_BOUND, "b": state}),
+        )
+        assert ("b" in plan.reusable) is (state is VState.ALLOW_BOUND)
+    # F2-B: with the parent absent, b is never reusable.
     for state in PLAN_STATES:
         plan = plan_recovery(dep_graph, {}, verification=_concrete(graph, {"b": state}))
-        assert ("b" in plan.reusable) is (state is VState.ALLOW_BOUND)
+        assert "b" not in plan.reusable
 
 
 def test_model_order_matches_implementation_on_all_small_dags() -> None:

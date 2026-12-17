@@ -98,8 +98,8 @@ Topological order and traversal-derived recovery sets are deterministic for the 
 Recovery planning is pure with respect to supplied graph, invalidations and verification results.
 
 - `recompute` contains checkpoints in the exact invalidation blast radius.
-- `reusable` contains only unaffected checkpoints with a supplied `ALLOW` verification result whose verification receipt is bound to the exact checkpoint payload currently present in the graph.
-- `requires_verification` contains unaffected checkpoints that cannot yet be safely classified as reusable.
+- `reusable` contains only unaffected checkpoints with a supplied `ALLOW` verification result whose verification receipt is bound to the exact checkpoint payload currently present in the graph, and whose ancestors are all reusable. Reuse is transitive: a checkpoint with a non-reusable ancestor is not reusable, even when its own result is a bound `ALLOW`.
+- `requires_verification` contains unaffected checkpoints that cannot yet be safely classified as reusable. A checkpoint that is here only because of a non-reusable ancestor has the reason `ancestor_not_reusable:` followed by the sorted, comma-separated IDs of its non-reusable ancestors.
 - `blocked` contains consequential actions that may not proceed under the current plan.
 
 For a non-reusable checkpoint, `reverification_requirements` contains only the non-reusable ancestors on its dependency path plus itself. This prevents an invalidation in an unrelated branch from becoming a false prerequisite.

@@ -216,7 +216,11 @@ def test_known_gaps_named_in_the_plan_are_stated() -> None:
     assert "F1" not in gaps["7"]
     assert "F1" in related["7"]
     assert register_statuses()["F1"] == "fixed"
-    assert "F2" in gaps["6"]
+    # F2 was fixed by owner decision F2-B (night 2026-12-17): invariant 6 must still cite it,
+    # now as related, and must not list it as an open gap.
+    assert "F2" not in gaps["6"]
+    assert "F2" in related["6"]
+    assert register_statuses()["F2"] == "fixed"
 
 
 def test_every_repository_path_in_the_scope_document_exists() -> None:

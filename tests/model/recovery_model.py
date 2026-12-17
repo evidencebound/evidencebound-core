@@ -14,7 +14,10 @@ Modelled rules:
   smallest such node first.
 * SPEC 7: ``recompute`` is the blast radius. ``reusable`` is the unaffected nodes
   whose supplied result is an ``ALLOW`` bound to the exact checkpoint now in the
-  graph. ``requires_verification`` is every other unaffected node. ``blocked`` is
+  graph, and whose ancestors all meet the same condition (owner decision F2-B,
+  #82: reuse is transitive). ``requires_verification`` is every other unaffected
+  node; one that fails only through an ancestor gets the reason
+  ``ancestor_not_reusable:<sorted non-reusable ancestors>``. ``blocked`` is
   every consequential node that is not reusable. For a non-reusable node, the
   reverification requirement is the non-reusable members of its ancestors plus
   itself.
@@ -113,7 +116,11 @@ def model_plan(
     for root in roots:
         affected |= reachable_from(graph, root)
     unaffected = set(graph) - affected
-    reusable = {n for n in unaffected if verification.get(n, VState.ABSENT) is VState.ALLOW_BOUND}
+    locally_ok = {
+        n for n in unaffected if verification.get(n, VState.ABSENT) is VState.ALLOW_BOUND
+    }
+    # F2-B: reusable only if the node and every ancestor are locally reusable.
+    reusable = {n for n in locally_ok if ancestors_of(graph, n) <= locally_ok}
     requires = unaffected - reusable
     non_reusable = affected | requires
 
@@ -125,7 +132,11 @@ def model_plan(
             hit = sorted(r for r in roots if node in reachable_from(graph, r))
             reasons[node] = "depends_on_invalidated:" + ",".join(hit)
     for node in requires:
-        reasons[node] = _REASON[verification.get(node, VState.ABSENT)]
+        if node in locally_ok:
+            bad = sorted(ancestors_of(graph, node) - reusable)
+            reasons[node] = "ancestor_not_reusable:" + ",".join(bad)
+        else:
+            reasons[node] = _REASON[verification.get(node, VState.ABSENT)]
 
     requirements = {
         node: _in_order(graph, (ancestors_of(graph, node) | {node}) & non_reusable)

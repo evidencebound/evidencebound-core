@@ -1,9 +1,9 @@
 # Finding 2026-12-16: recovery gate trusts unbound results and non-transitive reuse
 
-- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **open** (owner decision F2-B, not yet implemented). Recorded in control issue #80, night task T4
+- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **fixed** (owner decision F2-B, night 2026-12-17, T4). Recorded in control issue #80, night task T4
 - Scope: `src/evidencebound/recovery.py` (`plan_recovery`, `action_after_recovery`), SPEC §7
 - Pinned by: `tests/test_recovery_gate_findings.py`
-- Trust semantics: changed for F1 only (F1-C, see below); the F2 text describes and pins current behaviour.
+- Trust semantics: changed for F1 (F1-C) and F2 (F2-B), see below. The Behaviour and Reproduction sections describe the behaviour before each fix.
 
 Both observations are consistent with the current SPEC §7 text and with the independent
 reference model in `tests/model/recovery_model.py` (T3). They are therefore not
@@ -83,6 +83,20 @@ For F1-B and F1-C the owner should also decide whether the gate should require
 `integrity is VERIFIED` in addition to `action is ALLOW`.
 
 ## F2 — a reusable checkpoint can depend on a non-reusable ancestor
+
+**Owner decision F2-B (#82), night 2026-12-17 (T4).** Reuse is now transitive: `plan_recovery`
+marks a checkpoint `reusable` only if it and every ancestor are reusable. Otherwise it is in
+`requires_verification` with reason `ancestor_not_reusable:<sorted IDs>` (a checkpoint whose own
+result already fails keeps its own reason), gets path requirements, and is `blocked` when
+consequential. The planner and the reference model in `tests/model/recovery_model.py` changed in
+the same commit. The `test_f2_pinned_*` tests became regression tests
+(`test_f2_descendant_of_non_reusable_ancestor_is_not_reusable`,
+`test_f2_reuse_is_transitive_over_a_longer_path`,
+`test_f2_also_holds_next_to_an_unrelated_invalidation`, `test_f2_own_reason_wins_over_ancestor_reason`).
+The rows below describe the behaviour before the fix; for each of them the plan is now
+`requires_verification = (source, report)`, `reusable = ()`, `blocked = (report,)`, and the gate
+for `report` is `BLOCK` until both are re-verified. Recorded in `CHANGELOG.md` `Unreleased`;
+SPEC §7 and invariant 6 in `docs/SECURITY_INVARIANT_COVERAGE.md` are updated.
 
 **Proposed severity:** medium (owner to confirm).
 

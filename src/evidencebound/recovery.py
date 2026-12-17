@@ -59,15 +59,29 @@ def plan_recovery(
 
     ``reusable`` means both unaffected by the invalidation blast radius and
     backed by a supplied ``ALLOW`` verification result cryptographically bound
-    to the exact checkpoint currently present in the graph.
+    to the exact checkpoint currently present in the graph, and every ancestor
+    meets the same condition (reuse is transitive). An unaffected checkpoint
+    whose own result qualifies but which has a non-reusable ancestor is in
+    ``requires_verification`` with reason
+    ``ancestor_not_reusable:<sorted non-reusable ancestor IDs>``.
     """
     order = graph.topological_order()
     affected = graph.blast_radius(invalidations) if invalidations else ()
     affected_set = set(affected)
     unaffected = tuple(node for node in order if node not in affected_set)
 
-    reusable = tuple(node for node in unaffected if _is_allowed(graph, verification, node))
-    reusable_set = set(reusable)
+    # Reuse is transitive (owner decision F2-B): a node is reusable only if it has
+    # its own bound ALLOW and every ancestor is reusable. Topological order means
+    # every ancestor is decided before the node; ancestors of an unaffected node
+    # are themselves unaffected.
+    locally_allowed = {node for node in unaffected if _is_allowed(graph, verification, node)}
+    reusable_set: set[str] = set()
+    for node in unaffected:
+        if node in locally_allowed and all(
+            ancestor in reusable_set for ancestor in graph.ancestors(node)
+        ):
+            reusable_set.add(node)
+    reusable = tuple(node for node in unaffected if node in reusable_set)
     requires_verification = tuple(node for node in unaffected if node not in reusable_set)
     non_reusable = affected_set | set(requires_verification)
 
@@ -80,6 +94,10 @@ def plan_recovery(
             reasons[node] = "depends_on_invalidated:" + ",".join(sorted(roots))
 
     for node in requires_verification:
+        if node in locally_allowed:
+            blocking = sorted(set(graph.ancestors(node)) - reusable_set)
+            reasons[node] = "ancestor_not_reusable:" + ",".join(blocking)
+            continue
         if verification is None or node not in verification:
             reasons[node] = "verification_missing"
             continue
