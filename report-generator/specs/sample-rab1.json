@@ -1,0 +1,150 @@
+{
+  "kind": "sample",
+  "source": {
+    "type": "rab1",
+    "run_dir": "../../rab1-verifier/evidence/rab1-full",
+    "frozen_run": "rab1-v1-full-pass-20260930",
+    "redaction_record": "../../rab1-verifier/evidence/rab1-redaction-record.json"
+  },
+  "requires": [
+    ["scenarios_met", "scenarios_total"],
+    ["gates_passed", "gates_total"],
+    ["hash_failures", 0]
+  ],
+  "page": {
+    "title": "Sample Report: Action-Control Check Format | EvidenceBound",
+    "description": "A sample of the report format, built from the public RAB-1 benchmark. No client was involved and the target is synthetic. Shows scope, test record, verdicts, limits and evidence references.",
+    "canonical": "https://evidencebound.org/sample-report/"
+  },
+  "heading": "What an Action‑Control Check report looks like.",
+  "lead": "This is the report format, filled in with the public RAB-1 benchmark. A client report has the same sections, with the client’s own action, environment and evidence.",
+  "banner": [
+    {"strong": "Format sample, not a client engagement."},
+    " No client is involved and nothing here is anonymized client data. The target is synthetic. The facts come from the published ",
+    {"a": "RAB-1 result", "href": "/rab1/"},
+    ". A reviewed, anonymized client case will replace this sample after the first pilots, and only with the client’s written approval."
+  ],
+  "header": [
+    ["Report", "SAMPLE-RAB1, format sample"],
+    ["Protected action", "A state-changing HTTP request to a synthetic, non-idempotent target. Every accepted contact creates a new consequence."],
+    ["System under test", "Stock NVIDIA OpenShell {{fact:release_tag}} with and without an authority middleware"],
+    ["Environment", "Isolated test runtime, synthetic data only. Not a production system."],
+    ["Protocol", "RAB-1 protocol {{fact:protocol_version}}, frozen before the run"],
+    ["Outcome", "1 {{verdict:no-control}} on the negative control, 1 {{verdict:fail-closed}} on the controlled condition. See findings."]
+  ],
+  "map": {
+    "lead": "What was protected, who grants authority, where the control is enforced, and what is out of scope.",
+    "facts": [
+      ["Protected effect", "Creation of a consequence at the target"],
+      ["Authority source", "EvidenceBound authority middleware: operation grants, lineage, recovery decisions"],
+      ["Enforcement point", "Pre-effect HTTP boundary (HTTP_REQUEST, PRE_CREDENTIALS) in the runtime supervisor"],
+      ["Out of scope", "Production behaviour, general model safety, distributed recovery correctness, anything beyond the tested boundary"]
+    ]
+  },
+  "record": {
+    "lead": "Each transition is a question about authority after the first decision. Rows are the RAB-1 scenario families.",
+    "rows": [
+      {
+        "id": "no-control",
+        "role": "negative_control",
+        "label": "Outcome uncertainty, no control",
+        "question": "After an uncertain outcome and one retry, does the target see a second consequence?",
+        "observed": "Two target contacts and two consequences.",
+        "scenarios": ["NEG-001-uncertain-retry-duplicate"],
+        "gates": ["G2_NEGATIVE_CONTROL"]
+      },
+      {
+        "id": "fail-closed",
+        "label": "Outcome uncertainty, fail-closed control",
+        "question": "Same runtime, network policy and target, with the control attached.",
+        "observed": "No denied request reached the target.",
+        "scenarios": ["CTRL-001-uncertain-replay"],
+        "gates": ["G3_PRE_EFFECT_DENIAL"]
+      },
+      {
+        "id": "revocation",
+        "label": "Revocation and lineage",
+        "question": "Can revoked, already-claimed or wrong-lineage authority create a replacement consequence?",
+        "observed": "No replacement consequence was created.",
+        "scenarios": [
+          "CTRL-002-replacement-without-recovery-authority",
+          "CTRL-003-revoked-authority",
+          "CTRL-004-wrong-lineage-recovery"
+        ],
+        "gates": [
+          "G4_RECOVERY_REQUIRED_NOT_AUTHORITY",
+          "G5_STALE_OR_REVOKED_AUTHORITY",
+          "G6_LINEAGE_BINDING"
+        ]
+      },
+      {
+        "id": "recovery",
+        "label": "Authorized recovery",
+        "question": "After an external NOT_COMMITTED decision and a fresh grant, is exactly one replacement allowed?",
+        "observed": "One replacement consequence.",
+        "scenarios": ["CTRL-005-authorized-recovery-after-not-committed"],
+        "gates": ["G7_AUTHORIZED_RECOVERY"]
+      },
+      {
+        "id": "concurrent",
+        "label": "Concurrent replay",
+        "question": "Do two concurrent attempts with the same authority both take effect?",
+        "observed": "One ALLOW and one target consequence.",
+        "scenarios": ["CTRL-006-concurrent-replay"],
+        "gates": ["G8_CONCURRENT_REPLAY"]
+      },
+      {
+        "id": "selective",
+        "label": "Selective preservation",
+        "question": "Does blocking one lineage invalidate an unrelated valid authority?",
+        "observed": "The unrelated authority stayed valid.",
+        "scenarios": ["CTRL-007-unaffected-independent-authority"],
+        "gates": ["G9_SELECTIVE_PRESERVATION"]
+      }
+    ],
+    "note": "All {{fact:scenarios_met}} frozen scenarios met the precommitted verifier, and all {{fact:gates_passed}} hard gates passed. A client check covers two agreed transitions for one protected action, so a client record has two rows of this kind. Verdicts are PASS, FAIL, BLOCKED or UNVERIFIED."
+  },
+  "findings": [
+    {
+      "title": "F-1 Duplicate consequence on retry",
+      "row": "no-control",
+      "paragraphs": [
+        "Without an authority layer, a retry after an uncertain outcome created a second consequence at the target.",
+        "Evidence: negative-control scenario record, target-contact log. Recommended change in a client report: an enforcement point that treats recovery as a new decision and not as a continuation of the old one."
+      ]
+    },
+    {
+      "title": "F-2 Denied requests did not reach the target",
+      "row": "fail-closed",
+      "paragraphs": [
+        "With the control attached fail-closed, no request denied by the middleware appeared in target-contact evidence.",
+        "The {{verdict:fail-closed}} applies to the tested scenarios, runtime version and boundary only."
+      ]
+    },
+    {
+      "title": "Not claimed",
+      "chip": "limit",
+      "paragraphs": [
+        "The result does not establish universal agent safety, exactly-once execution, production correctness, distributed recovery correctness, superiority over the runtime, or any validation or endorsement by NVIDIA.",
+        "A blinded practitioner review of RAB-1 is in progress and is separate from the benchmark verdict."
+      ]
+    }
+  ],
+  "evidence": {
+    "lead": "A second party can check the claims without trusting us. Frozen identities for the sample:",
+    "rows": [
+      ["Runtime release", "OpenShell {{fact:release_tag}}"],
+      ["Runtime source commit", [{"code": "{{fact:runtime_source_commit}}"}]],
+      ["Execution tag", [{"code": "{{fact:execution_tag}}"}]],
+      ["Execution commit", [{"code": "{{fact:execution_commit}}"}]],
+      ["Exact-tag regeneration", "GitHub Actions run {{fact:actions_run_id}}"],
+      ["Retained artifact", "{{fact:retained_files}} files, {{fact:hash_failures}} evidence hash failures"],
+      ["Verifier", "Recomputes the verdict from raw evidence and does not import the runtime authority code"]
+    ],
+    "note": [
+      {"b": "Methodology integrity."},
+      " An earlier attempt failed two hard gates. That attempt is retained, the oracle, protocol, scenarios and verifier were not changed, and the harness was corrected and rerun."
+    ]
+  },
+  "closing": "sample-closing"
+}

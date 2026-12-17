@@ -1,0 +1,10 @@
+{
+  "note": "Demonstration map. Example Corp, the example.com host and account 111122223333 are fictitious values used only to exercise redaction. A real client map stays with the engagement and is never committed.",
+  "replace": [
+    {"find": "Example Corp", "with": "[CLIENT]"},
+    {"find": "agent-gw.example.com", "with": "[HOST-1]"},
+    {"find": "111122223333", "with": "[ACCOUNT-1]"}
+  ],
+  "deny": ["Kestrel"],
+  "allow": []
+}
