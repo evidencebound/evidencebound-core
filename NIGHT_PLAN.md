@@ -66,7 +66,8 @@ so no task adds CI jobs.
   - acceptance: `.venv/Scripts/python -m pytest -q <new test file>`; coverage table test green; behaviours that look wrong are pinned and get a register row, not fixed (P1-P3 still open)
   - serves: #82 task 2
   - est: 45 min
-- [ ] T8 - Invariant 12 known gap re-check after T1 (adapter lifecycle), close what tests alone can close
+- [x] T8 (EXECUTE 10:19) Invariant 12 re-check after A1-A, tests and docs only, semantics unchanged. 5 new test functions (22 collected items; the file now has 72) in `tests/test_adapter_faults.py`. Closed by tests: the key is gone before either factory runs (the factories record what they see); a custom `state_key` is cleared on every failure path while another adapter's key in the same state stays; a successful BLOCK turn overwrites a stale ALLOW even in a state that cannot delete. Pinned residual of A1 (open, no fix): A1-A needs a state that really deletes the key. A `Mapping` state with no `__delitem__` (AttributeError ignored) or a no-op one keeps the earlier ALLOW after a failed turn on all 6 failure paths, and a `__delitem__` raising another error class aborts the turn before any factory runs, also keeping it. Register row A1 text and pins updated; invariant 12 row cites 5 more tests (incl. the A1-A regression and the A3 repeat) and its note states what tests cannot close (early stop, residual; needs `OWNER: A1-<A|B|C>`); finding doc status line and test module docstring updated. ADK's own state type was not checked (ADK not installed). Evidence: `.venv/Scripts/python -m pytest -q -o addopts= -p no:cacheprovider tests/test_adapter_faults.py tests/test_adapter.py tests/test_findings_register.py tests/test_security_invariant_coverage.py` → `123 passed`; `.venv/Scripts/python -m pytest -q` → dots to `[100%]` (1877 by dot count), tool reported no error; ruff `All checks passed!`; mypy `Success: no issues found in 17 source files`; `GOLDEN_ACCEPTANCE_PASS`; IP boundary `PASS (pattern-limited)`. A scratch mutant (A1-A deletion removed) was not run: the runner denied the compound command; the source was confirmed unchanged by `git status`.
+- T8 (original spec) - Invariant 12 known gap re-check after T1 (adapter lifecycle), close what tests alone can close
   - files: `tests/test_adapter*.py`, `docs/SECURITY_INVARIANT_COVERAGE.md` row 12
   - acceptance: as T7
   - serves: #82 task 2
@@ -110,6 +111,7 @@ so no task adds CI jobs.
 - 09:17 EXECUTE T13 (O1 pinned with tests, register row O1, invariant 7 related). No new OWNER comments. Next: T6 (task 0 part 2; its final file list can now cite O1).
 - 09:38 EXECUTE T6 (task 0 part 2: other 7 labs files, doc count, final port list of 2 files awaiting `OWNER: approve port`). No new OWNER comments. Next: T7 (invariant 11 evidence).
 - 09:58 EXECUTE T7 (invariant 11 end-to-end evidence via the Ed25519 reference provider; P2 provider path pinned). No new OWNER comments. Next: T8 (invariant 12 re-check).
+- 10:19 EXECUTE T8 (invariant 12 re-check after A1-A; A1 deletion residual pinned). No new OWNER comments. Next: T9 (coverage census).
 
 ## Night 2026-12-16 (refs #80)
 

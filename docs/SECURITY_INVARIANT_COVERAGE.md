@@ -41,7 +41,7 @@ Column meanings:
 | 9 | Persisted history is not trusted merely because it exists; SQLite state is reconstructed and verification bindings are checked on load. | `tests/test_persistence.py::test_tampered_checkpoint_fails_binding_after_reopen`<br>`tests/test_persistence.py::test_tampered_verification_state_fails_binding_after_reopen`<br>`tests/test_persistence_faults.py::test_corruption_matrix_never_yields_altered_allow`<br>`tests/test_persistence_schema_v1.py::test_v2_variant_of_whole_fixture_fails_closed`<br>`tests/test_threat_model_gaps.py::test_persisted_dependency_cycle_fails_reconstruction` | — | C1, D1, D2, W1, K1, R2 | covered |
 | 10 | Signed receipts authenticate bytes only under configured key trust; signatures do not prove upstream evidence truth. | `tests/test_signing.py::test_ed25519_signed_receipt_verifies_with_active_key`<br>`tests/test_signing.py::test_checkpoint_tamper_keeps_signature_authentic_but_fails_binding`<br>`tests/test_signing.py::test_unsigned_legacy_receipt_is_never_authenticated`<br>`tests/test_signing_properties.py::test_every_single_edit_of_a_signed_field_is_rejected`<br>`tests/test_signing_properties.py::test_valid_signature_from_another_registered_key_is_rejected` | — | S2 | covered |
 | 11 | Unknown/revoked keys, unsupported algorithms, malformed signatures and provider failures fail closed; retired keys may verify historical receipts but must not sign new receipts. | `tests/test_signing.py::test_unknown_key_and_algorithm_metadata_fail_closed`<br>`tests/test_signing.py::test_revoked_key_fails_closed`<br>`tests/test_signing.py::test_malformed_signature_fails_before_provider_verification`<br>`tests/test_signing.py::test_provider_exception_is_fail_closed`<br>`tests/test_signing.py::test_retired_key_verifies_history_but_cannot_sign_new_receipts`<br>`tests/test_signing_providers.py::test_signature_check_grid`<br>`tests/test_signing_providers.py::test_ed25519_rotation_active_retired_revoked`<br>`tests/test_signing_key_state_evidence.py::test_reference_keyring_state_grid_end_to_end`<br>`tests/test_signing_key_state_evidence.py::test_misconfigured_keyring_entry_is_provider_error`<br>`tests/test_signing_key_state_evidence.py::test_reference_signer_refuses_any_state_but_the_active_member` | S1, P2 | P1, P3, R1 | known gap |
-| 12 | Framework/adaptor lifecycle failure must not create an implicit `ALLOW` when EvidenceBound verification did not complete. | `tests/test_adapter.py::test_google_adk_gate_blocks_missing_or_malformed_state`<br>`tests/test_adapter_faults.py::test_failure_before_write_keeps_gate_closed_when_no_prior_allow`<br>`tests/test_adapter_faults.py::test_gate_accepts_only_the_exact_serialized_allow_string`<br>`tests/test_adapter_faults.py::test_mutable_non_mapping_state_is_written_but_gate_stays_closed` | A1 | A2, A4, G1 | known gap |
+| 12 | Framework/adaptor lifecycle failure must not create an implicit `ALLOW` when EvidenceBound verification did not complete. | `tests/test_adapter.py::test_google_adk_gate_blocks_missing_or_malformed_state`<br>`tests/test_adapter_faults.py::test_failure_before_write_keeps_gate_closed_when_no_prior_allow`<br>`tests/test_adapter_faults.py::test_gate_accepts_only_the_exact_serialized_allow_string`<br>`tests/test_adapter_faults.py::test_mutable_non_mapping_state_is_written_but_gate_stays_closed`<br>`tests/test_adapter_faults.py::test_finding_a1_stale_allow_survives_a_failed_later_turn`<br>`tests/test_adapter_faults.py::test_a1a_key_is_gone_before_any_factory_runs`<br>`tests/test_adapter_faults.py::test_a1a_custom_key_is_cleared_and_other_adapters_keys_are_untouched`<br>`tests/test_adapter_faults.py::test_a1a_successful_block_turn_closes_gate_even_when_state_cannot_delete`<br>`tests/test_adapter_faults.py::test_finding_a3_identical_repeat_raises_and_keeps_previous_result` | A1 | A2, A4, G1 | known gap |
 
 ## Notes on the known gaps
 
@@ -87,7 +87,17 @@ The register rows hold severity, options and the pinning tests. In short:
   so `adk_consequential_action_allowed` stays open. A later turn that fails inside
   `after_agent` no longer does this: owner decision A1-A (night 2026-12-17, commit 9c6aa83)
   clears the key before any factory runs. With no prior `ALLOW`, every failure path tested
-  leaves the gate closed.
+  leaves the gate closed. Re-check after A1-A (night 2026-12-17, T8): with a prior `ALLOW`,
+  every tested failure path (both factories, `checkpoint`, `verify`, a non-canonical output,
+  non-record evidence, an identical repeat) now closes the gate, the key is gone before any
+  factory runs, and a custom `state_key` is cleared without touching another adapter's key.
+  Two residual cases are pinned, not fixed, and stay under A1: the clearing needs a state
+  that really deletes the key. A `Mapping` state with no `__delitem__` or a no-op one keeps
+  the earlier `ALLOW` after a failed turn, and a `__delitem__` that raises another error class
+  aborts the turn before any factory runs, also keeping it. A successful later turn still
+  overwrites the key in both kinds of state. Tests alone cannot close the early-stop case or
+  these residuals; that needs `OWNER: A1-<A|B|C>` (A1-B, binding the gate to the turn, would
+  cover both).
 
 Invariants marked `covered` still have related rows; most of these fail closed with an
 undocumented exception type (V1, V2, V4, E1, E3, R1, R2, P1, P3) or need write access to the

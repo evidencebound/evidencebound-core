@@ -5,7 +5,13 @@
   2026-12-17 in commit 9c6aa83: `after_agent` removes the state key before it calls any
   factory, so a failed later turn leaves the gate closed. A later turn that is early-stopped
   never runs the callback, so an earlier `ALLOW` still stays in session state; closing that
-  needs A1-B (turn binding) or a documented caller-side clear.
+  needs A1-B (turn binding) or a documented caller-side clear. The night 2026-12-17 T8
+  re-check pinned a second residual: the A1-A clearing only works when the state really
+  deletes the key. A `Mapping` state with no `__delitem__` (the `AttributeError` is ignored)
+  or a no-op one keeps the earlier `ALLOW` after a failed turn, and a `__delitem__` that
+  raises another error class aborts the turn before any factory runs, also keeping it
+  (`tests/test_adapter_faults.py::test_pinned_a1_*`). Whether ADK's own session state type
+  supports deletion was not checked here (ADK is not installed locally).
 - Scope: `src/evidencebound/adapters/google_adk.py` (`AdkCallbackAdapter.after_agent`,
   `adk_consequential_action_allowed`)
 - Pinned by: `tests/test_adapter_faults.py`
