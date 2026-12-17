@@ -42,6 +42,63 @@ Provisional result of part 1: 2 of 7 files are candidates for a rewritten, Core-
 `docs/SECURITY_REVIEW_SCOPE.md` (`SCOPE.md`); 4 should not be ported. The final list comes at the
 end of part 2.
 
+## Part 2: other 7 files
+
+Checked against this repository at `43dd37c` (T6, night 2026-12-17). Same columns as part 1.
+
+| # | Labs file | Accurate vs current code | Outdated / not applicable | Private content | Proposed path |
+|---|---|---|---|---|---|
+| 8 | `MCP_BOUNDARY.md` | Nothing to check here: this repository has no MCP adapter (`src/evidencebound/adapters/` holds the plain-Python and Google ADK adapters only). Its one Core-level point, that duplicate current-evidence IDs must not collapse silently, is already handled at the Core API: `verify_checkpoint` takes a `Mapping`, blocks duplicate snapshot IDs, and blocks a mapping key that differs from the record's `evidence_id` (`tests/test_core.py::test_duplicate_evidence_ids_fail_closed_and_high_level_rejects`, `tests/test_core.py::test_current_evidence_mapping_key_must_match_record_identity`). Collapsing duplicates while *building* that mapping is the caller's job, as with register row E2. | Whole file: describes the private MCP v0 adapter, its tool surface, its pinned SDK and wheel, and its relation to the private Action Gate. | Indirectly: pinned third-party SDK commit and wheel hash (public values), the private Action Gate's configuration variable name. No secrets. | — (do not port; nothing in Core to describe) |
+| 9 | `OPA_COMPOSITION.md` | Nothing to check: no OPA integration, Rego policy or capability mint exists in this repository. Its general rule, that an external authorizer can only narrow and never turn a non-`ALLOW` EvidenceBound decision into authority, matches how this repo tells integrators to gate (`docs/INTEGRATION.md`; the ADK gate opens only on a serialized `"ALLOW"`: `tests/test_adapter.py::test_google_adk_gate_blocks_missing_or_malformed_state`). | Whole file: the 9-step ordering, HTTP status codes and fail-closed OPA cases are about the private Enforcement Service. | Indirectly: pinned OPA release (public values) and the private stack's layout. | — (do not port; if the owner wants an "external authorizer composes with AND" sentence, write it fresh in `docs/INTEGRATION.md`) |
+| 10 | `PERSISTENCE_ASSUMPTIONS.md` | Accurate for Core's `SQLiteStore`. Each "property exercised" has a Core test: reload re-checks binding (`tests/test_persistence.py::test_tampered_checkpoint_fails_binding_after_reopen`, `tests/test_persistence.py::test_tampered_verification_state_fails_binding_after_reopen`); a stored row is not authority by presence (`tests/test_persistence.py::test_missing_verification_state_cannot_be_reused_or_allowed`); unknown schema versions fail closed (`tests/test_persistence_schema_v1.py::test_unknown_or_incomplete_schema_fails_closed_on_open`, `::test_unknown_record_version_fails_closed_on_load`); replay duplicate/conflict (`tests/test_persistence.py::test_replay_duplicate_and_conflict_survive_restart`); crash rollback (`tests/test_persistence.py::test_crash_before_commit_rolls_back_entire_bundle`). Its out-of-scope list overlaps `docs/PERSISTENCE.md` "Non-goals" (immutable storage, replication, backups, host compromise). | "OPA where required" in the list of later checks is not applicable. It names a "cross-layer persisted-tamper case" that is a private test. It is **less complete than Core's own record**: it says nothing about the pinned SQLite rows C1, W1, D1, D2, N1, K1, K2 and R2 in `docs/findings/README.md`, of which D1 (silent leaf-row deletion) and D2 (lost replay row undetected) qualify its "tamper is detected" sentence. | None found. | — (merge, do not port: 3 items missing from `docs/PERSISTENCE.md` "Non-goals" could be added in this repo's words: encryption at rest, hardware-backed storage keys, database-administrator separation of duties; plus a pointer to the D1/D2 rows) |
+| 11 | `REFERENCE_ENFORCEMENT.md` | Nothing to check: no Enforcement Service, trusted action scope, current-context file, capability registry or Consequential API exists here. The Core primitives its 19 steps call do exist (`SQLiteStore.load_recovery_state`, `DependencyGraph.blast_radius`, `verify_checkpoint`, `verify_verification_receipt`), and their own behaviour is covered by the part-1 and row-10 citations. | Whole file: the private service's proposal schema, configuration variables and ordering. Its correction semantics ("an invalidation of an ancestor blocks a descendant, an unrelated branch is not over-blocked") correspond to Core invariant 5 (`tests/test_graph_recovery.py::test_unrelated_invalidation_does_not_block_verified_other_branch`), already in `docs/SECURITY_INVARIANT_COVERAGE.md`. | Indirectly: private configuration variable names and the private service's token model. No values. | — (do not port) |
+| 12 | `KNOWN_LIMITATIONS.md` | 3 of 12 sections apply to Core and are already stated here: source truth (`docs/SECURITY_REVIEW_SCOPE.md` non-claims 1–3), key custody (`docs/SIGNED_RECEIPTS.md`; invariant 11), SQLite is not immutable storage (`docs/PERSISTENCE.md` "Corruption and external modification" and "Non-goals"). "No external audit or adopter" matches the scope doc's non-claims. | 7 sections (current-context authenticity, invalidation clearing in the Action Gate, reference workload identity, capability lifetime, MCP authority, OPA administration, hosted-CI status noise) are about the private stack. "CI evidence TCB" describes private self-hosted runners; this repo's `.github/workflows/ci.yml` runs every job on GitHub-hosted `ubuntu-latest`. "Version identity" is about a private review tag, not this repo's releases. | Yes. It names the private review tag and describes the private runner pool. | — (do not port; one idea is worth writing fresh: a Core known-limitations list that points to the open register rows, which `docs/SECURITY_REVIEW_SCOPE.md` does not do today. That would be new text, not a port.) |
+| 13 | `REPRODUCE.md` | Its baseline gates largely match this repo's `.github/workflows/ci.yml` and `docs/SECURITY_REVIEW_SCOPE.md` "Reproducibility baseline": pytest, `examples/golden_acceptance.py`, `benchmarks/selective_recovery.py`, ruff, mypy, build, pip-audit and Bandit at the same pinned versions, `tools/validate_supply_chain.py dist`, `compat/google_adk_v2_7.py`. Its reproducibility claim boundary (no bit-for-bit builds) matches `docs/SUPPLY_CHAIN.md` ("does **not** claim bit-for-bit reproducible builds"). | Paths `acceptance/` and `reference/` do not exist here (the compileall list and Bandit target differ; Core's clean-room consumer is `tools/run_external_consumer.py`). The OPA, MCP, review-candidate archive and freeze-tag sections are private-stack only. It does not mention register row B1 (`tools/validate_supply_chain.py` checks are `assert`s and vanish under `python -O`), which matters to anyone rerunning the supply-chain step. | Yes. It names the private repository, the private review tag and its private artifact procedure. | — (do not port; `docs/SECURITY_REVIEW_SCOPE.md` "Reproducibility baseline" is the Core equivalent. A one-line B1 caveat there is a possible follow-up, not a port.) |
+| 14 | `TEST_EVIDENCE.md` | Nothing transferable: every statement is a private run result. | Whole file: private runner pool, private commits, run and job IDs, private TDD red/green counts, private candidate status ("UNVERIFIED"). | Yes, throughout: runner host names, private commit SHAs, CI run and job IDs. | — (do not port; this repo records its own evidence in `NIGHT_PLAN.md`, the #82 comments and CI) |
+
+### Doc count
+
+#82 says "15 docs". The local copy has **14** files in `SECURITY_REVIEW/` (all `.md`, no hidden
+files; `ls -la` this session): the 7 in part 1 and the 7 above. No 15th document was found in
+that directory. If the owner meant a file elsewhere in the labs repository, it is not covered by
+this plan.
+
+## Final result and proposed porting list
+
+Of 14 files: **2 proposed for a rewritten, Core-scoped port**, 3 contribute short additions that
+would be written fresh in this repository's words (no labs text), and 9 are not ported.
+
+Proposed for porting (each is a rewrite for Core, not a copy; private identifiers removed; every
+claim re-cited to this repository's code and tests):
+
+1. `SECURITY_REVIEW/TCB.md` → `docs/security-review/TCB.md`. Keep only the 4 Core rows from part 1
+   row 3, state that the caller is in the TCB for the `RecoveryPlan` it passes (register row O1;
+   the wording depends on the owner's O1-A/O1-B decision), and describe GitHub-hosted CI as the
+   evidence TCB.
+2. `SECURITY_REVIEW/KEY_TRUST_MODEL.md` → `docs/security-review/KEY_TRUST_MODEL.md`. Keep the
+   4-state key model and its 7 tested behaviours (part 1 row 5); add the open register rows S1,
+   P2 and R1. Alternative: a section in `docs/SIGNED_RECEIPTS.md` instead of a new file.
+
+Reply format to approve: `OWNER: approve port SECURITY_REVIEW/TCB.md SECURITY_REVIEW/KEY_TRUST_MODEL.md`
+(or name a subset).
+
+Not a port, so no approval needed, but listed for the owner to accept or drop. Each would be a
+short edit written from scratch in this repository:
+
+- `docs/SECURITY_REVIEW_SCOPE.md` non-claims: prompt-injection resistance is not a boundary; no
+  remote/hosted service is in scope (idea from `SCOPE.md`).
+- `docs/PERSISTENCE.md` "Non-goals": encryption at rest, hardware-backed storage keys,
+  database-administrator separation of duties; a pointer to rows D1/D2 (idea from
+  `PERSISTENCE_ASSUMPTIONS.md`).
+- `docs/SECURITY_REVIEW_SCOPE.md` "Reproducibility baseline": a one-line caveat that the
+  supply-chain check must run without `-O` (row B1) (gap noticed while reading `REPRODUCE.md`).
+
+Not ported: `README.md`, `SCOPE.md` (beyond the idea above), `TRUST_MODEL.md`, `ATTACK_MATRIX.md`,
+`INVARIANTS.md`, `MCP_BOUNDARY.md`, `OPA_COMPOSITION.md`, `PERSISTENCE_ASSUMPTIONS.md` (beyond the
+idea above), `REFERENCE_ENFORCEMENT.md`, `KNOWN_LIMITATIONS.md`, `REPRODUCE.md`, `TEST_EVIDENCE.md`.
+Reasons are in the tables. No new Core defect was found in part 2 (O1 from part 1 stays the only
+one).
+
 ## Observation O1: caller-supplied `RecoveryPlan` is trusted by the Core gate
 
 The labs packet states that a caller-built recovery plan cannot authorize reuse. In this
@@ -69,3 +126,5 @@ plan is rejected.
   `.venv/Scripts/python -m pytest -q --collect-only -o addopts= -p no:cacheprovider <the 21 IDs>`
   → `24 tests collected` (one ID is parametrized 4 ways).
 - `.venv/Scripts/python tools/validate_public_ip_boundary.py` → PASS (T5 entry).
+- Part 2 (T6): every node ID cited in the part-2 table is collected; command and result in the
+  T6 entry of `NIGHT_PLAN.md`.

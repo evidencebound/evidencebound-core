@@ -54,7 +54,8 @@ so no task adds CI jobs.
   - acceptance: every cited `path::test` exists (`.venv/Scripts/python -m pytest -q --collect-only <cited node ids>` collects them); `.venv/Scripts/python tools/validate_public_ip_boundary.py` PASS; all 5 gates green
   - serves: #82 task 0
   - est: 50 min
-- [ ] T6 - Task 0 part 2: remaining 7 docs (MCP_BOUNDARY, OPA_COMPOSITION, PERSISTENCE_ASSUMPTIONS, REFERENCE_ENFORCEMENT, KNOWN_LIMITATIONS, REPRODUCE, TEST_EVIDENCE) + the exact proposed porting file list
+- [x] T6 (EXECUTE 09:38) Task 0 part 2: `docs/findings/SECURITY_REVIEW_PORT_PLAN.md` part 2 table (MCP_BOUNDARY, OPA_COMPOSITION, PERSISTENCE_ASSUMPTIONS, REFERENCE_ENFORCEMENT, KNOWN_LIMITATIONS, REPRODUCE, TEST_EVIDENCE), doc count (14 files on disk, #82 says 15; no 15th found), and the final list. Proposed for a rewritten Core-scoped port: `SECURITY_REVIEW/TCB.md` → `docs/security-review/TCB.md`, `SECURITY_REVIEW/KEY_TRUST_MODEL.md` → `docs/security-review/KEY_TRUST_MODEL.md`; 3 fresh-text ideas listed (non-claims, PERSISTENCE non-goals + D1/D2 pointer, B1 `-O` caveat), not applied; 12 files not ported. No labs text copied, no private values repeated; no new Core defect. Evidence: `.venv/Scripts/python -m pytest -q --collect-only -o addopts= -p no:cacheprovider <11 part-2 node IDs>` → `97 tests collected` (parametrized); `.venv/Scripts/python -m pytest -q` → dots to `[100%]`, tool reported no error; ruff `All checks passed!`; mypy `Success: no issues found in 17 source files`; `GOLDEN_ACCEPTANCE_PASS`; IP boundary `PASS (pattern-limited)`.
+- T6 (original spec) - Task 0 part 2: remaining 7 docs (MCP_BOUNDARY, OPA_COMPOSITION, PERSISTENCE_ASSUMPTIONS, REFERENCE_ENFORCEMENT, KNOWN_LIMITATIONS, REPRODUCE, TEST_EVIDENCE) + the exact proposed porting file list
   - files: `docs/findings/SECURITY_REVIEW_PORT_PLAN.md`
   - acceptance: as T5; the plan states the doc count found (14 files on disk vs "15 docs" in #82) and ends with the explicit list for an `OWNER: approve port <files>` reply
   - serves: #82 task 0
@@ -106,6 +107,7 @@ so no task adds CI jobs.
 - 08:36 EXECUTE T4 (F2-B: transitive reuse in planner + reference model; F2 `fixed`, invariant 6 `covered`). No new OWNER comments. Next: T5 (task 0 part 1, SECURITY_REVIEW port plan).
 - 09:00 EXECUTE T5 (task 0 part 1, port plan for the first 7 labs files; observation O1 found, T13 added to pin it). No new OWNER comments. Next: T13, then T6.
 - 09:17 EXECUTE T13 (O1 pinned with tests, register row O1, invariant 7 related). No new OWNER comments. Next: T6 (task 0 part 2; its final file list can now cite O1).
+- 09:38 EXECUTE T6 (task 0 part 2: other 7 labs files, doc count, final port list of 2 files awaiting `OWNER: approve port`). No new OWNER comments. Next: T7 (invariant 11 evidence).
 
 ## Night 2026-12-16 (refs #80)
 
