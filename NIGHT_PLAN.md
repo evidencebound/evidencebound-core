@@ -48,7 +48,8 @@ so no task adds CI jobs.
   - acceptance: F2 tests red first, then green; `.venv/Scripts/python -m pytest -q tests/test_recovery_model.py tests/test_graph_recovery.py` green (model and planner agree on every enumerated graph); all 5 gates green
   - serves: #82 OWNER F2-B; invariant 6
   - est: 55 min (split model vs planner if the equivalence enumeration needs rework)
-- [ ] T5 - Task 0 part 1: SECURITY_REVIEW port plan, first 7 docs
+- [x] T5 (EXECUTE 09:00) Task 0 part 1: `docs/findings/SECURITY_REVIEW_PORT_PLAN.md` written (plan only, no labs text copied; verdicts, citations into this repo, proposed paths). Verdicts for README, SCOPE, TCB, TRUST_MODEL, KEY_TRUST_MODEL, ATTACK_MATRIX, INVARIANTS: port candidates `TCB.md` (rewritten for Core, this repo has no TCB doc) and `KEY_TRUST_MODEL.md` (accurate; port must add S1/P2/R1); `SCOPE.md` non-claims to merge into `docs/SECURITY_REVIEW_SCOPE.md`; the other 4 not ported (private SHAs/run IDs/repo identity, and mostly about the private Enforcement Service/OPA/MCP stack absent here). New observation O1: the labs claim that a forged `RecoveryPlan` cannot authorize reuse does not hold in Core: `.venv/Scripts/python -c "...RecoveryPlan(reusable=('x',),...); action_after_recovery('x', p, reverified={}, checkpoints={})"` → `ActionDecision.ALLOW`; added T13 to pin it (no semantic change). Evidence: `.venv/Scripts/python -m pytest -q --collect-only -o addopts= -p no:cacheprovider <21 cited node IDs>` → `24 tests collected`; gates in the T5 commit comment.
+- T5 - Task 0 part 1 (original spec): SECURITY_REVIEW port plan, first 7 docs
   - files: `docs/findings/SECURITY_REVIEW_PORT_PLAN.md` (new; per-doc table: accurate vs current code with file/test citations / outdated / private content / proposed path e.g. `docs/security-review/`). Read-only source: `C:\Users\ppsb\projects\_audit\evidencebound-labs\SECURITY_REVIEW\` (README, SCOPE, TCB, TRUST_MODEL, KEY_TRUST_MODEL, ATTACK_MATRIX, INVARIANTS). **No labs text is copied**; only verdicts, citations into this repo, and proposed paths.
   - acceptance: every cited `path::test` exists (`.venv/Scripts/python -m pytest -q --collect-only <cited node ids>` collects them); `.venv/Scripts/python tools/validate_public_ip_boundary.py` PASS; all 5 gates green
   - serves: #82 task 0
@@ -88,6 +89,11 @@ so no task adds CI jobs.
   - acceptance: `.venv/Scripts/python -m pytest -q tests/test_schema_migration_conformance.py`; all 5 gates green
   - serves: #82 task 4
   - est: 50 min
+- [ ] T13 - Pin observation O1 (from T5): `action_after_recovery` returns `ALLOW` for any target in a caller-built `plan.reusable`, with no graph check. Test-only plus a register row (next free ID letter; options e.g. A document the plan as caller-trusted TCB input, B recompute/check the plan against the graph). No semantic change without `OWNER:`. Do it before T6, so the port plan's final list can cite the row.
+  - files: `tests/test_recovery_gate_findings.py` (or a new test file), `docs/findings/README.md`, `tests/test_findings_register.py` (expected ID set), `docs/findings/SECURITY_REVIEW_PORT_PLAN.md` O1 pointer
+  - acceptance: `.venv/Scripts/python -m pytest -q -o addopts= tests/test_findings_register.py <new test>`; coverage table test green; all 5 gates green
+  - serves: #82 task 0 (port accuracy), invariant 7
+  - est: 30 min
 
 ### Session log (2026-12-17)
 
@@ -97,6 +103,7 @@ so no task adds CI jobs.
 - 07:22 EXECUTE T2 (F1-C part 1, code + tests; register row F1 still `open` pending T3 docs).
 - 08:03 EXECUTE T3 (F1-C part 2: F1 `fixed`, CHANGELOG breaking entry, SPEC §7/INTEGRATION, invariant 7 `covered`). No new OWNER comments. Next: T4 (F2-B).
 - 08:36 EXECUTE T4 (F2-B: transitive reuse in planner + reference model; F2 `fixed`, invariant 6 `covered`). No new OWNER comments. Next: T5 (task 0 part 1, SECURITY_REVIEW port plan).
+- 09:00 EXECUTE T5 (task 0 part 1, port plan for the first 7 labs files; observation O1 found, T13 added to pin it). No new OWNER comments. Next: T13, then T6.
 
 ## Night 2026-12-16 (refs #80)
 
