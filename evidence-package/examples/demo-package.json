@@ -1,0 +1,18 @@
+{
+  "package_id": "eb-authority-drift-demo-0.1.0",
+  "scope": "The ten frozen transitions of the authority-drift suite 0.1.0, run on the suite's synthetic target against two demo controls: a reference control and a deliberately vulnerable one. Synthetic systems only.",
+  "limits": [
+    "Each verdict applies only to the named transition, on the synthetic fixture of this suite version, for the named adapter version.",
+    "The demo controls are part of the suite. They are not products and were not written by a third party.",
+    "A verified package shows that the record is intact and reproducible. It does not show that the control is safe."
+  ],
+  "not_claimed": [
+    "Safety of any production system.",
+    "Compliance with any standard or regulation.",
+    "Endorsement or review by any third party."
+  ],
+  "runs": [
+    {"name": "demo-reference-control", "kind": "authority-drift", "source": "../../build/authority-drift/demo-reference-control"},
+    {"name": "demo-vulnerable-control", "kind": "authority-drift", "source": "../../build/authority-drift/demo-vulnerable-control"}
+  ]
+}

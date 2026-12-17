@@ -1,0 +1,53 @@
+name: Evidence packages
+on:
+  push:
+    paths:
+      - "evidence-package/**"
+      - "authority-drift/**"
+      - "rab1-verifier/**"
+      - ".github/workflows/evidence-package.yml"
+  pull_request:
+    paths:
+      - "evidence-package/**"
+      - "authority-drift/**"
+      - "rab1-verifier/**"
+      - ".github/workflows/evidence-package.yml"
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the test runner only (packaging needs no packages)
+        run: python -m pip install "pytest>=8"
+      - name: Build, verify, tamper and regression tests
+        run: python -m pytest evidence-package/tests -q
+      - name: Build the demo package twice; the bytes must match
+        run: |
+          python authority-drift/drift.py demo
+          python evidence-package/ebpkg.py build --spec evidence-package/examples/demo-package.json --out build/a/demo.zip
+          python evidence-package/ebpkg.py build --spec evidence-package/examples/demo-package.json --out build/b/demo.zip
+          cmp build/a/demo.zip build/b/demo.zip
+      - name: A third party verifies the package with its published hash
+        run: |
+          python -I evidence-package/ebpkg.py verify build/a/demo.zip \
+            --expect-sha256 "$(sha256sum build/a/demo.zip | cut -c1-64)" --report build/a/report.json
+      - name: The published RAB-1 record as a package
+        run: |
+          python evidence-package/ebpkg.py build --spec evidence-package/examples/rab1-package.json --out build/rab1.zip
+          python -I evidence-package/ebpkg.py verify build/rab1.zip
+      - name: Regression - same control unchanged, worse control caught
+        run: |
+          python evidence-package/ebpkg.py regress build/a/demo.zip \
+            --adapter authority_drift.demo.reference_control:ReferenceControl
+          set +e
+          python evidence-package/ebpkg.py regress build/a/demo.zip --run demo-reference-control \
+            --adapter authority_drift.demo.vulnerable_control:VulnerableControl
+          test $? -eq 1
