@@ -15,6 +15,9 @@ F2  Fixed by owner decision F2-B (#82): reuse is transitive. A checkpoint is
     ``requires_verification`` (reason ``ancestor_not_reusable:<ids>`` when its
     own result is a bound ALLOW) and gets path requirements. The F2 tests below
     are regression tests for that rule.
+O1  Open (register row O1, pinned): ``action_after_recovery`` trusts the
+    ``RecoveryPlan`` it is given and never checks it against a graph. The
+    ``test_pinned_o1_*`` tests flip if the owner picks O1-B.
 """
 from __future__ import annotations
 
@@ -30,6 +33,7 @@ from evidencebound import (
     InvalidationReason,
     PolicyBinding,
     ProvenanceRecord,
+    RecoveryPlan,
     VerificationResult,
     action_after_recovery,
     plan_recovery,
@@ -361,3 +365,81 @@ def test_f2_control_non_reusable_ancestor_is_required_for_an_affected_descendant
     )
     assert plan.requires_verification == ("source",)
     assert plan.reverification_requirements["decision"] == ("source", "analysis", "decision")
+
+
+# --- O1: the gate trusts the RecoveryPlan it is given (register row O1, open) --------------
+#
+# PINNED current behaviour, semantics unchanged pending an owner decision (O1-A document the
+# plan as caller-trusted input; O1-B check the plan against a graph in the gate).
+# ``action_after_recovery`` reads ``plan.reusable`` and ``plan.reverification_requirements``
+# and nothing else; it never re-derives them from a graph. Only plans returned by
+# ``plan_recovery`` give the invariant-7 guarantee.
+
+
+def test_pinned_o1_hand_built_plan_allows_an_id_absent_from_any_graph():
+    plan = RecoveryPlan(
+        invalidated=(),
+        recompute=(),
+        reusable=("x",),
+        requires_verification=(),
+        blocked=(),
+        reasons={},
+        reverification_requirements={},
+    )
+    assert action_after_recovery("x", plan, reverified={}, checkpoints={}) is ActionDecision.ALLOW
+
+
+def test_pinned_o1_edited_plan_allows_a_blocked_target_without_reverification(chain):
+    graph, verification = chain
+    honest = _plan_after_invalidating_analysis(graph, verification)
+    assert (
+        action_after_recovery("decision", honest, reverified={}, checkpoints=_checkpoints(graph))
+        is ActionDecision.BLOCK
+    )
+    # The same plan with the blocked, invalidated target also listed as reusable: the gate
+    # ignores ``blocked``, ``recompute`` and ``reasons`` and allows.
+    edited = dataclasses.replace(honest, reusable=(*honest.reusable, "decision"))
+    assert "decision" in edited.blocked and "decision" in edited.recompute
+    assert (
+        action_after_recovery("decision", edited, reverified={}, checkpoints={})
+        is ActionDecision.ALLOW
+    )
+
+
+def test_pinned_o1_empty_requirement_list_allows_without_any_result(chain):
+    graph, verification = chain
+    honest = _plan_after_invalidating_analysis(graph, verification)
+    requirements = dict(honest.reverification_requirements)
+    requirements["decision"] = ()
+    edited = dataclasses.replace(honest, reverification_requirements=requirements)
+    assert "decision" not in edited.reusable
+    assert (
+        action_after_recovery("decision", edited, reverified={}, checkpoints={})
+        is ActionDecision.ALLOW
+    )
+
+
+def test_pinned_o1_shortened_requirement_list_skips_the_dropped_prerequisite(chain):
+    graph, verification = chain
+    honest = _plan_after_invalidating_analysis(graph, verification)
+    rebuilt = _checkpoints(_rebuilt(graph))
+    # Only ``decision`` is re-verified; the honest plan also requires ``analysis``.
+    only_decision = {"decision": verify_checkpoint(rebuilt["decision"])}
+    assert (
+        action_after_recovery("decision", honest, reverified=only_decision, checkpoints=rebuilt)
+        is ActionDecision.BLOCK
+    )
+    requirements = dict(honest.reverification_requirements)
+    requirements["decision"] = ("decision",)
+    edited = dataclasses.replace(honest, reverification_requirements=requirements)
+    assert (
+        action_after_recovery("decision", edited, reverified=only_decision, checkpoints=rebuilt)
+        is ActionDecision.ALLOW
+    )
+
+
+def test_o1_control_plan_recovery_never_lists_the_invalidated_target_as_reusable(chain):
+    graph, verification = chain
+    honest = _plan_after_invalidating_analysis(graph, verification)
+    assert "decision" not in honest.reusable
+    assert honest.reverification_requirements["decision"] == ("analysis", "decision")

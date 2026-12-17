@@ -60,6 +60,7 @@ after owner decision F1-C (#82).
 | E3 | An integer over CPython's int-to-str limit (4300 digits by default) raises a plain `ValueError`, not `CanonicalizationError`; the accepted range is interpreter configuration | T22, `tests/test_conformance.py` | info | open | **E3-A** keep and document; **E3-B** raise `CanonicalizationError`; **E3-C** add a corpus note that the integer range is implementation-defined | `OWNER: E3-<A\|B\|C>` | `tests/test_conformance.py::test_pinned_e3_over_limit_int_raises_plain_value_error`<br>`tests/test_conformance.py::test_e3_int_at_the_digit_limit_is_canonicalized_exactly`<br>`tests/test_conformance.py::test_pinned_e3_verification_raises_and_never_returns`<br>`tests/test_conformance.py::test_pinned_e3_sqlite_store_writes_nothing_for_over_limit_ints`<br>`tests/test_conformance.py::test_pinned_e3_limit_is_interpreter_config_and_reload_fails_closed` |
 | R1 | `verify_signed_receipt` with a non-`str` signature raises `AttributeError` instead of returning `INVALID_SIGNATURE` | T24, `tests/test_guard_paths.py` | info | open | **R1-A** keep and document; **R1-B** return `INVALID_SIGNATURE` | `OWNER: R1-<A\|B>` | `tests/test_guard_paths.py::test_non_str_signature_raises_before_the_verifier` |
 | R2 | A stored row rewritten to deeply nested JSON raises a raw `RecursionError`, not `PersistenceIntegrityError` | T24, `tests/test_persistence_guard_paths.py` | info | open | **R2-A** keep and document; **R2-B** map to `PersistenceIntegrityError` | `OWNER: R2-<A\|B>` | `tests/test_persistence_guard_paths.py::test_deeply_nested_row_payload_raises_recursion_error` |
+| O1 | `action_after_recovery` trusts the `RecoveryPlan` it is given: any ID in `plan.reusable` gets `ALLOW`, and an empty or shortened `reverification_requirements` entry drops prerequisites; `blocked`, `recompute` and `reasons` are not read, and nothing checks the plan against a graph | T5/T13, `tests/test_recovery_gate_findings.py` | medium | open | **O1-A** keep and document the plan as caller-trusted input (only `plan_recovery` output gives invariant 7); **O1-B** check the plan against a graph in the gate (breaking) | `OWNER: O1-<A\|B>` | `tests/test_recovery_gate_findings.py::test_pinned_o1_hand_built_plan_allows_an_id_absent_from_any_graph`<br>`tests/test_recovery_gate_findings.py::test_pinned_o1_edited_plan_allows_a_blocked_target_without_reverification`<br>`tests/test_recovery_gate_findings.py::test_pinned_o1_empty_requirement_list_allows_without_any_result`<br>`tests/test_recovery_gate_findings.py::test_pinned_o1_shortened_requirement_list_skips_the_dropped_prerequisite` |
 
 ## Items without a finding document
 
@@ -102,3 +103,14 @@ The night plan (T5–T10, T22, T24) recorded these. The register is their writte
   200 000 nested arrays makes `load_verification` and `load_recovery_state` raise it. Nothing
   is returned or written, so it fails closed, but `RecursionError` is not a `PersistenceError`,
   so a caller catching only the documented classes does not see it.
+- **O1.** Found while checking the archived labs security-review packet against Core (T5,
+  `docs/findings/SECURITY_REVIEW_PORT_PLAN.md`). That packet says a caller-built recovery plan
+  cannot authorize reuse; in Core it can. `RecoveryPlan` is a public, constructible dataclass,
+  and `action_after_recovery` reads only `plan.reusable` and
+  `plan.reverification_requirements`. SPEC §7 and `docs/INTEGRATION.md` do not say whether
+  the plan is trusted input. A caller that passes the unmodified output of `plan_recovery`
+  gets the invariant-7 guarantee (`tests/test_graph_recovery.py`, the exhaustive gate model).
+  A plan that was built by hand, edited, or loaded from untrusted storage does not. O1-B
+  would need the graph (or the planning inputs) as a gate argument, so it is a breaking change
+  like F1-C. Severity medium is a proposal, matching F1: the fail-open needs a caller that
+  forwards a plan it did not compute.

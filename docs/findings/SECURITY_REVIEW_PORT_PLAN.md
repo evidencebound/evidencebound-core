@@ -54,11 +54,13 @@ session:
 → ActionDecision.ALLOW
 ```
 
-SPEC §7 and `docs/INTEGRATION.md` do not say whether the plan argument is trusted. No register
-row covers this. Per the night rules, semantics stay unchanged: NIGHT_PLAN.md gets a task to pin
-it with a test and add a register row with owner options (for example: A document that the plan is
-caller-trusted TCB input; B have the gate recompute or check the plan against a graph). Until then,
-no ported document may claim that a forged plan is rejected.
+SPEC §7 and `docs/INTEGRATION.md` do not say whether the plan argument is trusted. Semantics stay
+unchanged. T13 pinned it: register row **O1** in `docs/findings/README.md` (options O1-A document
+the plan as caller-trusted input, O1-B check the plan against a graph in the gate), pinned by the
+`test_pinned_o1_*` tests in `tests/test_recovery_gate_findings.py`. Those tests also show that an
+empty or shortened `reverification_requirements` entry drops prerequisites, and that the gate
+does not read `blocked`. Until the owner decides, no ported document may claim that a forged
+plan is rejected.
 
 ## Evidence
 
