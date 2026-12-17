@@ -60,7 +60,8 @@ so no task adds CI jobs.
   - acceptance: as T5; the plan states the doc count found (14 files on disk vs "15 docs" in #82) and ends with the explicit list for an `OWNER: approve port <files>` reply
   - serves: #82 task 0
   - est: 50 min
-- [ ] T7 - Invariant 11 known gap: more evidence without semantic change
+- [x] T7 (EXECUTE 09:58) Invariant 11, tests and docs only, semantics unchanged: new `tests/test_signing_key_state_evidence.py` (61 tests) drives the shipped `Ed25519Verifier` end to end. Grid of every `KeyState` x valid/garbage/other-key signature x with/without result (only ACTIVE/RETIRED with a valid signature verify); exact key_id lookup and empty keyring → `UNKNOWN_KEY`; misconfigured keyring entries (private key, raw bytes, `None`, X25519 key, bare public key) → `PROVIDER_ERROR`, Ed448 key → `INVALID_SIGNATURE`; reference signer refuses every state but `KeyState.ACTIVE` (incl. plain `"ACTIVE"`). New P2 evidence, pinned: `Ed25519VerificationKey` does not check `state`, so plain-string keyring states `"COMPROMISED"`, `"revoked"`, `""`, `"ACTIVE"`, `"RETIRED"` verify as `VERIFIED`, and a plain `"REVOKED"` is labelled `UNKNOWN_KEY`/`INVALID_SIGNATURE`, never `REVOKED_KEY` (still fail closed; signature and binding still checked). Register row P2 cites 2 new pins, finding doc addendum, invariant 11 row cites 3 new tests and the note explains the provider path; gap stays S1, P2. Evidence: `.venv/Scripts/python -m pytest -q -o addopts= -p no:cacheprovider tests/test_signing_key_state_evidence.py` → `61 passed`; with `tests/test_findings_register.py tests/test_security_invariant_coverage.py tests/test_signing_providers.py tests/test_threat_model_coverage.py` → `293 passed`; `.venv/Scripts/python -m pytest -q` → dots to `[100%]` (1855 by dot count), tool reported no error; ruff `All checks passed!`; mypy `Success: no issues found in 17 source files`; `GOLDEN_ACCEPTANCE_PASS`; IP boundary `PASS (pattern-limited)`.
+- T7 (original spec) - Invariant 11 known gap: more evidence without semantic change
   - files: new tests in `tests/` (key-state/provider fail-closed paths named in the invariant-11 gap cell), `docs/SECURITY_INVARIANT_COVERAGE.md` row 11 citations
   - acceptance: `.venv/Scripts/python -m pytest -q <new test file>`; coverage table test green; behaviours that look wrong are pinned and get a register row, not fixed (P1-P3 still open)
   - serves: #82 task 2
@@ -108,6 +109,7 @@ so no task adds CI jobs.
 - 09:00 EXECUTE T5 (task 0 part 1, port plan for the first 7 labs files; observation O1 found, T13 added to pin it). No new OWNER comments. Next: T13, then T6.
 - 09:17 EXECUTE T13 (O1 pinned with tests, register row O1, invariant 7 related). No new OWNER comments. Next: T6 (task 0 part 2; its final file list can now cite O1).
 - 09:38 EXECUTE T6 (task 0 part 2: other 7 labs files, doc count, final port list of 2 files awaiting `OWNER: approve port`). No new OWNER comments. Next: T7 (invariant 11 evidence).
+- 09:58 EXECUTE T7 (invariant 11 end-to-end evidence via the Ed25519 reference provider; P2 provider path pinned). No new OWNER comments. Next: T8 (invariant 12 re-check).
 
 ## Night 2026-12-16 (refs #80)
 

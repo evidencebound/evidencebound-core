@@ -63,8 +63,21 @@ retries an unhashable set as a frozenset). A plain `"RETIRED"` string therefore 
 uses `is KeyState.REVOKED`. Pins: `test_pinned_p2_unrecognised_key_state_verifies_as_active`,
 `test_pinned_p2_unhashable_key_state_raises`, `test_string_deny_listed_key_state_fails_closed`.
 
-Impact: only a buggy or non-enum third-party verifier can trigger this, and that verifier
-already vouched for the signature. The `ReceiptVerifier` protocol type
+Addendum (night 2026-12-17, #82 T7): P2 also reaches through the shipped Ed25519 provider.
+`Ed25519VerificationKey` does not check its `state`, and `Ed25519Verifier` passes it to core
+unchanged. A keyring built with plain strings (for example read from a config file) verifies
+`"COMPROMISED"`, `"revoked"`, `""`, `"ACTIVE"` and `"RETIRED"` as `VERIFIED`. A plain
+`"REVOKED"` skips the provider's `is KeyState.REVOKED` short-circuit: a valid signature is
+labelled `UNKNOWN_KEY`, an invalid one `INVALID_SIGNATURE`, never `REVOKED_KEY`. Signature and
+binding checks still apply. Pins in `tests/test_signing_key_state_evidence.py`:
+`test_pinned_p2_reference_keyring_string_state_verifies_as_active`,
+`test_pinned_p2_string_state_still_needs_a_valid_signature_and_binding`,
+`test_pinned_p2_plain_revoked_string_fails_closed_without_the_revoked_label`. P2-A would close
+the provider path too; P2-B would need to name `Ed25519VerificationKey.state` as well.
+
+Impact: only a buggy or non-enum third-party verifier, or a reference-provider keyring built
+with non-enum states (addendum above), can trigger this, and the signature itself was
+checked. The `ReceiptVerifier` protocol type
 (`key_state: KeyState | None`) excludes these values under mypy. SPEC requires only that
 REVOKED/UNKNOWN fail closed, and they do.
 
