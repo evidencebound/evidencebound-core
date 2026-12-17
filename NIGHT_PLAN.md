@@ -1,4 +1,94 @@
-# Night plan — 2026-12-16 (refs #80)
+# Night plan
+
+Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split/partial.
+
+## Night 2026-12-17
+
+Branch: `night/2026-12-17` (worktree, base `3aa4d08`). Control issue: #82. PLAN session started 06:13; the
+run ends 07:00, so most of this queue carries over to the next night.
+Queue order follows #82: the owner decisions **A1-A, F1-C, F2-B** (comment 2026-12-16T13:07Z, "before task 0"),
+then task 0 (SECURITY_REVIEW port plan, plan only), then tasks 2-4. 89 daytime files are protected tonight
+(list in the #82 runner comment); none of the tasks below touches them. `.github/workflows/ci.yml` is protected,
+so no task adds CI jobs.
+
+### Baseline gates (PLAN session, 2026-12-17 ~06:20, HEAD `3aa4d08`)
+
+| Gate | Command | Result |
+|---|---|---|
+| tests | `.venv/Scripts/python -m pytest -q` | PASS — exit code 0, all dots to `[100%]`; `pytest --collect-only` → `1784 tests collected` |
+| lint | `.venv/Scripts/python -m ruff check .` | PASS — `All checks passed!` |
+| types | `.venv/Scripts/python -m mypy` | PASS — `Success: no issues found in 17 source files` |
+| golden | `.venv/Scripts/python examples/golden_acceptance.py` | PASS — `GOLDEN_ACCEPTANCE_PASS` |
+| IP boundary | `.venv/Scripts/python tools/validate_public_ip_boundary.py` | PASS — `Public IP and credential boundary: PASS (pattern-limited)` |
+
+### Subtasks (ranked; one per session, each <= 60 min)
+
+- [ ] T1 - A1-A: `AdkCallbackAdapter.after_agent` clears the gate state key at the start of every turn
+  - files: `src/evidencebound/adapters/google_adk.py`, `tests/test_adapter_faults.py` (flip `test_finding_a1_stale_allow_survives_a_failed_later_turn` and `test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state` into regression tests asserting the gate stays closed; rename only if the register is updated in the same commit), `docs/findings/README.md` (A1 row -> `fixed (night 2026-12-17, commit <sha>)`), `docs/findings/2026-12-16-adk-adapter-state.md`, `CHANGELOG.md` `Unreleased`
+  - acceptance: failing test first (`.venv/Scripts/python -m pytest -q tests/test_adapter_faults.py -k a1` red before the code change), then green; `.venv/Scripts/python -m pytest -q tests/test_findings_register.py` green; all 5 gates green
+  - serves: #82 OWNER A1-A; invariant 12 (adapter lifecycle must not create an implicit `ALLOW`)
+  - est: 40 min
+- [ ] T2 - F1-C part 1: `action_after_recovery` requires and checks the receipt binding of every re-verification result against the planned graph (mandatory, fail-closed)
+  - files: `src/evidencebound/recovery.py`, `tests/test_recovery_gate_findings.py` (F1 pins flip to "gate stays BLOCK"), `tests/test_graph_recovery.py` / `tests/test_external_consumer_contract.py` / examples only where callers must now pass bound results, `docs/findings/README.md` F1 row
+  - acceptance: F1 tests red first, then green; `.venv/Scripts/python examples/golden_acceptance.py` still `GOLDEN_ACCEPTANCE_PASS`; all 5 gates green. If callers outside the session budget break, stop with the gate fail-closed and move them to T3.
+  - serves: #82 OWNER F1-C; SECURITY_INVARIANT_COVERAGE invariant 7
+  - est: 55 min
+- [ ] T3 - F1-C part 2: breaking-change record and docs
+  - files: `CHANGELOG.md` (`Unreleased`: breaking change + migration note for unbound callers), `docs/SECURITY_INVARIANT_COVERAGE.md` (invariant 7 `covered`, gap cell emptied, citing the new tests), `SPEC.md`/`docs/INTEGRATION.md` where `action_after_recovery` is described
+  - acceptance: `.venv/Scripts/python -m pytest -q tests/test_security_invariant_coverage.py tests/test_findings_register.py` green (the coverage table is test-enforced); all 5 gates green. No version bump.
+  - serves: #82 OWNER F1-C
+  - est: 30 min
+- [ ] T4 - F2-B: reuse is transitive (a checkpoint with a non-reusable ancestor is planned for recomputation)
+  - files: `src/evidencebound/recovery.py` (planner), `tests/model/recovery_model.py` (reference model updated in the same commit), `tests/test_recovery_model.py` (exhaustive/property equivalence), `tests/test_recovery_gate_findings.py` (flip `test_f2_pinned_reusable_descendant_of_non_reusable_ancestor`, `test_f2_pinned_also_holds_next_to_an_unrelated_invalidation`), `docs/findings/README.md` F2 row, `docs/SECURITY_INVARIANT_COVERAGE.md` invariant 6 -> `covered`, `CHANGELOG.md`
+  - acceptance: F2 tests red first, then green; `.venv/Scripts/python -m pytest -q tests/test_recovery_model.py tests/test_graph_recovery.py` green (model and planner agree on every enumerated graph); all 5 gates green
+  - serves: #82 OWNER F2-B; invariant 6
+  - est: 55 min (split model vs planner if the equivalence enumeration needs rework)
+- [ ] T5 - Task 0 part 1: SECURITY_REVIEW port plan, first 7 docs
+  - files: `docs/findings/SECURITY_REVIEW_PORT_PLAN.md` (new; per-doc table: accurate vs current code with file/test citations / outdated / private content / proposed path e.g. `docs/security-review/`). Read-only source: `C:\Users\ppsb\projects\_audit\evidencebound-labs\SECURITY_REVIEW\` (README, SCOPE, TCB, TRUST_MODEL, KEY_TRUST_MODEL, ATTACK_MATRIX, INVARIANTS). **No labs text is copied**; only verdicts, citations into this repo, and proposed paths.
+  - acceptance: every cited `path::test` exists (`.venv/Scripts/python -m pytest -q --collect-only <cited node ids>` collects them); `.venv/Scripts/python tools/validate_public_ip_boundary.py` PASS; all 5 gates green
+  - serves: #82 task 0
+  - est: 50 min
+- [ ] T6 - Task 0 part 2: remaining 7 docs (MCP_BOUNDARY, OPA_COMPOSITION, PERSISTENCE_ASSUMPTIONS, REFERENCE_ENFORCEMENT, KNOWN_LIMITATIONS, REPRODUCE, TEST_EVIDENCE) + the exact proposed porting file list
+  - files: `docs/findings/SECURITY_REVIEW_PORT_PLAN.md`
+  - acceptance: as T5; the plan states the doc count found (14 files on disk vs "15 docs" in #82) and ends with the explicit list for an `OWNER: approve port <files>` reply
+  - serves: #82 task 0
+  - est: 50 min
+- [ ] T7 - Invariant 11 known gap: more evidence without semantic change
+  - files: new tests in `tests/` (key-state/provider fail-closed paths named in the invariant-11 gap cell), `docs/SECURITY_INVARIANT_COVERAGE.md` row 11 citations
+  - acceptance: `.venv/Scripts/python -m pytest -q <new test file>`; coverage table test green; behaviours that look wrong are pinned and get a register row, not fixed (P1-P3 still open)
+  - serves: #82 task 2
+  - est: 45 min
+- [ ] T8 - Invariant 12 known gap re-check after T1 (adapter lifecycle), close what tests alone can close
+  - files: `tests/test_adapter*.py`, `docs/SECURITY_INVARIANT_COVERAGE.md` row 12
+  - acceptance: as T7
+  - serves: #82 task 2
+  - est: 40 min
+- [ ] T9 - Coverage census: drive or justify uncovered lines/branches in the changed modules (`recovery.py`, `adapters/google_adk.py`) first
+  - files: `tests/`, `tools/coverage_census.py` allowlist (justification per entry)
+  - acceptance: `.venv/Scripts/python tools/coverage_census.py` exit 0 with fewer unexplained lines than its baseline (record both numbers)
+  - serves: #82 task 3
+  - est: 45 min
+- [ ] T10 - Reviewer packet #23 refresh after A1/F1/F2 fixes
+  - files: reviewer packet doc linked from #23 (locate first), `docs/SECURITY_INVARIANT_COVERAGE.md` cross-links
+  - acceptance: every node ID the packet cites is collected (`pytest --collect-only`); IP boundary PASS
+  - serves: #82 task 2 (keep #23 current)
+  - est: 30 min
+- [ ] T11 - ROADMAP: second independent runtime consuming EBCJ-1 vectors, smallest step (a stdlib-only, non-`evidencebound`-importing vector checker under `conformance/` with an AST import guard)
+  - files: `conformance/` (new checker), `tests/test_conformance_second_runtime.py`
+  - acceptance: `.venv/Scripts/python -m pytest -q tests/test_conformance_second_runtime.py`; the checker agrees with the published EBCJ-1 vectors; all 5 gates green
+  - serves: #82 task 4; ROADMAP "Next adoption/security work"
+  - est: 60 min
+- [ ] T12 - ROADMAP: provider/schema migration conformance, first fixture (persistence schema v1 file -> current reader, byte-stable digests)
+  - files: `tests/fixtures/`, `tests/test_schema_migration_conformance.py`
+  - acceptance: `.venv/Scripts/python -m pytest -q tests/test_schema_migration_conformance.py`; all 5 gates green
+  - serves: #82 task 4
+  - est: 50 min
+
+### Session log (2026-12-17)
+
+- 06:13-06:50 PLAN session: read #82 (body + OWNER comments), findings register, previous plan; ran the 5 gates (table above); wrote this plan. No code changed. T1 not started (PLAN session rule).
+
+## Night 2026-12-16 (refs #80)
 
 Branch: `night/2026-12-16` (worktree). Control issue: #80. Runner window 22:00–07:00 Europe/Kyiv.
 Legend: `[ ]` open · `[x]` done · `[!]` blocked (reason inline) · `[~]` split/partial.
