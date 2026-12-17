@@ -84,7 +84,7 @@ prices $4,900 and $15,000, the tier name Extended Assessment, and the third-part
 | Item | State | What would change it |
 |---|---|---|
 | Public-interest programme | Planned | Each commitment gets its evidence link |
-| No-fee checks for critical infrastructure | Planned. Criteria drafted; capacity decided: not before confirmed funding or the first paid checks, at most four a year, one at a time | Owner review of the criteria, a funding source and a start date |
+| No-fee checks for critical infrastructure | Planned. Criteria drafted; capacity decided: not before confirmed funding or the first paid checks, at most four a year, one at a time | Owner review of the criteria and a funding source; the start is tied to confirmed funding or the first paid check |
 | Authority-drift suite as a release | In development: code public, no tagged release | A tagged release with retained runs |
 | Second reader for the OWASP and NIST reading aid | Not done | Someone other than the author reproduces each relevance call |
 | Owner review of A4 criteria and B3 kit | Not done | Owner review |

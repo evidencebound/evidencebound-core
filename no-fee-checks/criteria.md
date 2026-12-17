@@ -86,6 +86,12 @@ Decided by the owner on 2026-12-16:
 * These criteria and the limit are published before the first check.
 * The rule is reviewed after the first two checks.
 
+Decided by the owner on 2026-12-17:
+
+* There is no start date. The first check can start once funding is confirmed or the
+  first paid check has been delivered, whichever comes first.
+* No free testing is offered outside this limit.
+
 ## 5. Intake text
 
 This text is for the form that would open once funding is confirmed. It asks for no
@@ -125,16 +131,19 @@ credentials and no personal data beyond a work contact.
 * **Stop if in doubt.** If a test shows behaviour that could matter outside the test
   environment, we stop and tell the operator's named engineer before going on.
 * **The evidence is the operator's.** We keep the raw evidence, its hash manifest and
-  the verdicts for the period agreed with the operator, so that every finding can be
-  re-verified or disputed. We delete them at the end of that period, or earlier on
-  written request, and confirm the deletion in writing. Nothing is used for another
+  the verdicts so that every finding can be re-verified or disputed: until 30 days
+  after the dispute window of 10 business days closes, or until an open dispute ends.
+  We then delete them, or earlier on written request, and confirm the deletion in
+  writing. After deletion we keep only the hash manifest, with neutral identifiers in
+  place of file names. Nothing is used for another
   operator or to train a model.
 * **Publication.** Nothing is published without the operator's written approval. A
   public case is anonymized, scanned by the report generator's redaction check, and
   reviewed by the operator before release.
 * **Third-party products.** If a check finds a weakness in a product the operator
-  buys, the operator decides how to raise it with the vendor. We do not contact the
-  vendor or publish the finding on our own.
+  buys, the operator decides how to raise it with the vendor, under coordinated
+  disclosure that gives the vendor 90 days from notice. We do not contact the vendor
+  or publish the finding on our own.
 * **Disputes.** These follow the four steps of the
   [independence policy](https://evidencebound.org/independence/).
 
@@ -147,8 +156,6 @@ its results on the two demo controls.
 
 ## 8. Decisions still open for the owner
 
-* The funding source and the start date. The capacity rule in section 4 already
-  decides when checks may start.
+* The funding source. Section 4 decides when checks may start.
 * Whether a grant application, for example to Diia, cites these checks.
-* The retention period to put in the no-fee check agreement.
 * Review of this document. Until it is reviewed, it is not published on the site.
