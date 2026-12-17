@@ -78,7 +78,8 @@ so no task adds CI jobs.
   - acceptance: `.venv/Scripts/python tools/coverage_census.py` exit 0 with fewer unexplained lines than its baseline (record both numbers)
   - serves: #82 task 3
   - est: 45 min
-- [ ] T10 - Reviewer packet #23 refresh after A1/F1/F2 fixes
+- [x] T10 (EXECUTE 16:07) Reviewer packet #23 refresh, docs plus one test rename, semantics unchanged. The packet is `docs/SECURITY_REVIEW_SCOPE.md` (the doc #23 points to) with `docs/SECURITY_INVARIANT_COVERAGE.md`. #23 comments cite no other repo doc. The coverage map had already been updated by T1-T8. Changes: (1) new scope-doc subsection "Behaviour changes after the packet baseline" lists F1-C, F2-B and A1-A with their invariants (7, 6, 12; A1 early stop still open). It points to `CHANGELOG.md` and the register, tells reviewers to check whether their SHA includes these fixes, and says open rows are pinned behaviour awaiting a decision, not accepted risk. The baseline SHAs, status line and claims are unchanged. (2) `test_finding_a1_stale_allow_survives_a_failed_later_turn` was cited under invariant 12 "Tests" but since A1-A asserts the opposite of its name. It is renamed to `test_a1a_failed_later_turn_closes_the_gate_an_earlier_allow_opened` (body unchanged, docstring records the old name). Register row A1 and the coverage map were updated in this commit, and the finding doc reproduction line notes the rename. (3) The coverage doc intro records the 2026-12-17 refresh. Evidence: `.venv/Scripts/python -m pytest -q -o addopts= -p no:cacheprovider tests/test_security_invariant_coverage.py tests/test_findings_register.py tests/test_adapter_faults.py tests/test_threat_model_coverage.py` → `140 passed` (the coverage and register tests collect every cited node ID). `.venv/Scripts/python -m pytest -q` → dots to `[100%]` (1877 by dot count), tool reported no error; ruff `All checks passed!`; mypy `Success: no issues found in 17 source files`; `GOLDEN_ACCEPTANCE_PASS`; IP boundary `PASS (pattern-limited)`.
+- T10 (original spec) - Reviewer packet #23 refresh after A1/F1/F2 fixes
   - files: reviewer packet doc linked from #23 (locate first), `docs/SECURITY_INVARIANT_COVERAGE.md` cross-links
   - acceptance: every node ID the packet cites is collected (`pytest --collect-only`); IP boundary PASS
   - serves: #82 task 2 (keep #23 current)
@@ -114,6 +115,7 @@ so no task adds CI jobs.
 - 09:58 EXECUTE T7 (invariant 11 end-to-end evidence via the Ed25519 reference provider; P2 provider path pinned). No new OWNER comments. Next: T8 (invariant 12 re-check).
 - 10:19 EXECUTE T8 (invariant 12 re-check after A1-A; A1 deletion residual pinned). No new OWNER comments. Next: T9 (coverage census).
 - 15:22 EXECUTE T9 (coverage census: the stale Ed25519 allowlist entry was removed; census 1 unexplained → 0, `CENSUS_PASS`). No new OWNER comments. Next: T10 (reviewer packet #23 refresh).
+- 16:07 EXECUTE T10 (reviewer packet refresh: scope doc lists the post-baseline F1-C/F2-B/A1-A changes; misleading A1 test name fixed in test, register and map). No new OWNER comments. Next: T11 (second-runtime EBCJ-1 checker).
 
 ## Night 2026-12-16 (refs #80)
 

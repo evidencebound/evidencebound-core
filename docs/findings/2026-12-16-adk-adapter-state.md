@@ -44,7 +44,10 @@ fresh session (`compat/google_adk_v2_7.py::early_stopped_lifecycle_is_blocked`),
 not cover this case.
 
 Reproduction: `test_finding_a1_stale_allow_survives_a_failed_later_turn[*]` (6 paths) and
-`test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state`.
+`test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state`. Since A1-A
+the first test asserts the fixed behaviour and is named
+`test_a1a_failed_later_turn_closes_the_gate_an_earlier_allow_opened` (renamed night
+2026-12-17, T10); the early-stop test still pins the open case.
 
 Options:
 - **A1-A**: at the start of `after_agent`, remove (or set to a non-ALLOW marker) `state[state_key]`

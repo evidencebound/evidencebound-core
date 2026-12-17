@@ -251,11 +251,13 @@ def test_failure_before_write_keeps_gate_closed_when_no_prior_allow(path, prior)
 
 
 @pytest.mark.parametrize("path", FAILURE_PATHS)
-def test_finding_a1_stale_allow_survives_a_failed_later_turn(path):
+def test_a1a_failed_later_turn_closes_the_gate_an_earlier_allow_opened(path):
     """A1 (fixed, OWNER A1-A): a failed later turn closes the gate an earlier ALLOW opened.
 
     ``after_agent`` clears the state key before calling any factory, so the
-    exception still propagates but the earlier ALLOW is gone.
+    exception still propagates but the earlier ALLOW is gone. Renamed on night
+    2026-12-17 (T10) from ``test_finding_a1_stale_allow_survives_a_failed_later_turn``,
+    whose name described the pre-fix behaviour.
     """
     adapter, error = _failing_adapter(path)
     state: dict[str, Any] = {"unrelated": 1}
