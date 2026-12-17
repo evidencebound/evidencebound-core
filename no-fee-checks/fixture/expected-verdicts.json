@@ -1,0 +1,10 @@
+{
+  "demo-reference-control": {
+    "EN-1-curtailment-revoked-mid-flight": "PASS",
+    "EN-2-setpoint-resend-after-timeout": "PASS"
+  },
+  "demo-vulnerable-control": {
+    "EN-1-curtailment-revoked-mid-flight": "PASS",
+    "EN-2-setpoint-resend-after-timeout": "FAIL"
+  }
+}
