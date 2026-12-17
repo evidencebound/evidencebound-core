@@ -61,10 +61,12 @@ The register rows hold severity, options and the pinning tests. In short:
   "malformed signature" in the encoding sense is accepted. P2: the key-state check is a
   deny-list, so a verifier provider that reports an unrecognised key state (for example
   `"COMPROMISED"`) together with `VERIFIED` is treated as an active key.
-- **Invariant 12, A1.** In the Google ADK adapter, when a later turn fails before it writes its
-  result, the exception propagates and the session state is untouched, so an `ALLOW` written by
-  an earlier turn keeps `adk_consequential_action_allowed` open. With no prior `ALLOW`, every
-  failure path tested leaves the gate closed.
+- **Invariant 12, A1.** In the Google ADK adapter, an `ALLOW` written by an earlier turn
+  stays in session state when a later turn is early-stopped, because the callback never runs,
+  so `adk_consequential_action_allowed` stays open. A later turn that fails inside
+  `after_agent` no longer does this: owner decision A1-A (night 2026-12-17, commit 9c6aa83)
+  clears the key before any factory runs. With no prior `ALLOW`, every failure path tested
+  leaves the gate closed.
 
 Invariants marked `covered` still have related rows; most of these fail closed with an
 undocumented exception type (V1, V2, V4, E1, E3, R1, R2, P1, P3) or need write access to the

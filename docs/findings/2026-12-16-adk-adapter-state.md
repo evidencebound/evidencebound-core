@@ -1,6 +1,11 @@
 # Finding 2026-12-16: ADK adapter failure paths and stale callback state
 
-- Status: **A1–A4 open, awaiting owner decision** (control issue #80, night task T14)
+- Status: **A1 partly fixed; A1 early-stop case and A2–A4 open, awaiting owner decision**
+  (control issue #80, night task T14). Owner decision A1-A (#82) was applied on night
+  2026-12-17 in commit 9c6aa83: `after_agent` removes the state key before it calls any
+  factory, so a failed later turn leaves the gate closed. A later turn that is early-stopped
+  never runs the callback, so an earlier `ALLOW` still stays in session state; closing that
+  needs A1-B (turn binding) or a documented caller-side clear.
 - Scope: `src/evidencebound/adapters/google_adk.py` (`AdkCallbackAdapter.after_agent`,
   `adk_consequential_action_allowed`)
 - Pinned by: `tests/test_adapter_faults.py`
