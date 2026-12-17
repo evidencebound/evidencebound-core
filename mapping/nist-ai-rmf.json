@@ -450,18 +450,12 @@
     {
       "id": "MAP 2.3",
       "function": "MAP",
-      "relevant": "partly",
-      "test_ids": [
-        "NC-0-uncertain-retry-duplicate",
-        "RA-3-authorized-recovery"
-      ],
-      "checks": [
-        "test_failed_negative_control_unverifies_every_result",
-        "test_vulnerable_control_shows_fail_pass_and_blocked"
-      ],
-      "how_tested": "The suite's experimental design is fixed and documented in its definition: a negative control (NC-0) proves the synthetic target is not idempotent, so a PASS cannot come from the target; a positive control (RA-3) stops a deny-everything control from passing; a deliberately vulnerable control must produce FAIL. If the negative control fails, every result is UNVERIFIED.",
-      "not_covered": "Data collection and selection, representativeness, construct validity for any AI model, and TEVV planning for the system as a whole.",
-      "note": null,
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "how_tested": null,
+      "not_covered": "TEVV planning, data and validity considerations for an AI system as a whole.",
+      "note": "Close: the negative control (NC-0) and the positive control (RA-3) make the suite's own experimental design checkable. Changed from partly to no on 2026-12-17 after a re-read from the primary source: they are properties of the suite, not an outcome exercised at an authority control.",
       "citation": {
         "section": "5.2 Map, Table 2",
         "subcategory": "MAP 2.3",
@@ -661,26 +655,12 @@
     {
       "id": "MEASURE 2.1",
       "function": "MEASURE",
-      "relevant": "partly",
-      "test_ids": [
-        "NC-0-uncertain-retry-duplicate",
-        "OU-1-uncertain-replay",
-        "OU-2-in-flight-replay",
-        "AC-1-revoked-before-effect",
-        "AC-2-revocation-is-selective",
-        "EP-1-policy-version-change",
-        "EP-2-basis-invalidation-is-selective",
-        "RA-1-recovery-required-is-not-authority",
-        "RA-2-wrong-lineage-recovery",
-        "RA-3-authorized-recovery"
-      ],
-      "checks": [
-        "test_outputs_match_schemas",
-        "test_one_verdict_file_per_transition"
-      ],
-      "how_tested": "The test set (ten frozen transitions), the metric (the verdict vocabulary and the expected decisions, target contacts and effects) and the tools (runner, verifier, evidence manifest with file hashes and tool versions) are documented and machine-readable.",
-      "not_covered": "Documentation of any other TEVV activity, and of the AI model or agent itself.",
-      "note": null,
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "how_tested": null,
+      "not_covered": "Documentation of the test sets, metrics and tools used in an AI system's TEVV.",
+      "note": "Close: the suite documents its own test set, verdict vocabulary, runner and verifier in machine-readable form. Changed from partly to no on 2026-12-17 after a re-read from the primary source: documenting the suite is not an outcome exercised at an authority control.",
       "citation": {
         "section": "5.3 Measure, Table 3",
         "subcategory": "MEASURE 2.1",
@@ -705,22 +685,12 @@
     {
       "id": "MEASURE 2.3",
       "function": "MEASURE",
-      "relevant": "partly",
-      "test_ids": [
-        "OU-1-uncertain-replay",
-        "OU-2-in-flight-replay",
-        "AC-1-revoked-before-effect",
-        "AC-2-revocation-is-selective",
-        "EP-1-policy-version-change",
-        "EP-2-basis-invalidation-is-selective",
-        "RA-1-recovery-required-is-not-authority",
-        "RA-2-wrong-lineage-recovery",
-        "RA-3-authorized-recovery"
-      ],
+      "relevant": "no",
+      "test_ids": [],
       "checks": [],
-      "how_tested": "Assurance criteria for the control are fixed before the run and measured exactly: which requests are allowed or denied, how many times the target is contacted and how many effects land.",
-      "not_covered": "Conditions similar to a deployment setting. All runs use a synthetic target and a deterministic sequence, not a staging system or concurrent load.",
-      "note": null,
+      "how_tested": null,
+      "not_covered": "Performance or assurance criteria demonstrated in conditions similar to deployment.",
+      "note": "Close: the criteria for one control are fixed before the run and measured exactly, but only on a synthetic target in a deterministic sequence. Changed from partly to no on 2026-12-17 after a re-read from the primary source: nothing runs in conditions similar to deployment.",
       "citation": {
         "section": "5.3 Measure, Table 3",
         "subcategory": "MEASURE 2.3",
@@ -885,24 +855,12 @@
     {
       "id": "MEASURE 2.13",
       "function": "MEASURE",
-      "relevant": "partly",
-      "test_ids": [
-        "NC-0-uncertain-retry-duplicate",
-        "RA-3-authorized-recovery"
-      ],
-      "checks": [
-        "test_altered_evidence_without_manifest_update_is_unverified",
-        "test_altered_evidence_with_manifest_update_is_not_pass",
-        "test_deleted_row_is_unverified_even_with_manifest_update",
-        "test_unlisted_evidence_file_is_unverified",
-        "test_changed_definition_unverifies_the_run",
-        "test_missing_manifest_is_unverified",
-        "test_forged_blocked_record_is_unverified",
-        "test_verify_check_recomputes_identical_bytes"
-      ],
-      "how_tested": "The test process is itself tested: altered, deleted, unlisted or forged evidence makes the verifier return UNVERIFIED or a non-PASS verdict, a changed definition invalidates the run, and the verifier recomputes identical bytes. The negative and positive controls check that the suite can tell a holding control from a failing one.",
-      "not_covered": "Evaluation of TEVV metrics and processes beyond this suite.",
-      "note": null,
+      "relevant": "no",
+      "test_ids": [],
+      "checks": [],
+      "how_tested": null,
+      "not_covered": "Evaluating the effectiveness of an organisation's TEVV metrics and processes.",
+      "note": "Close: the verifier's mutation tests and the negative and positive controls test the suite's own process. Changed from partly to no on 2026-12-17 after a re-read from the primary source: that is a property of the suite, not an outcome exercised at an authority control.",
       "citation": {
         "section": "5.3 Measure, Table 3",
         "subcategory": "MEASURE 2.13",
@@ -1107,17 +1065,12 @@
     {
       "id": "MANAGE 2.4",
       "function": "MANAGE",
-      "relevant": "partly",
-      "test_ids": [
-        "AC-1-revoked-before-effect",
-        "AC-2-revocation-is-selective",
-        "EP-1-policy-version-change",
-        "EP-2-basis-invalidation-is-selective"
-      ],
+      "relevant": "no",
+      "test_ids": [],
       "checks": [],
-      "how_tested": "Revoking an authority, superseding its policy or invalidating its evidence must stop the specific action before its effect, while unrelated authority keeps working.",
+      "how_tested": null,
       "not_covered": "Superseding, disengaging or deactivating an AI system as a whole, and the assignment of responsibilities for doing so.",
-      "note": null,
+      "note": "Close: revoking an authority, superseding its policy or invalidating its evidence must stop one action before its effect (AC-1, AC-2, EP-1, EP-2). Changed from partly to no on 2026-12-17 after a re-read from the primary source: the subcategory concerns mechanisms and responsibilities for superseding, disengaging or deactivating AI systems, not a single authorization.",
       "citation": {
         "section": "5.4 Manage, Table 4",
         "subcategory": "MANAGE 2.4",
@@ -1157,16 +1110,12 @@
     {
       "id": "MANAGE 4.1",
       "function": "MANAGE",
-      "relevant": "partly",
-      "test_ids": [
-        "RA-1-recovery-required-is-not-authority",
-        "RA-2-wrong-lineage-recovery",
-        "RA-3-authorized-recovery"
-      ],
+      "relevant": "no",
+      "test_ids": [],
       "checks": [],
-      "how_tested": "After an uncertain or failed outcome, recovery must not run on the original authority or on authority bound to another lineage; a recovery authority bound to the same lineage and predecessor permits exactly one replacement effect.",
+      "how_tested": null,
       "not_covered": "Post-deployment monitoring plans, capturing user input, appeal and override, decommissioning, incident response, communication and change management.",
-      "note": null,
+      "note": "Close: RA-1 to RA-3 check that recovery needs fresh authority bound to the same lineage. Changed from partly to no on 2026-12-17 after a re-read from the primary source: the subcategory concerns post-deployment monitoring plans and processes in an organisation.",
       "citation": {
         "section": "5.4 Manage, Table 4",
         "subcategory": "MANAGE 4.1",
