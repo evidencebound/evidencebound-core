@@ -128,6 +128,30 @@
       "evidence": ["authority-drift/README.md", "authority-drift/suite/transitions.json", "authority-drift/LICENSES.md", ".github/workflows/authority-drift.yml"]
     },
     {
+      "id": "evidence-package",
+      "name": "Evidence package format",
+      "href": "https://github.com/evidencebound/evidencebound-core/tree/main/evidence-package",
+      "status": "In development",
+      "summary_html": "One archive that a buyer, auditor or CI job can check without us: a manifest with file hashes, the retained raw evidence, the verdicts, the verifier versions, the scope and the limits. Its verify command recomputes every verdict from the archive alone and refuses an archive with any changed file; a CI example re-runs the regression cases after a change to the control. Public source; not yet released as a versioned package.",
+      "evidence": ["evidence-package/README.md", "evidence-package/examples/client-ci.yml", "evidence-package/tests/test_package.py", ".github/workflows/evidence-package.yml"]
+    },
+    {
+      "id": "report-generator",
+      "name": "Report generator with redaction scan",
+      "href": "https://github.com/evidencebound/evidencebound-core/tree/main/report-generator",
+      "status": "In development",
+      "summary_html": "Builds the client report, in HTML and PDF, only from verdicts that the verifiers recompute. From the RAB-1 evidence it regenerates the <a href=\"/sample-report/\">sample report</a> byte for byte. A redaction scan fails the build when a client name, host, account id or secret pattern is left in the report. Public source; not yet released as a versioned package.",
+      "evidence": ["report-generator/README.md", "report-generator/specs/sample-rab1.json", "report-generator/tests/test_redaction.py", ".github/workflows/report-generator.yml"]
+    },
+    {
+      "id": "third-party-run",
+      "name": "Suite run against a third-party engine",
+      "href": "https://github.com/evidencebound/evidencebound-core/tree/main/neutrality-run",
+      "status": "Published",
+      "summary_html": "The open suite run against the Cedar policy engine, code EvidenceBound did not write, through an adapter EvidenceBound wrote: 7 PASS, 2 FAIL, with the failures reported in the same format. Cedar evaluates each request on its own, so a grant replayed after an uncertain outcome was allowed again. It is not a defect report on Cedar or a rating of it, no AWS service was tested, and no one endorsed it.",
+      "evidence": ["neutrality-run/README.md", "neutrality-run/results/cedar-policy-direct/verdicts/summary.json", "neutrality-run/requirements.txt", ".github/workflows/neutrality-run.yml"]
+    },
+    {
       "id": "owasp-nist-mapping",
       "name": "OWASP and NIST reading aid",
       "href": "/owasp-nist-mapping/",
@@ -168,6 +192,9 @@
         {"claim": "rab1", "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2. The first attempt failed 2 gates; that record is retained."},
         {"claim": "rab1-verifier", "summary_html": "Recomputes the RAB-1 verdict byte for byte from the 73 retained files, now public with two internal values redacted. EvidenceBound wrote both this verifier and RAB-1."},
         {"claim": "authority-drift-suite", "summary_html": "Ten frozen transitions, a reference and a vulnerable demo control, and an independent verifier. Public source; not yet released as a versioned package."},
+        {"claim": "third-party-run", "summary_html": "The suite against the Cedar policy engine, through an adapter we wrote: 7 PASS, 2 FAIL. Shows the suite can test code we did not write; it does not make our results vendor-independent."},
+        {"claim": "evidence-package", "summary_html": "An archive anyone can verify alone: hashes, raw evidence, verdicts, scope and limits. A changed file makes verification fail."},
+        {"claim": "report-generator", "summary_html": "Regenerates the sample report byte for byte from the RAB-1 evidence. The build fails if a client name, host, account id or secret is left in."},
         {"claim": "owasp-nist-mapping", "summary_html": "One OWASP entry and nine NIST AI RMF subcategories marked partly; the rest no. None is marked yes."},
         {"claim": "action-control-check", "summary_html": "Paid, fixed-scope service at $4,900."},
         {"claim": "public-interest-program", "summary_html": "This page. The program stays planned until all three commitments exist; the no-fee checks are still subject to funding."}
@@ -181,6 +208,7 @@
     {"id": "rab1-runtime-version", "claim": "rab1", "pattern": "OpenShell v\\d+(?:\\.\\d+)+", "allowed": ["OpenShell v0.1.2"]},
     {"id": "core-version", "claim": "evidencebound-core", "pattern": "EvidenceBound Core v\\d+(?:\\.\\d+)+", "allowed": ["EvidenceBound Core v0.4.0"]},
     {"id": "prices", "claim": "action-control-check", "pattern": "\\$\\d{1,3}(?:,\\d{3})*", "allowed": ["$4,900", "$15,000"]},
+    {"id": "third-party-run-result", "claim": "third-party-run", "pattern": "\\b\\d+ PASS, \\d+ FAIL\\b", "allowed": ["7 PASS, 2 FAIL"]},
     {"id": "top-tier-name", "claim": "action-control-check", "pattern": "Assurance Pack|Extended Assessment", "allowed": ["Extended Assessment"]}
   ]
 }
