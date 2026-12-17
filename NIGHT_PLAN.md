@@ -72,7 +72,8 @@ so no task adds CI jobs.
   - acceptance: as T7
   - serves: #82 task 2
   - est: 40 min
-- [ ] T9 - Coverage census: drive or justify uncovered lines/branches in the changed modules (`recovery.py`, `adapters/google_adk.py`) first
+- [x] T9 (EXECUTE 15:22) Coverage census. Baseline `.venv/Scripts/python tools/coverage_census.py` → `1877 passed`, `CENSUS allowlisted=18 allowlist_entries=18 unlisted=0 stale=1`, `CENSUS_FAIL`, exit 1. `recovery.py` and `adapters/google_adk.py` (the changed modules) had 0 unlisted line or branch gaps after T1-T4 and T8; no test needed there. The one failure was a stale allowlist entry: the Ed25519 `except InvalidSignature:` branch is now taken both ways, because T7's misconfigured keyring tests raise other exception types through it (checked: census on `tests/test_signing_key_state_evidence.py` alone still reports that entry `STALE`). Entry removed, with a comment saying why. After: `CENSUS allowlisted=18 allowlist_entries=17 unlisted=0 stale=0`, `CENSUS_PASS`, `1877 passed`. Unexplained gaps (unlisted + stale): 1 → 0. Gates: `.venv/Scripts/python -m pytest -q` → dots to `[100%]`, tool reported no error; ruff `All checks passed!`; mypy `Success: no issues found in 17 source files`; `GOLDEN_ACCEPTANCE_PASS`; IP boundary `PASS (pattern-limited)`. The census is not in CI (`ci.yml` is protected tonight), so a stale entry can come back without a gate noticing.
+- T9 (original spec) - Coverage census: drive or justify uncovered lines/branches in the changed modules (`recovery.py`, `adapters/google_adk.py`) first
   - files: `tests/`, `tools/coverage_census.py` allowlist (justification per entry)
   - acceptance: `.venv/Scripts/python tools/coverage_census.py` exit 0 with fewer unexplained lines than its baseline (record both numbers)
   - serves: #82 task 3
@@ -112,6 +113,7 @@ so no task adds CI jobs.
 - 09:38 EXECUTE T6 (task 0 part 2: other 7 labs files, doc count, final port list of 2 files awaiting `OWNER: approve port`). No new OWNER comments. Next: T7 (invariant 11 evidence).
 - 09:58 EXECUTE T7 (invariant 11 end-to-end evidence via the Ed25519 reference provider; P2 provider path pinned). No new OWNER comments. Next: T8 (invariant 12 re-check).
 - 10:19 EXECUTE T8 (invariant 12 re-check after A1-A; A1 deletion residual pinned). No new OWNER comments. Next: T9 (coverage census).
+- 15:22 EXECUTE T9 (coverage census: the stale Ed25519 allowlist entry was removed; census 1 unexplained → 0, `CENSUS_PASS`). No new OWNER comments. Next: T10 (reviewer packet #23 refresh).
 
 ## Night 2026-12-16 (refs #80)
 
