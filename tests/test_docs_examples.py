@@ -57,7 +57,7 @@ def run_block(path: Path, index: int, namespace: dict[str, Any]) -> dict[str, An
 
 # Number of ```python blocks per document. A new block must be added here and given a
 # test below, so documentation code cannot silently go unexecuted.
-EXPECTED_BLOCKS = {README: 2, INTEGRATION: 1, PERSISTENCE: 3, SIGNED_RECEIPTS: 2}
+EXPECTED_BLOCKS = {README: 2, INTEGRATION: 2, PERSISTENCE: 3, SIGNED_RECEIPTS: 2}
 
 
 @pytest.mark.parametrize("path", sorted(EXPECTED_BLOCKS), ids=lambda p: p.name)
@@ -226,6 +226,18 @@ _BLOCKED_STATES: dict[str, Callable[[], object]] = {
 def test_integration_gate_fails_closed(name: str) -> None:
     # "Missing, malformed, REVIEW_REQUIRED, or BLOCK state returns False."
     assert _gated_side_effect(_BLOCKED_STATES[name]()) is False
+
+
+# --- docs/INTEGRATION.md block 1: reset before each ADK turn ------------------------------
+
+
+def test_integration_reset_block_closes_the_gate_on_an_earlier_allow() -> None:
+    # The real-ADK check is compat/google_adk_v2_7.py::before_agent_reset_closes_a1.
+    ns = run_block(INTEGRATION, 1, {"__name__": "__docs__"})
+    session = _Session(_allow_state())
+    assert _gated_side_effect(session.state) is True
+    ns["reset_verification"](callback_context=session)
+    assert _gated_side_effect(session.state) is False
 
 
 # --- public names the prose points to --------------------------------------------------
