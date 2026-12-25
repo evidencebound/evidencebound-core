@@ -40,12 +40,15 @@ def adk_consequential_action_allowed(
 
 @dataclass(slots=True)
 class AdkCallbackAdapter:
-    """Callable-compatible ADK after-agent adapter without an ADK dependency.
+    """Callable-compatible ADK agent-callback adapter without an ADK dependency.
 
-    Register ``adapter.after_agent`` as ``after_agent_callback``. The method
-    returns ``None`` so it does not replace the agent response. It stores the
-    structured EvidenceBound verification in ``callback_context.state`` when
-    that object exposes a mutable mapping-like ``state`` attribute.
+    Register ``adapter.before_agent`` as ``before_agent_callback`` and
+    ``adapter.after_agent`` as ``after_agent_callback``. Without ``before_agent``,
+    a turn that fails or is stopped early leaves an earlier turn's ``ALLOW`` in the
+    stored session (finding A1). Both return ``None`` so they do not replace the agent
+    response. ``after_agent`` stores the structured EvidenceBound verification in
+    ``callback_context.state`` when that object exposes a mutable mapping-like
+    ``state`` attribute.
     """
 
     evidencebound: EvidenceBound
@@ -55,6 +58,19 @@ class AdkCallbackAdapter:
     state_key: str = DEFAULT_ADK_STATE_KEY
     last_verification: VerificationResult | None = None
 
+    def before_agent(self, callback_context: Any) -> None:
+        """Replace the previous turn's stored result with a non-ALLOW marker.
+
+        ADK stores this state change before the agent runs, so the gate stays
+        closed unless this turn's ``after_agent`` completes with ``ALLOW``. A state
+        that rejects the write raises, which aborts the turn. ``last_verification``
+        is not reset. Returns ``None`` so the agent runs normally.
+        """
+        state = getattr(callback_context, "state", None)
+        if state is not None:
+            state[self.state_key] = None
+        return None
+
     def after_agent(self, callback_context: Any) -> None:
         state = getattr(callback_context, "state", None)
         # Finding A1 (OWNER A1-A): clear the previous turn's result before any
@@ -63,7 +79,7 @@ class AdkCallbackAdapter:
         # has no __delitem__. A state that rejects the write is left alone; the
         # write below then raises as before (finding A2).
         # ADK does not persist a callback's state changes when the callback raises,
-        # so the stored session can still hold the earlier ALLOW (A1, open part).
+        # so the stored session needs the before_agent reset as well (OWNER A1-D).
         if state is not None:
             try:
                 state[self.state_key] = None

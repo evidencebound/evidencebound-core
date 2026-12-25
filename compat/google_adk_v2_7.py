@@ -22,7 +22,6 @@ from evidencebound import (
     ProvenanceRecord,
 )
 from evidencebound.adapters.google_adk import (
-    DEFAULT_ADK_STATE_KEY,
     AdkCallbackAdapter,
     adk_consequential_action_allowed,
 )
@@ -223,11 +222,11 @@ async def _gate(sessions: InMemorySessionService, session_id: str) -> bool:
 
 
 async def pinned_a1_failed_later_turn() -> None:
-    """Finding A1, open part: pins the limitation, does not endorse it.
+    """Finding A1 without the ``before_agent`` hook: pins the limitation.
 
     Inside the failing turn the earlier ALLOW is cleared (A1-A). ADK then drops
     the callback's state changes because the callback raised, so the stored
-    session keeps the earlier ALLOW. Flip the last assertion when A1 is closed.
+    session keeps the earlier ALLOW. Registering ``before_agent`` closes this.
     """
     runner, sessions, adapter = await make_runner(session_id="failed-later-turn")
     run = {"user_id": USER_ID, "session_id": "failed-later-turn"}
@@ -254,7 +253,7 @@ async def pinned_a1_failed_later_turn() -> None:
 
 
 async def pinned_a1_early_stopped_later_turn() -> None:
-    """Finding A1, open part: an early-stopped later turn keeps the earlier ALLOW."""
+    """Finding A1 without ``before_agent``: an early-stopped turn keeps the earlier ALLOW."""
     runner, sessions, _adapter = await make_runner(session_id="early-later-turn")
     run = {"user_id": USER_ID, "session_id": "early-later-turn"}
     async for _event in runner.run_async(new_message=new_message(), **run):
@@ -267,10 +266,7 @@ async def pinned_a1_early_stopped_later_turn() -> None:
 
 
 async def before_agent_reset_closes_a1() -> None:
-    """The caller-side workaround in docs/INTEGRATION.md closes both A1 cases."""
-
-    def reset_verification(callback_context: Any) -> None:
-        callback_context.state[DEFAULT_ADK_STATE_KEY] = None
+    """Owner decision A1-D: registering ``before_agent`` closes both A1 cases."""
 
     def failing_factory(_ctx: Any) -> list[EvidenceRecord]:
         raise RuntimeError("synthetic evidence failure")
@@ -278,11 +274,11 @@ async def before_agent_reset_closes_a1() -> None:
     for case in ("failed", "early-stopped"):
         session_id = f"reset-{case}"
         runner, sessions, adapter = await make_runner(session_id=session_id)
-        runner.agent.before_agent_callback = reset_verification
+        runner.agent.before_agent_callback = adapter.before_agent
         run = {"user_id": USER_ID, "session_id": session_id}
         async for _event in runner.run_async(new_message=new_message(), **run):
             pass
-        assert await _gate(sessions, session_id)
+        assert await _gate(sessions, session_id), "before_agent must not block a completed turn"
         if case == "failed":
             adapter.evidence_factory = failing_factory
             try:
@@ -315,7 +311,7 @@ async def main() -> None:
     print("ADK_EARLY_STOP_BLOCK_PASS")
     await pinned_a1_failed_later_turn()
     await pinned_a1_early_stopped_later_turn()
-    print("ADK_A1_OPEN_LIMITATIONS_PINNED")
+    print("ADK_A1_WITHOUT_BEFORE_AGENT_PINNED")
     await before_agent_reset_closes_a1()
     print("ADK_BEFORE_AGENT_RESET_PASS")
     print("GOOGLE_ADK_COMPAT_PASS")

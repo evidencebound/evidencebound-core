@@ -1,8 +1,8 @@
 # Finding 2026-12-16: ADK adapter failure paths and stale callback state
 
-- Status: **A1 partly fixed and still open; A2-A4 open, awaiting owner decision**
-  (control issue #80, night task T14). Owner decision A1-A (#82) was applied on night
-  2026-12-17 in commit 9c6aa83 and corrected on 2026-12-25: see "A1 after A1-A" below.
+- Status: **A1 fixed by owner decisions A1-A and A1-D; A2-A4 open, awaiting owner decision**
+  (control issue #80, night task T14). A1-A (#82) was applied in commit 9c6aa83 and corrected on
+  2026-12-25; A1-D (owner, 2026-12-25) added `before_agent`. The fix needs both callbacks registered.
 - Scope: `src/evidencebound/adapters/google_adk.py` (`AdkCallbackAdapter.after_agent`,
   `adk_consequential_action_allowed`)
 - Pinned by: `tests/test_adapter_faults.py`
@@ -51,10 +51,10 @@ the first test asserts the fixed behaviour and is named
   callback at all. **In both cases the gate still answers `ALLOW` when it reads the stored
   session.** `compat/google_adk_v2_7.py::pinned_a1_failed_later_turn` and
   `::pinned_a1_early_stopped_later_turn` pin this in the ADK CI lane.
-- A `before_agent_callback` that writes `None` to the state key closes both cases: ADK stores its
-  state change before the agent runs
-  (`compat/google_adk_v2_7.py::before_agent_reset_closes_a1`). `docs/INTEGRATION.md`
-  gives this as the caller-side workaround. A1-D would ship it as part of the adapter.
+- **A1-D (applied):** `AdkCallbackAdapter.before_agent` writes `None` to the state key. ADK stores that
+  change before the agent runs, so both cases leave the gate closed
+  (`compat/google_adk_v2_7.py::before_agent_reset_closes_a1`). An integration that registers only
+  `after_agent` keeps the behaviour above; `docs/INTEGRATION.md` tells callers to register both.
 
 Options:
 - **A1-A**: at the start of `after_agent`, remove (or set to a non-ALLOW marker) `state[state_key]`

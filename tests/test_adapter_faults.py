@@ -10,8 +10,8 @@ Pinned current behaviour (semantics unchanged; see
 
 * A1: since owner decision A1-A, ``after_agent`` clears the key before any
   factory runs, so a failed turn closes the gate an earlier ``ALLOW`` opened on
-  that state object. Still open: an early-stopped turn (the callback never runs)
-  and the stored ADK session after a failed turn (``compat/google_adk_v2_7.py``).
+  that state object. A1-D adds ``before_agent``, which also covers an early-stopped
+  turn and the stored ADK session (``compat/google_adk_v2_7.py``).
 * A2: when ``state`` rejects the write (read-only mapping, non-mapping), the
   exception propagates *after* ``last_verification`` was updated, so
   ``last_verification`` and the state disagree.
@@ -431,6 +431,41 @@ def test_a1a_delete_error_propagates_before_factories_and_closes_the_gate():
     assert calls == []
     assert adapter.last_verification is first
     assert not adk_consequential_action_allowed(state)
+
+
+# --- A1-D: the before_agent reset -------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "state_cls", [dict, _MappingWithoutDelete], ids=["dict", "no-delitem"]
+)
+def test_a1d_before_agent_closes_the_gate_for_an_early_stopped_turn(state_cls):
+    adapter = _adapter()
+    state = state_cls()
+    adapter.after_agent(_context(state, evidence=_good_evidence("t1"), output={"t": 1}))
+    assert adk_consequential_action_allowed(state)
+    assert adapter.before_agent(callback_context=_context(state)) is None
+    # The turn stops here: after_agent never runs.
+    assert not adk_consequential_action_allowed(state)
+
+
+def test_a1d_completed_turn_reopens_the_gate_and_other_keys_are_untouched():
+    adapter = _adapter()
+    adapter.state_key = "custom.key"
+    state: dict[str, Any] = {KEY: "other adapter", "unrelated": 1}
+    adapter.before_agent(_context(state))
+    assert state == {KEY: "other adapter", "unrelated": 1, "custom.key": None}
+    adapter.after_agent(_context(state, evidence=_good_evidence("t"), output={"t": 1}))
+    assert adk_consequential_action_allowed(state, state_key="custom.key")
+
+
+def test_a1d_state_that_rejects_the_reset_aborts_the_turn():
+    with pytest.raises(TypeError):
+        _adapter().before_agent(_context(MappingProxyType({})))
+
+
+def test_a1d_missing_state_is_skipped():
+    _adapter().before_agent(object())
 
 
 def test_failure_does_not_swallow_the_exception_class():

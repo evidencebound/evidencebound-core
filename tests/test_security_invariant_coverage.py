@@ -210,7 +210,12 @@ def test_known_gaps_named_in_the_plan_are_stated() -> None:
     _, rows = coverage()
     gaps = {row[0]: set(register_ids(row[3])) for row in rows}
     related = {row[0]: set(register_ids(row[4])) for row in rows}
-    assert "A1" in gaps["12"]
+    assert "F3" in gaps["7"]
+    # A1 was fixed by owner decisions A1-A and A1-D (2026-12-25): invariant 12 must still cite
+    # it, now as related, and must not list it as an open gap.
+    assert "A1" not in gaps["12"]
+    assert "A1" in related["12"]
+    assert register_statuses()["A1"] == "fixed"
     # F1 was fixed by owner decision F1-C (night 2026-12-17): invariant 7 must still cite it,
     # now as related, and must not list it as an open gap.
     assert "F1" not in gaps["7"]

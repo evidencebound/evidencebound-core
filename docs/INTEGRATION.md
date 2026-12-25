@@ -59,16 +59,17 @@ if not adk_consequential_action_allowed(session.state):
 
 The helper returns `True` only when callback state contains an explicit serialized EvidenceBound `action == "ALLOW"`. Missing, malformed, `REVIEW_REQUIRED`, or `BLOCK` state returns `False`.
 
-**Sessions with more than one turn.** The stored result belongs to the last turn whose callback completed. If a later turn fails or is stopped early, the stored session still holds the earlier `ALLOW`, and the helper returns `True` (finding A1, open). Until that is closed, reset the key before each turn:
+**Sessions with more than one turn.** The stored result belongs to the last turn whose callback completed. Register both callbacks, so that a later turn that fails or is stopped early cannot leave an earlier `ALLOW` in the stored session:
 
 ```python
-from evidencebound.adapters.google_adk import DEFAULT_ADK_STATE_KEY
-
-def reset_verification(callback_context):
-    callback_context.state[DEFAULT_ADK_STATE_KEY] = None
-
-# register as before_agent_callback on the agent that uses adapter.after_agent
+agent_callbacks = {
+    "before_agent_callback": adapter.before_agent,  # clears the previous result
+    "after_agent_callback": adapter.after_agent,  # verifies and stores this turn's result
+}
+# agent = YourAgent(name="...", **agent_callbacks)
 ```
+
+With `after_agent` alone, the stored session keeps the earlier `ALLOW` in those cases and the helper returns `True` (finding A1).
 
 The real ADK compatibility acceptance exercises both lifecycle paths:
 
