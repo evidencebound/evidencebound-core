@@ -69,7 +69,7 @@ sha256sum -c SHA256SUMS
 For a future attested artifact downloaded from a trusted build, GitHub CLI can verify that a local artifact digest has a matching attestation in this repository:
 
 ```bash
-gh attestation verify evidencebound_core-0.4.0-py3-none-any.whl \
+gh attestation verify evidencebound_core-0.5.0-py3-none-any.whl \
   --repo evidencebound/evidencebound-core
 ```
 

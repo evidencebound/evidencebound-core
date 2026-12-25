@@ -22,6 +22,13 @@ Public API curation, threat model/spec/docs, reproducible benchmark, CI, clean-i
 
 These capabilities belong to `v0.4.0` and are not retroactively part of the original `v0.3.0` source release.
 
+## v0.5.0 — published on GitHub and PyPI, 2026-12-25
+
+- `action_after_recovery` requires `checkpoints=` and checks receipt binding (breaking);
+- `plan_recovery` treats reuse as transitive (breaking);
+- `AdkCallbackAdapter.before_agent` clears the previous turn's result, so it cannot outlive a failed or early-stopped turn;
+- known limitations are listed in `CHANGELOG.md` and `docs/findings/README.md`.
+
 ## Maintenance mode (from v0.5.0)
 
 After `v0.5.0`, EvidenceBound Core is in maintenance mode:

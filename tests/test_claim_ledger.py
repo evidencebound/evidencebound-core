@@ -135,7 +135,7 @@ def test_counts_versions_prices_and_tier_names_must_match_ledger_facts() -> None
         ("7/8 frozen scenarios", "rab1-frozen-scenarios"),
         ("74 retained files", "rab1-retained-files"),
         ("OpenShell v0.2.0", "rab1-runtime-version"),
-        ("EvidenceBound Core v0.5.0", "core-version"),
+        ("EvidenceBound Core v0.4.0", "core-version"),
         ("$3,900", "prices"),
         ("Assurance Pack", "top-tier-name"),
     ):
