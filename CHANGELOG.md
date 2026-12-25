@@ -4,7 +4,9 @@ All notable changes are documented here. The project follows Semantic Versioning
 
 ## [Unreleased]
 
-Proposed version: **0.5.0**. The changes to `action_after_recovery` and `plan_recovery` are breaking, so this is a minor release under the pre-1.0 rule above. It is planned as the last feature release before maintenance mode (`ROADMAP.md`).
+## [0.5.0] - 2026-12-25
+
+The changes to `action_after_recovery` and `plan_recovery` are breaking; each entry has a migration note. Google ADK integrations must register the new `before_agent` callback to get the full fix for stale `ALLOW` results.
 
 ### Added
 - `AdkCallbackAdapter.before_agent`: register it as `before_agent_callback` next to `after_agent`. It resets the stored result before each turn, so a turn that fails or is stopped early no longer leaves an earlier `ALLOW` in the ADK session (finding A1, owner decision A1-D). Existing integrations must add this registration to get the fix.

@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VALIDATOR = ROOT / "tools" / "validate_supply_chain.py"
 WORKFLOWS = ROOT / ".github" / "workflows"
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 WHEEL = f"evidencebound_core-{VERSION}-py3-none-any.whl"
 SDIST = f"evidencebound_core-{VERSION}.tar.gz"
 SBOM = "evidencebound-core.sbom.cdx.json"
@@ -282,7 +282,7 @@ NEGATIVE_CASES: dict[str, tuple[Callable[[Path], None], str]] = {
         "exactly one sdist",
     ),
     "wrong_artifact_prefix": (
-        _rename(SDIST, "evidencebound_kore-0.4.0.tar.gz"),
+        _rename(SDIST, "evidencebound_kore-0.5.0.tar.gz"),
         "evidencebound_kore",
     ),
     "dist_not_a_directory": (lambda d: None, "not a dist directory"),
