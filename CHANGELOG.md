@@ -4,11 +4,28 @@ All notable changes are documented here. The project follows Semantic Versioning
 
 ## [Unreleased]
 
+Proposed version: **0.5.0**. The changes to `action_after_recovery` and `plan_recovery` are breaking, so this is a minor release under the pre-1.0 rule above. It is planned as the last feature release before maintenance mode (`ROADMAP.md`).
+
 ### Added
+- `AdkCallbackAdapter.before_agent`: register it as `before_agent_callback` next to `after_agent`. It resets the stored result before each turn, so a turn that fails or is stopped early no longer leaves an earlier `ALLOW` in the ADK session (finding A1, owner decision A1-D). Existing integrations must add this registration to get the fix.
 - `tools/sentry_cron.py`: stdlib-only wrapper that reports a scheduled run (the night runner) to Sentry Crons as `in_progress` then `ok`/`error`, with the schedule kept in the repository. Off without `SENTRY_DSN`; a failed check-in never changes the job's exit code. The library itself stays dependency-free and sends nothing.
+- `conformance/EBCJ-1/check_vectors.mjs`: a second, non-Python EBCJ-1 runtime. It is a Node.js checker that uses only Node built-in modules (no npm packages, no `JSON.parse`) and checks the same corpus files as `check_vectors.py`. It has its own strict JSON parser with BigInt integers and duplicate-key rejection, and it orders keys by code point, not UTF-16. `tests/test_conformance_second_runtime.py` guards its imports and checks that it passes the corpus. It also checks that the checker catches corrupted copies (rounded big integers, UTF-16 key order, escaped U+2028, surrogate-pair escapes, duplicate keys) and agrees with the production implementation on generated values. These tests are skipped when no `node` is on `PATH`. The package itself has no new dependency.
+
+### Changed (breaking)
+- `action_after_recovery` now requires a keyword argument `checkpoints: Mapping[str, Checkpoint]` and checks the receipt binding of every required re-verification result with `verify_verification_receipt(result, checkpoints[id])`. It returns `BLOCK` when a required result or checkpoint is missing, either carries another ID, the result is not `ALLOW`, or its receipt is not bound to that checkpoint. Before, a hand-built or unbound `ALLOW` result with a matching ID opened the gate (finding F1, owner decision F1-C).
+  - Migration: pass the checkpoints the results were produced for, e.g. `action_after_recovery(cid, plan, reverified=results, checkpoints={c.checkpoint_id: c for c in rebuilt})`. After a step is recomputed under the same ID, pass the rebuilt checkpoint, not the one in the graph the plan was computed from; results for rebuilt checkpoints are not bound to the planning graph. Calls without `checkpoints=` now raise `TypeError`.
+- `plan_recovery` now treats reuse as transitive. An unaffected checkpoint is `reusable` only if its own result is a bound `ALLOW` **and** every ancestor is reusable. Otherwise it is in `requires_verification` with the reason `ancestor_not_reusable:<sorted IDs>` (unless its own result already fails, which keeps its own reason), gets `reverification_requirements` like any other non-reusable checkpoint, and is in `blocked` if consequential. Before, a checkpoint with its own bound `ALLOW` was reusable even when an ancestor was absent, `BLOCK`, `REVIEW_REQUIRED` or unbound (finding F2, owner decision F2-B).
+  - Migration: plans can now list fewer `reusable` and more `requires_verification` / `blocked` checkpoints for the same inputs. To keep a descendant reusable, supply bound `ALLOW` results for its ancestors too. Code that matched on reason strings should accept the new `ancestor_not_reusable:` prefix.
 
 ### Fixed
+- `AdkCallbackAdapter.after_agent` now clears `state[state_key]` before it calls any factory: it writes `None`, then deletes the key if the state supports deletion (ADK's own `State` does not). A turn that raises no longer leaves an earlier `ALLOW` in the state object it was given (finding A1, owner decision A1-A). Callers that read the key mid-turn now see no result. The stored ADK session also needs `before_agent`, see "Added".
 - `verify_checkpoint` now returns `BLOCK` for a checkpoint with no evidence even when its policy has `require_provenance=False`, as SPEC §4 requires. Before, it returned `ALLOW`, or `REVIEW_REQUIRED` when only new current evidence was supplied (`docs/findings/2026-12-16-verification-input-types.md`, V0).
+
+### Known limitations
+- Google ADK integrations that register only `after_agent` can still read an earlier turn's `ALLOW` from the stored session after a failed or early-stopped turn. Register `before_agent` too.
+- `action_after_recovery` cannot tell whether a re-verification result was produced after the invalidation (finding F3), and it trusts the `RecoveryPlan` it is given (finding O1). Pass fresh results and the unmodified output of `plan_recovery`.
+- A store migration through the `PersistenceStore` protocol loses replay protection unless the original operation payloads are supplied (finding M1).
+- F3, O1 and M1 are kept by owner decision. The full list is in `docs/findings/README.md`.
 
 ## [0.4.0] - 2026-10-05
 

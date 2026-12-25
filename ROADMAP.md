@@ -22,6 +22,18 @@ Public API curation, threat model/spec/docs, reproducible benchmark, CI, clean-i
 
 These capabilities belong to `v0.4.0` and are not retroactively part of the original `v0.3.0` source release.
 
+## Maintenance mode (from v0.5.0, proposed)
+
+After `v0.5.0`, EvidenceBound Core is in maintenance mode:
+
+- no new features or framework adapters are planned;
+- security reports are still handled as described in `SECURITY.md`, and fixes for wrong `ALLOW` results come first;
+- compatibility is tested only for the Python and Google ADK versions pinned in CI;
+- the open and accepted findings in `docs/findings/README.md` are documented behaviour, and any of them can be reopened by a real use case;
+- feature work resumes only when an outside user needs it. Please open an issue describing the integration.
+
+The list below is kept as a backlog, not as a commitment.
+
 ## Next adoption/security work
 
 - maintainer-authored clean-room external-consumer fixture using only public package APIs;

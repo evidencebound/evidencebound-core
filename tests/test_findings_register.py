@@ -32,7 +32,7 @@ REGISTER = FINDINGS / "README.md"
 HEADING = "## Register"
 COLUMNS = ["ID", "Item", "Source", "Severity", "Status", "Options", "Reply", "Pinned by"]
 SEVERITIES = frozenset({"medium", "low", "info"})
-STATUSES = frozenset({"open", "fixed"})
+STATUSES = frozenset({"open", "fixed", "accepted"})
 FINDING_HEADING = re.compile(r"^## ([A-Z]\d+)\b", re.MULTILINE)
 
 Row = list[str]
@@ -188,7 +188,7 @@ def test_register_covers_the_known_night_run_findings() -> None:
     ids = {row[0] for row in rows}
     from_docs = {fid for text in finding_docs().values() for fid in doc_finding_ids(text)}
     assert from_docs == {
-        *("F1", "F2", "S1", "S2"),
+        *("F1", "F2", "F3", "S1", "S2"),
         *("V0", "V1", "V2", "V3", "V4"),
         *("A1", "A2", "A3", "A4"),
         *("P1", "P2", "P3"),
@@ -197,7 +197,9 @@ def test_register_covers_the_known_night_run_findings() -> None:
         *("I1", "I2", "I3", "I4", "I5"),
         *("B1", "B2", "B3", "B4"),
     }
-    assert ids == from_docs | {"C1", "W1", "D1", "D2", "N1", "E1", "E2", "E3", "R1", "R2"}
+    assert ids == from_docs | {
+        *("C1", "W1", "D1", "D2", "N1", "E1", "E2", "E3", "R1", "R2", "O1", "M1"),
+    }
 
 
 # ---------------------------------------------------------------------------

@@ -213,6 +213,88 @@ async def early_stopped_lifecycle_is_blocked() -> None:
     assert not adk_consequential_action_allowed(after_close.state)
 
 
+async def _gate(sessions: InMemorySessionService, session_id: str) -> bool:
+    session = await sessions.get_session(
+        app_name=APP_NAME, user_id=USER_ID, session_id=session_id
+    )
+    assert session is not None
+    return adk_consequential_action_allowed(session.state)
+
+
+async def pinned_a1_failed_later_turn() -> None:
+    """Finding A1 without the ``before_agent`` hook: pins the limitation.
+
+    Inside the failing turn the earlier ALLOW is cleared (A1-A). ADK then drops
+    the callback's state changes because the callback raised, so the stored
+    session keeps the earlier ALLOW. Registering ``before_agent`` closes this.
+    """
+    runner, sessions, adapter = await make_runner(session_id="failed-later-turn")
+    run = {"user_id": USER_ID, "session_id": "failed-later-turn"}
+    async for _event in runner.run_async(new_message=new_message(), **run):
+        pass
+    assert await _gate(sessions, "failed-later-turn")
+
+    seen: list[bool] = []
+
+    def failing_factory(ctx: Any) -> list[EvidenceRecord]:
+        seen.append(adk_consequential_action_allowed(ctx.state.to_dict()))
+        raise RuntimeError("synthetic evidence failure")
+
+    adapter.evidence_factory = failing_factory
+    try:
+        async for _event in runner.run_async(new_message=new_message(), **run):
+            pass
+    except RuntimeError as exc:
+        assert "synthetic evidence failure" in str(exc), str(exc)
+    else:
+        raise AssertionError("the failing callback did not propagate")
+    assert seen == [False], "A1-A did not clear the earlier ALLOW in real ADK state"
+    assert await _gate(sessions, "failed-later-turn")
+
+
+async def pinned_a1_early_stopped_later_turn() -> None:
+    """Finding A1 without ``before_agent``: an early-stopped turn keeps the earlier ALLOW."""
+    runner, sessions, _adapter = await make_runner(session_id="early-later-turn")
+    run = {"user_id": USER_ID, "session_id": "early-later-turn"}
+    async for _event in runner.run_async(new_message=new_message(), **run):
+        pass
+    assert await _gate(sessions, "early-later-turn")
+    stream = runner.run_async(new_message=new_message(), **run)
+    await anext(stream)
+    await stream.aclose()
+    assert await _gate(sessions, "early-later-turn")
+
+
+async def before_agent_reset_closes_a1() -> None:
+    """Owner decision A1-D: registering ``before_agent`` closes both A1 cases."""
+
+    def failing_factory(_ctx: Any) -> list[EvidenceRecord]:
+        raise RuntimeError("synthetic evidence failure")
+
+    for case in ("failed", "early-stopped"):
+        session_id = f"reset-{case}"
+        runner, sessions, adapter = await make_runner(session_id=session_id)
+        runner.agent.before_agent_callback = adapter.before_agent
+        run = {"user_id": USER_ID, "session_id": session_id}
+        async for _event in runner.run_async(new_message=new_message(), **run):
+            pass
+        assert await _gate(sessions, session_id), "before_agent must not block a completed turn"
+        if case == "failed":
+            adapter.evidence_factory = failing_factory
+            try:
+                async for _event in runner.run_async(new_message=new_message(), **run):
+                    pass
+            except RuntimeError as exc:
+                assert "synthetic evidence failure" in str(exc), str(exc)
+            else:
+                raise AssertionError("the failing callback did not propagate")
+        else:
+            stream = runner.run_async(new_message=new_message(), **run)
+            await anext(stream)
+            await stream.aclose()
+        assert not await _gate(sessions, session_id), case
+
+
 async def main() -> None:
     installed = version("google-adk")
     assert installed == EXPECTED_ADK_VERSION, (
@@ -227,6 +309,11 @@ async def main() -> None:
     print("ADK_STATE_DELTA_PASS")
     await early_stopped_lifecycle_is_blocked()
     print("ADK_EARLY_STOP_BLOCK_PASS")
+    await pinned_a1_failed_later_turn()
+    await pinned_a1_early_stopped_later_turn()
+    print("ADK_A1_WITHOUT_BEFORE_AGENT_PINNED")
+    await before_agent_reset_closes_a1()
+    print("ADK_BEFORE_AGENT_RESET_PASS")
     print("GOOGLE_ADK_COMPAT_PASS")
 
 

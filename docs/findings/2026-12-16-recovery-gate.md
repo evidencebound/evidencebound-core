@@ -1,9 +1,9 @@
 # Finding 2026-12-16: recovery gate trusts unbound results and non-transitive reuse
 
-- Status: **open — awaiting owner decision** (control issue #80, night task T4)
+- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **fixed** (owner decision F2-B, night 2026-12-17, T4); F3 **accepted** (owner decision F3-A, 2026-12-25). Recorded in control issue #80, night task T4
 - Scope: `src/evidencebound/recovery.py` (`plan_recovery`, `action_after_recovery`), SPEC §7
 - Pinned by: `tests/test_recovery_gate_findings.py`
-- Trust semantics: **unchanged**. This record only describes and pins current behaviour.
+- Trust semantics: changed for F1 (F1-C) and F2 (F2-B), see below. The Behaviour and Reproduction sections describe the behaviour before each fix.
 
 Both observations are consistent with the current SPEC §7 text and with the independent
 reference model in `tests/model/recovery_model.py` (T3). They are therefore not
@@ -12,6 +12,15 @@ gives the guarantee that the `action_after_recovery` docstring ("Allow only trus
 reusable state or successfully re-verified prerequisites") suggests.
 
 ## F1 — `action_after_recovery` does not check receipt binding of re-verification results
+
+**Owner decision F1-C (#82), code change night 2026-12-17 (T2).** `action_after_recovery` now
+takes a mandatory keyword `checkpoints: Mapping[str, Checkpoint]` (the rebuilt checkpoints) and
+blocks unless every required result passes `verify_verification_receipt(result,
+checkpoints[id])`. The rows marked **`ALLOW`** below now give `BLOCK`. F1 is **fixed**
+(commit e92ba6c): the breaking change and migration note are in `CHANGELOG.md` `Unreleased`,
+SPEC §7 and `docs/INTEGRATION.md` describe the binding check, and invariant 7 in
+`docs/SECURITY_INVARIANT_COVERAGE.md` is `covered` (night 2026-12-17, T3). Not decided: whether
+the gate should also require `integrity is VERIFIED`.
 
 **Proposed severity:** medium (owner to confirm).
 
@@ -40,9 +49,10 @@ invalidated. The plan is `recompute = (analysis, decision)`, `blocked = (decisio
 | honest `BLOCK` results with `action` rewritten to `ALLOW` via `dataclasses.replace` (the result no longer matches its own receipt) | no | **`ALLOW`** |
 | honest `ALLOW` results for the correctly rebuilt checkpoints | no (they bind the *new* payloads) | `ALLOW` |
 
-Tests: `test_f1_pinned_unbound_same_id_allow_result_opens_gate`,
-`test_f1_pinned_hand_built_allow_result_opens_gate`,
-`test_f1_control_*`, `test_f1_context_rebuilt_checkpoint_results_do_not_bind_the_planned_graph`.
+Tests (before F1-C, these pinned the rows above; since night 2026-12-17 they are regression
+tests for the F1-C gate): `test_f1_unbound_same_id_allow_result_keeps_gate_blocked`,
+`test_f1_hand_built_allow_result_keeps_gate_blocked`, `test_f1_control_*`,
+`test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoints`.
 
 ### Impact
 
@@ -72,7 +82,48 @@ computed from. A binding check against the planning graph would reject the legit
 For F1-B and F1-C the owner should also decide whether the gate should require
 `integrity is VERIFIED` in addition to `action is ALLOW`.
 
+## F3 — replayed pre-invalidation results open the gate
+
+**Status: accepted** (owner decision F3-A, 2026-12-25: keep and document). Found 2026-12-25 while
+reviewing the F1-C change. **Proposed severity:** medium.
+
+### Behaviour
+
+F1-C checks that each result is bound to the checkpoint supplied with it. It does not check that
+the result was produced after the invalidation. If a caller passes the `ALLOW` results it held
+before the invalidation, together with the old checkpoints, the gate returns `ALLOW` although
+nothing was recomputed or re-verified. This holds for every `InvalidationReason`. The gate accepted
+such results before F1-C too, so this is not a regression.
+
+The gate cannot detect this from its arguments. Results carry no time or invalidation ID, and
+honestly re-verifying an unchanged checkpoint gives a result equal to the old one.
+
+Tests: `test_pinned_f3_replayed_pre_invalidation_results_open_the_gate`,
+`test_f3_honest_reverification_of_an_unchanged_checkpoint_equals_the_old_result`.
+
+### Remediation options
+
+- **F3-A. Keep and document.** The caller must pass only results produced after the invalidation,
+  verified against current evidence and policy. SPEC §7 and `docs/INTEGRATION.md` say so.
+- **F3-B. Reject known results.** The plan records the results it was computed from, and the gate
+  blocks an invalidated checkpoint whose result is unchanged. This also blocks an honest
+  re-verification that changed nothing, and it adds a field to `RecoveryPlan`.
+
 ## F2 — a reusable checkpoint can depend on a non-reusable ancestor
+
+**Owner decision F2-B (#82), night 2026-12-17 (T4).** Reuse is now transitive: `plan_recovery`
+marks a checkpoint `reusable` only if it and every ancestor are reusable. Otherwise it is in
+`requires_verification` with reason `ancestor_not_reusable:<sorted IDs>` (a checkpoint whose own
+result already fails keeps its own reason), gets path requirements, and is `blocked` when
+consequential. The planner and the reference model in `tests/model/recovery_model.py` changed in
+the same commit. The `test_f2_pinned_*` tests became regression tests
+(`test_f2_descendant_of_non_reusable_ancestor_is_not_reusable`,
+`test_f2_reuse_is_transitive_over_a_longer_path`,
+`test_f2_also_holds_next_to_an_unrelated_invalidation`, `test_f2_own_reason_wins_over_ancestor_reason`).
+The rows below describe the behaviour before the fix; for each of them the plan is now
+`requires_verification = (source, report)`, `reusable = ()`, `blocked = (report,)`, and the gate
+for `report` is `BLOCK` until both are re-verified. Recorded in `CHANGELOG.md` `Unreleased`;
+SPEC §7 and invariant 6 in `docs/SECURITY_INVARIANT_COVERAGE.md` are updated.
 
 **Proposed severity:** medium (owner to confirm).
 

@@ -9,7 +9,7 @@ Keep business/model code unchanged. At a boundary where an output becomes reusab
 3. call `eb.verify(...)` before reuse/action;
 4. persist the checkpoint + receipt through your application or a persistence provider if durable verification is required;
 5. when evidence/policy/work fails, call `invalidate()` and recompute only the plan’s affected nodes;
-6. require successful re-verification before a consequential recovered action.
+6. require successful re-verification before a consequential recovered action: pass `action_after_recovery` both the re-verification results (`reverified=`) and the checkpoints they were produced for (`checkpoints=`, the rebuilt checkpoints after recomputation); a result whose receipt is not bound to its checkpoint keeps the action blocked. Pass only results produced after the invalidation; the gate cannot detect an older result that is passed with its old checkpoint (finding F3). Pass the plan exactly as `plan_recovery` returned it; the gate trusts it (finding O1).
 
 The `run_guarded` helper demonstrates the thinnest callable adapter.
 
@@ -58,6 +58,18 @@ if not adk_consequential_action_allowed(session.state):
 ```
 
 The helper returns `True` only when callback state contains an explicit serialized EvidenceBound `action == "ALLOW"`. Missing, malformed, `REVIEW_REQUIRED`, or `BLOCK` state returns `False`.
+
+**Sessions with more than one turn.** The stored result belongs to the last turn whose callback completed. Register both callbacks, so that a later turn that fails or is stopped early cannot leave an earlier `ALLOW` in the stored session:
+
+```python
+agent_callbacks = {
+    "before_agent_callback": adapter.before_agent,  # clears the previous result
+    "after_agent_callback": adapter.after_agent,  # verifies and stores this turn's result
+}
+# agent = YourAgent(name="...", **agent_callbacks)
+```
+
+With `after_agent` alone, the stored session keeps the earlier `ALLOW` in those cases and the helper returns `True` (finding A1).
 
 The real ADK compatibility acceptance exercises both lifecycle paths:
 

@@ -98,13 +98,13 @@ Topological order and traversal-derived recovery sets are deterministic for the 
 Recovery planning is pure with respect to supplied graph, invalidations and verification results.
 
 - `recompute` contains checkpoints in the exact invalidation blast radius.
-- `reusable` contains only unaffected checkpoints with a supplied `ALLOW` verification result whose verification receipt is bound to the exact checkpoint payload currently present in the graph.
-- `requires_verification` contains unaffected checkpoints that cannot yet be safely classified as reusable.
+- `reusable` contains only unaffected checkpoints with a supplied `ALLOW` verification result whose verification receipt is bound to the exact checkpoint payload currently present in the graph, and whose ancestors are all reusable. Reuse is transitive: a checkpoint with a non-reusable ancestor is not reusable, even when its own result is a bound `ALLOW`.
+- `requires_verification` contains unaffected checkpoints that cannot yet be safely classified as reusable. A checkpoint that is here only because of a non-reusable ancestor has the reason `ancestor_not_reusable:` followed by the sorted, comma-separated IDs of its non-reusable ancestors.
 - `blocked` contains consequential actions that may not proceed under the current plan.
 
 For a non-reusable checkpoint, `reverification_requirements` contains only the non-reusable ancestors on its dependency path plus itself. This prevents an invalidation in an unrelated branch from becoming a false prerequisite.
 
-A consequential action remains blocked until every path-specific required checkpoint has a matching checkpoint ID and an `ALLOW` re-verification result. This is a deterministic trust gate; EvidenceBound does not itself schedule or rerun workers.
+A consequential action remains blocked until every path-specific required checkpoint has a matching checkpoint ID and an `ALLOW` re-verification result whose verification receipt is bound to the checkpoint it was produced for. `action_after_recovery` takes those checkpoints as the mandatory `checkpoints` mapping (after recomputation under the same ID, the rebuilt checkpoint, not the one in the planning graph) and blocks when a required result or checkpoint is missing, carries another ID, or fails `verify_verification_receipt`. The gate cannot tell whether a result was produced after the invalidation: the caller must supply only results of a new verification against current evidence and policy. The `RecoveryPlan` argument is caller-trusted input: the gate does not check it against a graph, so it must be the unmodified output of `plan_recovery`, not a hand-built, edited or untrusted stored plan. This is a deterministic trust gate; EvidenceBound does not itself schedule or rerun workers.
 
 ## 8. Replay
 

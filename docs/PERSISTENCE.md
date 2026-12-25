@@ -94,6 +94,8 @@ Unknown versions fail closed with `UnsupportedPersistenceSchema`. The alpha impl
 
 Future migrations must be explicit, versioned and covered by reconstruction/integrity tests.
 
+A migration through the `PersistenceStore` protocol needs the original operation payloads. The protocol has no replay export, and SQLite stores only payload digests. Without the payloads, checkpoints and verification results still migrate intact, but replay protection does not: the target reports an already applied operation as `APPLIED` again (finding M1). Keep the payloads, or do not retry old operations against the migrated store.
+
 `conformance/persistence-v1/` holds a frozen schema-v1 golden database (a deterministic SQL dump plus a manifest of expected digests, actions, replay state and recovery plans). `tests/test_persistence_schema_v1.py` checks that it still loads identically and that version-2 and other unknown or incomplete variants fail closed without any schema or row being changed. One known side effect: a refused open still switches the file to WAL journal mode, because the pragma runs before the version check.
 
 ## Corruption and external modification

@@ -2,9 +2,9 @@
 
 Every "Critical security invariant" must appear in the map, word for word and in order, and
 must name at least one collected, non-skipped pytest node. Register IDs cited in the map must
-exist in docs/findings/README.md; known gaps must be open rows, and the status column must say
-``known gap`` exactly when gaps are cited. Repository paths cited in the scope document must
-exist.
+exist in docs/findings/README.md; known gaps must be open or accepted rows, and the status
+column must say ``known gap`` exactly when gaps are cited. Repository paths cited in the scope
+document must exist.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ def coverage_problems(
 ) -> list[str]:
     """Return every way the map breaks its contract (empty means valid).
 
-    ``register`` maps register IDs to their status (``open`` or ``fixed``).
+    ``register`` maps register IDs to their status (``open``, ``accepted`` or ``fixed``).
     """
     if header != COLUMNS:
         return [f"coverage columns are {header}, expected {COLUMNS}"]
@@ -147,8 +147,10 @@ def coverage_problems(
         for fid in set(gap_ids) & set(related_ids):
             problems.append(f"{tag}: {fid} is both a known gap and related")
         for fid in gap_ids:
-            if register.get(fid, "open") != "open":
-                problems.append(f"{tag}: known gap {fid} is {register[fid]!r}, not open")
+            if register.get(fid, "open") not in ("open", "accepted"):
+                problems.append(
+                    f"{tag}: known gap {fid} is {register[fid]!r}, neither open nor accepted"
+                )
         want = "known gap" if gap_ids else "covered"
         if status != want:
             problems.append(f"{tag}: status {status!r}, expected {want!r}")
@@ -209,9 +211,25 @@ def test_known_gaps_named_in_the_plan_are_stated() -> None:
     # The map must not mark these invariants plainly covered while the pinned gaps stay open.
     _, rows = coverage()
     gaps = {row[0]: set(register_ids(row[3])) for row in rows}
-    assert "A1" in gaps["12"]
-    assert "F1" in gaps["7"]
-    assert "F2" in gaps["6"]
+    related = {row[0]: set(register_ids(row[4])) for row in rows}
+    # F3-A accepted the behaviour; it did not close the gap.
+    assert "F3" in gaps["7"]
+    assert register_statuses()["F3"] == "accepted"
+    # A1 was fixed by owner decisions A1-A and A1-D (2026-12-25): invariant 12 must still cite
+    # it, now as related, and must not list it as an open gap.
+    assert "A1" not in gaps["12"]
+    assert "A1" in related["12"]
+    assert register_statuses()["A1"] == "fixed"
+    # F1 was fixed by owner decision F1-C (night 2026-12-17): invariant 7 must still cite it,
+    # now as related, and must not list it as an open gap.
+    assert "F1" not in gaps["7"]
+    assert "F1" in related["7"]
+    assert register_statuses()["F1"] == "fixed"
+    # F2 was fixed by owner decision F2-B (night 2026-12-17): invariant 6 must still cite it,
+    # now as related, and must not list it as an open gap.
+    assert "F2" not in gaps["6"]
+    assert "F2" in related["6"]
+    assert register_statuses()["F2"] == "fixed"
 
 
 def test_every_repository_path_in_the_scope_document_exists() -> None:
@@ -284,7 +302,7 @@ def test_self_check_accepts_valid_map() -> None:
         (edit(1, 4, "Z9"), "related 'Z9' is not a register row"),
         (edit(0, 3, "F1, F1"), "duplicate known gap ID"),
         (edit(0, 4, "F1"), "F1 is both a known gap and related"),
-        (edit(1, 3, "V0"), "known gap V0 is 'fixed', not open"),
+        (edit(1, 3, "V0"), "known gap V0 is 'fixed', neither open nor accepted"),
         (edit(0, 5, "covered"), "status 'covered', expected 'known gap'"),
         (edit(1, 5, "known gap"), "status 'known gap', expected 'covered'"),
         (edit(0, 3, NONE), "status 'known gap', expected 'covered'"),

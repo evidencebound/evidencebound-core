@@ -32,6 +32,7 @@ from evidencebound import (
     ProvenanceRecord,
     verify_receipt,
 )
+from evidencebound.adapters.google_adk import AdkCallbackAdapter
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
@@ -57,7 +58,7 @@ def run_block(path: Path, index: int, namespace: dict[str, Any]) -> dict[str, An
 
 # Number of ```python blocks per document. A new block must be added here and given a
 # test below, so documentation code cannot silently go unexecuted.
-EXPECTED_BLOCKS = {README: 2, INTEGRATION: 1, PERSISTENCE: 3, SIGNED_RECEIPTS: 2}
+EXPECTED_BLOCKS = {README: 2, INTEGRATION: 2, PERSISTENCE: 3, SIGNED_RECEIPTS: 2}
 
 
 @pytest.mark.parametrize("path", sorted(EXPECTED_BLOCKS), ids=lambda p: p.name)
@@ -226,6 +227,26 @@ _BLOCKED_STATES: dict[str, Callable[[], object]] = {
 def test_integration_gate_fails_closed(name: str) -> None:
     # "Missing, malformed, REVIEW_REQUIRED, or BLOCK state returns False."
     assert _gated_side_effect(_BLOCKED_STATES[name]()) is False
+
+
+# --- docs/INTEGRATION.md block 1: both ADK callbacks registered ---------------------------
+
+
+def test_integration_callbacks_block_resets_an_earlier_allow() -> None:
+    # The real-ADK check is compat/google_adk_v2_7.py::before_agent_reset_closes_a1.
+    adapter = AdkCallbackAdapter(
+        evidencebound=EvidenceBound(policy=PolicyBinding("p", "1")),
+        evidence_factory=lambda _ctx: [],
+        output_factory=lambda _ctx: {},
+        agent_name="agent",
+    )
+    ns = run_block(INTEGRATION, 1, {"__name__": "__docs__", "adapter": adapter})
+    callbacks = ns["agent_callbacks"]
+    assert callbacks["after_agent_callback"] == adapter.after_agent
+    session = _Session(_allow_state())
+    assert _gated_side_effect(session.state) is True
+    callbacks["before_agent_callback"](callback_context=session)
+    assert _gated_side_effect(session.state) is False
 
 
 # --- public names the prose points to --------------------------------------------------
