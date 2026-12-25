@@ -28,8 +28,8 @@ finding, the decision and the pinning tests:
   re-verification result is receipt-bound to its checkpoint (invariant 7);
 - F2-B: `plan_recovery` treats reuse as transitive, so a checkpoint with a non-reusable ancestor
   is not `reusable` (invariant 6);
-- A1-A: the Google ADK adapter clears its state key before each turn, so a failed later turn no
-  longer leaves an earlier `ALLOW` in place (invariant 12; the early-stopped turn is still open).
+- A1-A: the Google ADK adapter clears its state key at the start of `after_agent` (invariant 12). This
+  does not reach the stored ADK session when the turn fails or is stopped early; A1 is still open.
 
 Open register rows are pinned current behaviour awaiting an owner decision, not accepted risk.
 `docs/SECURITY_INVARIANT_COVERAGE.md` says which of them are known gaps against an invariant.

@@ -188,7 +188,7 @@ def test_register_covers_the_known_night_run_findings() -> None:
     ids = {row[0] for row in rows}
     from_docs = {fid for text in finding_docs().values() for fid in doc_finding_ids(text)}
     assert from_docs == {
-        *("F1", "F2", "S1", "S2"),
+        *("F1", "F2", "F3", "S1", "S2"),
         *("V0", "V1", "V2", "V3", "V4"),
         *("A1", "A2", "A3", "A4"),
         *("P1", "P2", "P3"),

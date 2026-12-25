@@ -1,17 +1,8 @@
 # Finding 2026-12-16: ADK adapter failure paths and stale callback state
 
-- Status: **A1 partly fixed; A1 early-stop case and A2–A4 open, awaiting owner decision**
+- Status: **A1 partly fixed and still open; A2-A4 open, awaiting owner decision**
   (control issue #80, night task T14). Owner decision A1-A (#82) was applied on night
-  2026-12-17 in commit 9c6aa83: `after_agent` removes the state key before it calls any
-  factory, so a failed later turn leaves the gate closed. A later turn that is early-stopped
-  never runs the callback, so an earlier `ALLOW` still stays in session state; closing that
-  needs A1-B (turn binding) or a documented caller-side clear. The night 2026-12-17 T8
-  re-check pinned a second residual: the A1-A clearing only works when the state really
-  deletes the key. A `Mapping` state with no `__delitem__` (the `AttributeError` is ignored)
-  or a no-op one keeps the earlier `ALLOW` after a failed turn, and a `__delitem__` that
-  raises another error class aborts the turn before any factory runs, also keeping it
-  (`tests/test_adapter_faults.py::test_pinned_a1_*`). Whether ADK's own session state type
-  supports deletion was not checked here (ADK is not installed locally).
+  2026-12-17 in commit 9c6aa83 and corrected on 2026-12-25: see "A1 after A1-A" below.
 - Scope: `src/evidencebound/adapters/google_adk.py` (`AdkCallbackAdapter.after_agent`,
   `adk_consequential_action_allowed`)
 - Pinned by: `tests/test_adapter_faults.py`
@@ -49,6 +40,22 @@ the first test asserts the fixed behaviour and is named
 `test_a1a_failed_later_turn_closes_the_gate_an_earlier_allow_opened` (renamed night
 2026-12-17, T10); the early-stop test still pins the open case.
 
+### A1 after A1-A (checked 2026-12-25 against google-adk 2.7.0)
+
+- The first A1-A change used `del state[key]`. ADK's own `State` class has no `__delitem__`, the
+  adapter ignored the resulting `AttributeError`, and the change therefore did nothing in real
+  ADK. `after_agent` now writes a `None` marker before it tries to delete, so inside the failing
+  turn the earlier `ALLOW` is gone.
+- That does not reach the stored session. When a callback raises, ADK 2.7.0 emits no state event
+  for it, so the session service keeps the earlier `ALLOW`. An early-stopped turn never runs the
+  callback at all. **In both cases the gate still answers `ALLOW` when it reads the stored
+  session.** `compat/google_adk_v2_7.py::pinned_a1_failed_later_turn` and
+  `::pinned_a1_early_stopped_later_turn` pin this in the ADK CI lane.
+- A `before_agent_callback` that writes `None` to the state key closes both cases: ADK stores its
+  state change before the agent runs
+  (`compat/google_adk_v2_7.py::before_agent_reset_closes_a1`). `docs/INTEGRATION.md`
+  gives this as the caller-side workaround. A1-D would ship it as part of the adapter.
+
 Options:
 - **A1-A**: at the start of `after_agent`, remove (or set to a non-ALLOW marker) `state[state_key]`
   before calling any factory. A turn that fails or never completes then leaves the gate
@@ -58,6 +65,9 @@ Options:
   result. This needs an API addition and a doc change.
 - **A1-C**: keep the behaviour and document in INTEGRATION.md that the gate answers for the
   most recent *completed* callback in the session, not for the current turn.
+- **A1-D** (added 2026-12-25): add `AdkCallbackAdapter.before_agent`, which writes the marker, to be
+  registered as `before_agent_callback`. Additive and small. It protects only integrations that
+  register it.
 
 ## A2 (proposed: low): a rejected write leaves `last_verification` and the state disagreeing
 
@@ -97,7 +107,7 @@ Reproduction: `test_finding_a4_expired_valid_until_is_allowed_through_the_adapte
 Options: **A4-A** add an optional `clock: Callable[[], datetime]` field to the adapter and pass
 `now=clock()` when it is set. **A4-B** keep the behaviour and document it in INTEGRATION.md.
 
-Reply on #80 with `OWNER: A1-<A|B|C>, A2-<A|B|C>, A3-<A|B>, A4-<A|B>`.
+Reply on #80 with `OWNER: A1-<A|B|C|D>, A2-<A|B|C>, A3-<A|B>, A4-<A|B>`.
 
 ## Not covered
 

@@ -8,10 +8,10 @@ empty, a stale ``BLOCK`` and a stale ``ALLOW`` left by an earlier turn.
 Pinned current behaviour (semantics unchanged; see
 ``docs/findings/2026-12-16-adk-adapter-state.md``):
 
-* A1: since owner decision A1-A, ``after_agent`` deletes the key before any
-  factory runs, so a failed turn closes the gate an earlier ``ALLOW`` opened.
-  Still open and pinned: an early-stopped turn (the callback never runs) and a
-  state that does not really delete the key (night 2026-12-17, T8).
+* A1: since owner decision A1-A, ``after_agent`` clears the key before any
+  factory runs, so a failed turn closes the gate an earlier ``ALLOW`` opened on
+  that state object. Still open: an early-stopped turn (the callback never runs)
+  and the stored ADK session after a failed turn (``compat/google_adk_v2_7.py``).
 * A2: when ``state`` rejects the write (read-only mapping, non-mapping), the
   exception propagates *after* ``last_verification`` was updated, so
   ``last_verification`` and the state disagree.
@@ -292,9 +292,9 @@ def test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_sta
 
 # --- Invariant 12 re-check after A1-A (night 2026-12-17, T8) ---------------------
 #
-# A1-A clears the key with ``del state[key]`` and ignores KeyError, TypeError and
-# AttributeError. The tests below pin what that does and does not cover. They do
-# not change the adapter.
+# A1-A writes a ``None`` marker and then deletes the key, ignoring KeyError, TypeError
+# and AttributeError. The marker matters: ADK's own ``State`` has no ``__delitem__``, so
+# a plain ``del`` was a silent no-op there (found 2026-12-25 with google-adk 2.7.0).
 
 
 class _MappingWithoutDelete(Mapping[str, Any]):
@@ -388,30 +388,30 @@ def test_a1a_successful_block_turn_closes_gate_even_when_state_cannot_delete(sta
 @pytest.mark.parametrize("path", FAILURE_PATHS)
 @pytest.mark.parametrize("state_cls", [_MappingWithoutDelete, _MappingWithNoOpDelete],
                          ids=["no-delitem", "no-op-delitem"])
-def test_pinned_a1_stale_allow_survives_failed_turn_when_state_cannot_delete(path, state_cls):
-    """A1 residual (pinned, open): A1-A needs a state that really deletes the key.
+def test_a1a_failed_turn_closes_the_gate_even_when_state_cannot_delete(path, state_cls):
+    """A1-A must not depend on deletion: ADK's own ``State`` has no ``__delitem__``.
 
     The state is a ``Mapping``, so the gate trusts it. It has no ``__delitem__``
-    (AttributeError, ignored by A1-A) or one that keeps the value. A later turn
-    fails, the earlier ALLOW stays, and the gate is open for the failed turn.
+    or one that keeps the value. The marker written first still replaces the
+    earlier ALLOW, so a failed later turn leaves the gate closed.
     """
     adapter, error = _failing_adapter(path)
     state = state_cls()
     adapter.after_agent(
         _context(state, evidence=_good_evidence("prior"), output={"p": 1}, fail=False)
     )
-    prior_id = state[KEY]["checkpoint_id"]
+    assert adk_consequential_action_allowed(state)
     with pytest.raises(error):
         adapter.after_agent(_failing_turn(adapter, state))
-    assert adk_consequential_action_allowed(state)
-    assert state[KEY]["checkpoint_id"] == prior_id
+    assert state[KEY] is None
+    assert not adk_consequential_action_allowed(state)
 
 
-def test_pinned_a1_delete_error_propagates_before_factories_and_keeps_stale_allow():
-    """A1 residual (pinned, open): a ``del`` that raises another error class aborts the turn.
+def test_a1a_delete_error_propagates_before_factories_and_closes_the_gate():
+    """A1-A: a ``del`` that raises another error class aborts the turn, gate closed.
 
-    The error propagates out of ``after_agent`` before any factory runs, so the
-    earlier ALLOW stays and ``last_verification`` is unchanged.
+    The error propagates out of ``after_agent`` before any factory runs and
+    ``last_verification`` is unchanged, but the marker already replaced the ALLOW.
     """
     calls: list[str] = []
 
@@ -430,7 +430,7 @@ def test_pinned_a1_delete_error_propagates_before_factories_and_keeps_stale_allo
         adapter.after_agent(_context(state, evidence=_blocking_evidence("t2"), output={"t": 2}))
     assert calls == []
     assert adapter.last_verification is first
-    assert adk_consequential_action_allowed(state)
+    assert not adk_consequential_action_allowed(state)
 
 
 def test_failure_does_not_swallow_the_exception_class():

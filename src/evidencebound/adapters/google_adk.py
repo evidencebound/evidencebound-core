@@ -58,11 +58,15 @@ class AdkCallbackAdapter:
     def after_agent(self, callback_context: Any) -> None:
         state = getattr(callback_context, "state", None)
         # Finding A1 (OWNER A1-A): clear the previous turn's result before any
-        # factory runs, so a turn that fails cannot leave an earlier ALLOW open.
-        # A state that rejects the deletion is left alone; the write below then
-        # raises as before (finding A2).
+        # factory runs, so a turn that fails cannot leave an earlier ALLOW in this
+        # state object. The non-ALLOW marker comes first because ADK's own State
+        # has no __delitem__. A state that rejects the write is left alone; the
+        # write below then raises as before (finding A2).
+        # ADK does not persist a callback's state changes when the callback raises,
+        # so the stored session can still hold the earlier ALLOW (A1, open part).
         if state is not None:
             try:
+                state[self.state_key] = None
                 del state[self.state_key]
             except (KeyError, TypeError, AttributeError):
                 pass

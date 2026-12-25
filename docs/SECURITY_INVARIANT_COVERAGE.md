@@ -38,7 +38,7 @@ Column meanings:
 | 4 | Missing/refuted required evidence, required provenance loss, policy mismatch where applicable, malformed persisted trust state, and unverifiable protected state fail closed. | `tests/test_core.py::test_missing_provenance_and_missing_evidence_fail_closed`<br>`tests/test_core.py::test_empty_evidence_fails_closed`<br>`tests/test_core.py::test_stale_and_refuted_semantics`<br>`tests/test_adversarial.py::test_partial_current_state_loss_blocks`<br>`tests/test_adversarial.py::test_provenance_deletion_blocks_current_applicability`<br>`tests/test_persistence.py::test_unknown_record_version_fails_closed`<br>`tests/test_persistence_faults.py::test_corruption_matrix_never_yields_altered_allow` | — | V0, V1, V2, V4, E1, E3, R2 | covered |
 | 5 | Invalidating one graph node affects exactly that node and real descendants, not unrelated branches. | `tests/test_graph_recovery.py::test_exact_blast_radius_branch_case`<br>`tests/test_graph_recovery.py::test_unrelated_invalidation_does_not_block_verified_other_branch`<br>`tests/test_recovery_model.py::test_plan_equals_model_exhaustively_up_to_four_nodes`<br>`tests/test_persistence.py::test_invalidation_blast_radius_is_identical_after_restart` | — | G3 | covered |
 | 6 | Unaffected state is reusable only when an `ALLOW` verification result is cryptographically bound to the exact current checkpoint payload. | `tests/test_graph_recovery.py::test_recovery_reusable_means_verified_and_unaffected`<br>`tests/test_graph_recovery.py::test_unverified_unaffected_state_is_not_reusable`<br>`tests/test_graph_recovery.py::test_mismatched_allow_result_cannot_make_graph_checkpoint_reusable`<br>`tests/test_persistence.py::test_missing_verification_state_cannot_be_reused_or_allowed`<br>`tests/test_recovery_gate_findings.py::test_f2_descendant_of_non_reusable_ancestor_is_not_reusable`<br>`tests/test_recovery_gate_findings.py::test_f2_reuse_is_transitive_over_a_longer_path`<br>`tests/test_recovery_gate_findings.py::test_f2_also_holds_next_to_an_unrelated_invalidation`<br>`tests/test_recovery_model.py::test_plan_equals_model_exhaustively_up_to_four_nodes` | — | F2, G1, G2 | covered |
-| 7 | A consequential action remains blocked until every path-specific required re-verification succeeds. | `tests/test_graph_recovery.py::test_consequential_action_blocked_until_path_reverification_succeeds`<br>`tests/test_recovery_model.py::test_gate_equals_model_exhaustively_up_to_three_nodes`<br>`tests/test_recovery_gate_findings.py::test_f1_control_honest_non_allow_and_wrong_id_results_still_block`<br>`tests/test_recovery_gate_findings.py::test_f1_unbound_same_id_allow_result_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_hand_built_allow_result_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_one_unbound_result_on_the_path_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_missing_or_foreign_checkpoint_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoints` | — | F1, F2, O1 | covered |
+| 7 | A consequential action remains blocked until every path-specific required re-verification succeeds. | `tests/test_graph_recovery.py::test_consequential_action_blocked_until_path_reverification_succeeds`<br>`tests/test_recovery_model.py::test_gate_equals_model_exhaustively_up_to_three_nodes`<br>`tests/test_recovery_gate_findings.py::test_f1_control_honest_non_allow_and_wrong_id_results_still_block`<br>`tests/test_recovery_gate_findings.py::test_f1_unbound_same_id_allow_result_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_hand_built_allow_result_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_one_unbound_result_on_the_path_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_missing_or_foreign_checkpoint_keeps_gate_blocked`<br>`tests/test_recovery_gate_findings.py::test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoints` | F3 | F1, F2, O1 | known gap |
 | 8 | Replay/idempotency conflict cannot be silently treated as a duplicate success. | `tests/test_persistence.py::test_replay_duplicate_and_conflict_survive_restart`<br>`tests/test_persistence.py::test_bundle_replay_is_idempotent_only_for_same_persisted_bundle`<br>`tests/test_replay_persistence_model.py::test_every_short_sequence_matches_in_memory_guard`<br>`tests/test_persistence_concurrency.py::test_apply_operation_race_different_payloads_keeps_only_the_winner` | — | D2, N1, K2 | covered |
 | 9 | Persisted history is not trusted merely because it exists; SQLite state is reconstructed and verification bindings are checked on load. | `tests/test_persistence.py::test_tampered_checkpoint_fails_binding_after_reopen`<br>`tests/test_persistence.py::test_tampered_verification_state_fails_binding_after_reopen`<br>`tests/test_persistence_faults.py::test_corruption_matrix_never_yields_altered_allow`<br>`tests/test_persistence_schema_v1.py::test_v2_variant_of_whole_fixture_fails_closed`<br>`tests/test_threat_model_gaps.py::test_persisted_dependency_cycle_fails_reconstruction` | — | C1, D1, D2, W1, K1, R2 | covered |
 | 10 | Signed receipts authenticate bytes only under configured key trust; signatures do not prove upstream evidence truth. | `tests/test_signing.py::test_ed25519_signed_receipt_verifies_with_active_key`<br>`tests/test_signing.py::test_checkpoint_tamper_keeps_signature_authentic_but_fails_binding`<br>`tests/test_signing.py::test_unsigned_legacy_receipt_is_never_authenticated`<br>`tests/test_signing_properties.py::test_every_single_edit_of_a_signed_field_is_rejected`<br>`tests/test_signing_properties.py::test_valid_signature_from_another_registered_key_is_rejected` | — | S2 | covered |
@@ -62,6 +62,10 @@ The register rows hold severity, options and the pinning tests. In short:
   binding check mandatory: the gate takes `checkpoints=` and blocks unless every required result
   passes `verify_verification_receipt` against its checkpoint. F1 is now listed as related. F2
   stays related to invariant 7 because the plan's requirements are what the gate enforces.
+- **Invariant 7, F3 (open).** The gate checks that a result is bound to its checkpoint, not that it
+  was produced after the invalidation. Results from before the invalidation, passed with the old
+  checkpoints, open the gate without any re-verification. The invariant holds only when the
+  caller passes fresh results. `OWNER: F3-<A|B>` decides.
 - **Invariant 7, O1 (open, related).** The tests above cover plans returned by
   `plan_recovery`. The gate does not check the plan itself: a hand-built or edited
   `RecoveryPlan` that lists the target as reusable, or that drops path requirements, opens the
@@ -84,22 +88,15 @@ The register rows hold severity, options and the pinning tests. In short:
   `KeyState` members, the end-to-end grid (every state x valid/garbage/other-key signature)
   and misconfigured keyring entries (`PROVIDER_ERROR`) behave as invariant 11 states, so the
   gap stays limited to S1 and P2; closing it needs `OWNER: S1-<A|B|C>` and `OWNER: P2-<A|B|C>`.
-- **Invariant 12, A1.** In the Google ADK adapter, an `ALLOW` written by an earlier turn
-  stays in session state when a later turn is early-stopped, because the callback never runs,
-  so `adk_consequential_action_allowed` stays open. A later turn that fails inside
-  `after_agent` no longer does this: owner decision A1-A (night 2026-12-17, commit 9c6aa83)
-  clears the key before any factory runs. With no prior `ALLOW`, every failure path tested
-  leaves the gate closed. Re-check after A1-A (night 2026-12-17, T8): with a prior `ALLOW`,
-  every tested failure path (both factories, `checkpoint`, `verify`, a non-canonical output,
-  non-record evidence, an identical repeat) now closes the gate, the key is gone before any
-  factory runs, and a custom `state_key` is cleared without touching another adapter's key.
-  Two residual cases are pinned, not fixed, and stay under A1: the clearing needs a state
-  that really deletes the key. A `Mapping` state with no `__delitem__` or a no-op one keeps
-  the earlier `ALLOW` after a failed turn, and a `__delitem__` that raises another error class
-  aborts the turn before any factory runs, also keeping it. A successful later turn still
-  overwrites the key in both kinds of state. Tests alone cannot close the early-stop case or
-  these residuals; that needs `OWNER: A1-<A|B|C>` (A1-B, binding the gate to the turn, would
-  cover both).
+- **Invariant 12, A1.** In the Google ADK adapter, an `ALLOW` written by an earlier turn stays in the
+  stored session when a later turn is early-stopped (the callback never runs) or fails inside
+  `after_agent` (ADK 2.7.0 does not store a raising callback's state changes), so
+  `adk_consequential_action_allowed` stays open for a caller that reads the stored session.
+  Owner decision A1-A clears the key before any factory runs. That closes the gate on the state
+  object of the failing turn, for every tested failure path and also for a state without
+  `__delitem__`, such as ADK's own. With no prior `ALLOW`, every failure path tested leaves the
+  gate closed. `compat/google_adk_v2_7.py` pins the open cases and shows that a
+  `before_agent_callback` reset closes both. `OWNER: A1-<A|B|C|D>` decides.
 
 Invariants marked `covered` still have related rows; most of these fail closed with an
 undocumented exception type (V1, V2, V4, E1, E3, R1, R2, P1, P3) or need write access to the

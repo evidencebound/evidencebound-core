@@ -4,6 +4,8 @@ All notable changes are documented here. The project follows Semantic Versioning
 
 ## [Unreleased]
 
+Proposed version: **0.5.0**. The changes to `action_after_recovery` and `plan_recovery` are breaking, so this is a minor release under the pre-1.0 rule above. It is planned as the last feature release before maintenance mode (`ROADMAP.md`).
+
 ### Added
 - `tools/sentry_cron.py`: stdlib-only wrapper that reports a scheduled run (the night runner) to Sentry Crons as `in_progress` then `ok`/`error`, with the schedule kept in the repository. Off without `SENTRY_DSN`; a failed check-in never changes the job's exit code. The library itself stays dependency-free and sends nothing.
 - `conformance/EBCJ-1/check_vectors.mjs`: a second, non-Python EBCJ-1 runtime. It is a Node.js checker that uses only Node built-in modules (no npm packages, no `JSON.parse`) and checks the same corpus files as `check_vectors.py`. It has its own strict JSON parser with BigInt integers and duplicate-key rejection, and it orders keys by code point, not UTF-16. `tests/test_conformance_second_runtime.py` guards its imports and checks that it passes the corpus. It also checks that the checker catches corrupted copies (rounded big integers, UTF-16 key order, escaped U+2028, surrogate-pair escapes, duplicate keys) and agrees with the production implementation on generated values. These tests are skipped when no `node` is on `PATH`. The package itself has no new dependency.
@@ -15,8 +17,13 @@ All notable changes are documented here. The project follows Semantic Versioning
   - Migration: plans can now list fewer `reusable` and more `requires_verification` / `blocked` checkpoints for the same inputs. To keep a descendant reusable, supply bound `ALLOW` results for its ancestors too. Code that matched on reason strings should accept the new `ancestor_not_reusable:` prefix.
 
 ### Fixed
-- `AdkCallbackAdapter.after_agent` now removes `state[state_key]` before it calls any factory, so a later turn that raises can no longer leave an earlier `ALLOW` opening `adk_consequential_action_allowed` (finding A1, owner decision A1-A). Callers that read the key mid-turn now see it absent. A turn whose callback never runs (early stop) is not covered by this change.
+- `AdkCallbackAdapter.after_agent` now clears `state[state_key]` before it calls any factory: it writes `None`, then deletes the key if the state supports deletion (ADK's own `State` does not). A turn that raises no longer leaves an earlier `ALLOW` in the state object it was given (finding A1, owner decision A1-A). Callers that read the key mid-turn now see no result. This does not close A1 for the stored ADK session, see "Known limitations".
 - `verify_checkpoint` now returns `BLOCK` for a checkpoint with no evidence even when its policy has `require_provenance=False`, as SPEC §4 requires. Before, it returned `ALLOW`, or `REVIEW_REQUIRED` when only new current evidence was supplied (`docs/findings/2026-12-16-verification-input-types.md`, V0).
+
+### Known limitations
+- Google ADK sessions with more than one turn: if a later turn fails or is stopped early, the stored session keeps the earlier `ALLOW` and `adk_consequential_action_allowed` returns `True` (finding A1, open). `docs/INTEGRATION.md` shows a `before_agent_callback` reset that closes both cases.
+- `action_after_recovery` cannot tell whether a re-verification result was produced after the invalidation (finding F3, open), and it trusts the `RecoveryPlan` it is given (finding O1, open). Pass fresh results and the unmodified output of `plan_recovery`.
+- The full list is in `docs/findings/README.md`.
 
 ## [0.4.0] - 2026-10-05
 

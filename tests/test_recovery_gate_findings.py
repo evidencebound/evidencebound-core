@@ -15,6 +15,8 @@ F2  Fixed by owner decision F2-B (#82): reuse is transitive. A checkpoint is
     ``requires_verification`` (reason ``ancestor_not_reusable:<ids>`` when its
     own result is a bound ALLOW) and gets path requirements. The F2 tests below
     are regression tests for that rule.
+F3  Open (register row F3, pinned): the binding check does not show that a result was
+    produced after the invalidation, so replayed pre-invalidation results pass.
 O1  Open (register row O1, pinned): ``action_after_recovery`` trusts the
     ``RecoveryPlan`` it is given and never checks it against a graph. The
     ``test_pinned_o1_*`` tests flip if the owner picks O1-B.
@@ -233,6 +235,35 @@ def test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoin
         action_after_recovery("decision", plan, reverified=honest, checkpoints=_checkpoints(graph))
         is ActionDecision.BLOCK
     )
+
+
+# --- F3: replayed pre-invalidation results (register row F3, open) -------------------------
+
+
+@pytest.mark.parametrize("reason", list(InvalidationReason))
+def test_pinned_f3_replayed_pre_invalidation_results_open_the_gate(chain, reason):
+    """PINNED: old ALLOW results with the old checkpoints satisfy the F1-C gate.
+
+    Nothing was recomputed or re-verified. The results are bound to the checkpoints
+    supplied with them, and neither the plan nor a result says when it was produced.
+    """
+    graph, before = chain
+    plan = plan_recovery(
+        graph, {"analysis": reason}, verification=before, consequential={"decision"}
+    )
+    assert plan.blocked == ("decision",)
+    assert (
+        action_after_recovery(
+            "decision", plan, reverified=before, checkpoints=_checkpoints(graph)
+        )
+        is ActionDecision.ALLOW
+    )
+
+
+def test_f3_honest_reverification_of_an_unchanged_checkpoint_equals_the_old_result(chain):
+    """Why the gate cannot tell: the honest result is identical to the replayed one."""
+    graph, before = chain
+    assert verify_checkpoint(graph.get("analysis")) == before["analysis"]
 
 
 # --- F2: reusable descendant of a non-reusable ancestor ------------------------------------

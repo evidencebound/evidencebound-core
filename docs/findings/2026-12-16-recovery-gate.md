@@ -1,6 +1,6 @@
 # Finding 2026-12-16: recovery gate trusts unbound results and non-transitive reuse
 
-- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **fixed** (owner decision F2-B, night 2026-12-17, T4). Recorded in control issue #80, night task T4
+- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **fixed** (owner decision F2-B, night 2026-12-17, T4); F3 **open** (found 2026-12-25). Recorded in control issue #80, night task T4
 - Scope: `src/evidencebound/recovery.py` (`plan_recovery`, `action_after_recovery`), SPEC §7
 - Pinned by: `tests/test_recovery_gate_findings.py`
 - Trust semantics: changed for F1 (F1-C) and F2 (F2-B), see below. The Behaviour and Reproduction sections describe the behaviour before each fix.
@@ -81,6 +81,32 @@ computed from. A binding check against the planning graph would reject the legit
 
 For F1-B and F1-C the owner should also decide whether the gate should require
 `integrity is VERIFIED` in addition to `action is ALLOW`.
+
+## F3 — replayed pre-invalidation results open the gate
+
+**Status: open.** Found 2026-12-25 while reviewing the F1-C change. **Proposed severity:** medium.
+
+### Behaviour
+
+F1-C checks that each result is bound to the checkpoint supplied with it. It does not check that
+the result was produced after the invalidation. If a caller passes the `ALLOW` results it held
+before the invalidation, together with the old checkpoints, the gate returns `ALLOW` although
+nothing was recomputed or re-verified. This holds for every `InvalidationReason`. The gate accepted
+such results before F1-C too, so this is not a regression.
+
+The gate cannot detect this from its arguments. Results carry no time or invalidation ID, and
+honestly re-verifying an unchanged checkpoint gives a result equal to the old one.
+
+Tests: `test_pinned_f3_replayed_pre_invalidation_results_open_the_gate`,
+`test_f3_honest_reverification_of_an_unchanged_checkpoint_equals_the_old_result`.
+
+### Remediation options
+
+- **F3-A. Keep and document.** The caller must pass only results produced after the invalidation,
+  verified against current evidence and policy. SPEC §7 and `docs/INTEGRATION.md` say so.
+- **F3-B. Reject known results.** The plan records the results it was computed from, and the gate
+  blocks an invalidated checkpoint whose result is unchanged. This also blocks an honest
+  re-verification that changed nothing, and it adds a field to `RecoveryPlan`.
 
 ## F2 — a reusable checkpoint can depend on a non-reusable ancestor
 
