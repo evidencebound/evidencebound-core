@@ -69,12 +69,9 @@ ALLOWLIST: tuple[Allowed, ...] = (
         "branch", "graph.py", "DependencyGraph.get", "except KeyError as exc:",
         _EXCEPT_ALWAYS + " (dict lookup -> KeyError)",
     ),
-    Allowed(
-        "branch", "providers/ed25519.py", "Ed25519Verifier.verify",
-        "except InvalidSignature:",
-        "verify_signed_receipt passes bytes, so cryptography raises only InvalidSignature;"
-        " a direct call with non-bytes raises TypeError (caller misuse, cf. V4)",
-    ),
+    # providers/ed25519.py `except InvalidSignature:` is no longer listed: the misconfigured
+    # keyring tests in tests/test_signing_key_state_evidence.py raise other exception types
+    # through it, so both directions are taken.
     Allowed(
         "branch", "providers/sqlite.py", "SQLiteStore.commit_bundle", "except Exception:",
         "catch-all rollback handler: every exception matches",

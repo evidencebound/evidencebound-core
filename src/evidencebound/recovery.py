@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from .graph import DependencyGraph
-from .models import ActionDecision, InvalidationReason, VerificationResult
+from .models import ActionDecision, Checkpoint, InvalidationReason, VerificationResult
 from .verification import verify_verification_receipt
 
 
@@ -59,15 +59,29 @@ def plan_recovery(
 
     ``reusable`` means both unaffected by the invalidation blast radius and
     backed by a supplied ``ALLOW`` verification result cryptographically bound
-    to the exact checkpoint currently present in the graph.
+    to the exact checkpoint currently present in the graph, and every ancestor
+    meets the same condition (reuse is transitive). An unaffected checkpoint
+    whose own result qualifies but which has a non-reusable ancestor is in
+    ``requires_verification`` with reason
+    ``ancestor_not_reusable:<sorted non-reusable ancestor IDs>``.
     """
     order = graph.topological_order()
     affected = graph.blast_radius(invalidations) if invalidations else ()
     affected_set = set(affected)
     unaffected = tuple(node for node in order if node not in affected_set)
 
-    reusable = tuple(node for node in unaffected if _is_allowed(graph, verification, node))
-    reusable_set = set(reusable)
+    # Reuse is transitive (owner decision F2-B): a node is reusable only if it has
+    # its own bound ALLOW and every ancestor is reusable. Topological order means
+    # every ancestor is decided before the node; ancestors of an unaffected node
+    # are themselves unaffected.
+    locally_allowed = {node for node in unaffected if _is_allowed(graph, verification, node)}
+    reusable_set: set[str] = set()
+    for node in unaffected:
+        if node in locally_allowed and all(
+            ancestor in reusable_set for ancestor in graph.ancestors(node)
+        ):
+            reusable_set.add(node)
+    reusable = tuple(node for node in unaffected if node in reusable_set)
     requires_verification = tuple(node for node in unaffected if node not in reusable_set)
     non_reusable = affected_set | set(requires_verification)
 
@@ -80,6 +94,10 @@ def plan_recovery(
             reasons[node] = "depends_on_invalidated:" + ",".join(sorted(roots))
 
     for node in requires_verification:
+        if node in locally_allowed:
+            blocking = sorted(set(graph.ancestors(node)) - reusable_set)
+            reasons[node] = "ancestor_not_reusable:" + ",".join(blocking)
+            continue
         if verification is None or node not in verification:
             reasons[node] = "verification_missing"
             continue
@@ -117,8 +135,17 @@ def action_after_recovery(
     plan: RecoveryPlan,
     *,
     reverified: Mapping[str, VerificationResult],
+    checkpoints: Mapping[str, Checkpoint],
 ) -> ActionDecision:
-    """Allow only trusted reusable state or successfully re-verified prerequisites."""
+    """Allow only trusted reusable state or successfully re-verified prerequisites.
+
+    ``checkpoints`` holds the checkpoints the re-verification results are for:
+    after a step is recomputed under the same ID, that is the rebuilt checkpoint,
+    not the one in the graph the plan was computed from. Every required result
+    must have an ``ALLOW`` action and a receipt bound to ``checkpoints[id]``
+    (``verify_verification_receipt``). A missing result or checkpoint, a
+    checkpoint with another ID, or an unbound result blocks.
+    """
     if checkpoint_id in plan.reusable:
         return ActionDecision.ALLOW
 
@@ -128,10 +155,14 @@ def action_after_recovery(
 
     for required_id in required:
         result = reverified.get(required_id)
+        checkpoint = checkpoints.get(required_id)
         if (
             result is None
+            or checkpoint is None
             or result.checkpoint_id != required_id
+            or checkpoint.checkpoint_id != required_id
             or result.action is not ActionDecision.ALLOW
+            or not verify_verification_receipt(result, checkpoint)
         ):
             return ActionDecision.BLOCK
     return ActionDecision.ALLOW

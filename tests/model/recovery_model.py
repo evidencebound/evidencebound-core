@@ -14,19 +14,22 @@ Modelled rules:
   smallest such node first.
 * SPEC 7: ``recompute`` is the blast radius. ``reusable`` is the unaffected nodes
   whose supplied result is an ``ALLOW`` bound to the exact checkpoint now in the
-  graph. ``requires_verification`` is every other unaffected node. ``blocked`` is
+  graph, and whose ancestors all meet the same condition (owner decision F2-B,
+  #82: reuse is transitive). ``requires_verification`` is every other unaffected
+  node; one that fails only through an ancestor gets the reason
+  ``ancestor_not_reusable:<sorted non-reusable ancestors>``. ``blocked`` is
   every consequential node that is not reusable. For a non-reusable node, the
   reverification requirement is the non-reusable members of its ancestors plus
   itself.
 * SPEC 7 gate: a reusable node is allowed. A non-reusable node is allowed only if
-  every requirement has a result with matching checkpoint ID and ``ALLOW``.
-  Nodes absent from the plan are blocked.
+  every requirement has a result with matching checkpoint ID and ``ALLOW`` whose
+  receipt is bound to the checkpoint supplied for that ID. Nodes absent from the
+  plan are blocked.
 
-Gate note: the SPEC 7 gate wording asks only for a matching checkpoint ID and an
-``ALLOW`` action, not for receipt binding. The model follows that wording, so an
-``ALLOW_UNBOUND`` re-verification result satisfies the gate here exactly as it
-does in the implementation. Whether that is intended is a T4 finding question,
-not something this model decides.
+Gate note: owner decision F1-C (#82, finding F1) made receipt binding of every
+re-verification result mandatory. ``ALLOW_BOUND`` here means bound to the
+checkpoint the caller supplies for the ID, so ``ALLOW_UNBOUND`` no longer
+satisfies the gate.
 """
 from __future__ import annotations
 
@@ -113,7 +116,11 @@ def model_plan(
     for root in roots:
         affected |= reachable_from(graph, root)
     unaffected = set(graph) - affected
-    reusable = {n for n in unaffected if verification.get(n, VState.ABSENT) is VState.ALLOW_BOUND}
+    locally_ok = {
+        n for n in unaffected if verification.get(n, VState.ABSENT) is VState.ALLOW_BOUND
+    }
+    # F2-B: reusable only if the node and every ancestor are locally reusable.
+    reusable = {n for n in locally_ok if ancestors_of(graph, n) <= locally_ok}
     requires = unaffected - reusable
     non_reusable = affected | requires
 
@@ -125,7 +132,11 @@ def model_plan(
             hit = sorted(r for r in roots if node in reachable_from(graph, r))
             reasons[node] = "depends_on_invalidated:" + ",".join(hit)
     for node in requires:
-        reasons[node] = _REASON[verification.get(node, VState.ABSENT)]
+        if node in locally_ok:
+            bad = sorted(ancestors_of(graph, node) - reusable)
+            reasons[node] = "ancestor_not_reusable:" + ",".join(bad)
+        else:
+            reasons[node] = _REASON[verification.get(node, VState.ABSENT)]
 
     requirements = {
         node: _in_order(graph, (ancestors_of(graph, node) | {node}) & non_reusable)
@@ -144,8 +155,8 @@ def model_plan(
 
 
 def gate_accepts(state: VState) -> bool:
-    """SPEC 7 gate: matching checkpoint ID and ALLOW (binding not required)."""
-    return state in (VState.ALLOW_BOUND, VState.ALLOW_UNBOUND)
+    """SPEC 7 gate after F1-C: matching checkpoint ID, ALLOW and a bound receipt."""
+    return state is VState.ALLOW_BOUND
 
 
 def model_action(node: str, plan: ModelPlan, reverified: Mapping[str, VState]) -> bool:

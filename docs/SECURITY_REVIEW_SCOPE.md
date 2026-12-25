@@ -17,6 +17,23 @@ The release tag is immutable historical evidence. Post-release signed receipts, 
 
 Before starting a review, record the exact review SHA and use that SHA throughout findings and reproduction notes.
 
+### Behaviour changes after the packet baseline
+
+Owner-decided fixes made after the baseline change trust semantics the attack hypotheses below
+probe. Check whether your review SHA contains them; `CHANGELOG.md` (`Unreleased` or a later
+release) records each one with a migration note, and `docs/findings/README.md` holds the
+finding, the decision and the pinning tests:
+
+- F1-C: `action_after_recovery` requires `checkpoints=` and blocks unless every required
+  re-verification result is receipt-bound to its checkpoint (invariant 7);
+- F2-B: `plan_recovery` treats reuse as transitive, so a checkpoint with a non-reusable ancestor
+  is not `reusable` (invariant 6);
+- A1-A: the Google ADK adapter clears its state key before each turn, so a failed later turn no
+  longer leaves an earlier `ALLOW` in place (invariant 12; the early-stopped turn is still open).
+
+Open register rows are pinned current behaviour awaiting an owner decision, not accepted risk.
+`docs/SECURITY_INVARIANT_COVERAGE.md` says which of them are known gaps against an invariant.
+
 ## What EvidenceBound is intended to enforce
 
 EvidenceBound is a framework-neutral Python trust runtime for agent/application checkpoints. Its deterministic core binds evidence, provenance and policy/version metadata to protected checkpoint state, verifies historical integrity separately from current applicability, emits proof receipts, models checkpoint dependencies, computes exact descendant invalidation, separates reusable state from re-verification/recompute work, and provides fail-closed action decisions.

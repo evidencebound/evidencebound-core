@@ -8,9 +8,10 @@ empty, a stale ``BLOCK`` and a stale ``ALLOW`` left by an earlier turn.
 Pinned current behaviour (semantics unchanged; see
 ``docs/findings/2026-12-16-adk-adapter-state.md``):
 
-* A1: when a turn fails before the adapter writes (a factory, ``checkpoint`` or
-  ``verify`` raises), the exception propagates and the state is untouched, so a
-  stale ``ALLOW`` from an earlier turn still opens the gate.
+* A1: since owner decision A1-A, ``after_agent`` deletes the key before any
+  factory runs, so a failed turn closes the gate an earlier ``ALLOW`` opened.
+  Still open and pinned: an early-stopped turn (the callback never runs) and a
+  state that does not really delete the key (night 2026-12-17, T8).
 * A2: when ``state`` rejects the write (read-only mapping, non-mapping), the
   exception propagates *after* ``last_verification`` was updated, so
   ``last_verification`` and the state disagree.
@@ -21,7 +22,7 @@ Pinned current behaviour (semantics unchanged; see
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Mapping
 from types import MappingProxyType, SimpleNamespace
 from typing import Any
 
@@ -240,29 +241,34 @@ def test_failure_before_write_keeps_gate_closed_when_no_prior_allow(path, prior)
     adapter, error = _failing_adapter(path)
     state: dict[str, Any] = {}
     _prime_ok(adapter, state, prior)
-    before_state = dict(state)
     before_last = adapter.last_verification
     with pytest.raises(error):
         adapter.after_agent(_failing_turn(adapter, state))
-    assert state == before_state
+    # A1-A: the key is cleared before any factory runs, so a failed turn leaves none.
+    assert state == {}
     assert adapter.last_verification is before_last
     assert not adk_consequential_action_allowed(state)
 
 
 @pytest.mark.parametrize("path", FAILURE_PATHS)
-def test_finding_a1_stale_allow_survives_a_failed_later_turn(path):
-    """A1 (pinned): the exception propagates, but the earlier ALLOW stays in state."""
+def test_a1a_failed_later_turn_closes_the_gate_an_earlier_allow_opened(path):
+    """A1 (fixed, OWNER A1-A): a failed later turn closes the gate an earlier ALLOW opened.
+
+    ``after_agent`` clears the state key before calling any factory, so the
+    exception still propagates but the earlier ALLOW is gone. Renamed on night
+    2026-12-17 (T10) from ``test_finding_a1_stale_allow_survives_a_failed_later_turn``,
+    whose name described the pre-fix behaviour.
+    """
     adapter, error = _failing_adapter(path)
-    state: dict[str, Any] = {}
+    state: dict[str, Any] = {"unrelated": 1}
     _prime_ok(adapter, state, "ALLOW")
-    before_state = dict(state)
     before_last = adapter.last_verification
     with pytest.raises(error):
         adapter.after_agent(_failing_turn(adapter, state))
-    assert state == before_state
+    assert KEY not in state
+    assert state == {"unrelated": 1}
     assert adapter.last_verification is before_last
-    # Fail-open path: the gate still answers for the *earlier* turn.
-    assert adk_consequential_action_allowed(state)
+    assert not adk_consequential_action_allowed(state)
 
 
 def test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state():
@@ -282,6 +288,149 @@ def test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_sta
     session_state["agent_output"] = {"turn": 2}  # turn 2 output, callback not reached
     assert adk_consequential_action_allowed(session_state)
     assert session_state[KEY]["checkpoint_id"] == turn1_id
+
+
+# --- Invariant 12 re-check after A1-A (night 2026-12-17, T8) ---------------------
+#
+# A1-A clears the key with ``del state[key]`` and ignores KeyError, TypeError and
+# AttributeError. The tests below pin what that does and does not cover. They do
+# not change the adapter.
+
+
+class _MappingWithoutDelete(Mapping[str, Any]):
+    """A read/write ``Mapping`` (so the gate trusts it) that has no ``__delitem__``."""
+
+    def __init__(self) -> None:
+        self.data: dict[str, Any] = {}
+
+    def __getitem__(self, key: str) -> Any:
+        return self.data[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self.data)
+
+    def __len__(self) -> int:
+        return len(self.data)
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.data[key] = value
+
+
+class _MappingWithNoOpDelete(_MappingWithoutDelete):
+    """Accepts ``del`` without error but keeps the value."""
+
+    def __delitem__(self, key: str) -> None:
+        return None
+
+
+class _MappingWithFailingDelete(_MappingWithoutDelete):
+    """``del`` raises an error class that A1-A does not ignore."""
+
+    def __delitem__(self, key: str) -> None:
+        raise Boom("delete rejected")
+
+
+def test_a1a_key_is_gone_before_any_factory_runs():
+    """A1-A order: every factory and the facade see the state with the key removed."""
+    seen: list[tuple[str, bool]] = []
+
+    def evidence(ctx: Any) -> list[EvidenceRecord]:
+        seen.append(("evidence", KEY in ctx.state))
+        return ctx.evidence
+
+    def output(ctx: Any) -> object:
+        seen.append(("output", KEY in ctx.state))
+        return ctx.output
+
+    adapter = _adapter(evidence_factory=evidence, output_factory=output)
+    state: dict[str, Any] = {}
+    adapter.after_agent(_context(state, evidence=_good_evidence("t1"), output={"t": 1}))
+    assert seen == [("evidence", False), ("output", False)]
+    assert adk_consequential_action_allowed(state)
+    seen.clear()
+    adapter.after_agent(_context(state, evidence=_good_evidence("t2"), output={"t": 2}))
+    assert seen == [("evidence", False), ("output", False)]
+
+
+@pytest.mark.parametrize("path", FAILURE_PATHS)
+def test_a1a_custom_key_is_cleared_and_other_adapters_keys_are_untouched(path):
+    """Two adapters share one state with different keys; only the failing one's key goes."""
+    failing, error = _failing_adapter(path)
+    failing.state_key = "custom.key"
+    other = _adapter()
+    state: dict[str, Any] = {}
+    other.after_agent(_context(state, evidence=_good_evidence("other"), output={"o": 1}))
+    failing.after_agent(
+        _context(state, evidence=_good_evidence("prior"), output={"p": 1}, fail=False)
+    )
+    assert adk_consequential_action_allowed(state, state_key="custom.key")
+    with pytest.raises(error):
+        failing.after_agent(_failing_turn(failing, state))
+    assert not adk_consequential_action_allowed(state, state_key="custom.key")
+    assert "custom.key" not in state
+    # The other adapter's ALLOW is its own turn's result and stays.
+    assert adk_consequential_action_allowed(state)
+
+
+@pytest.mark.parametrize("state_cls", [_MappingWithoutDelete, _MappingWithNoOpDelete],
+                         ids=["no-delitem", "no-op-delitem"])
+def test_a1a_successful_block_turn_closes_gate_even_when_state_cannot_delete(state_cls):
+    """Control: on a successful turn the write replaces the stale ALLOW, deletion or not."""
+    adapter = _adapter()
+    state = state_cls()
+    adapter.after_agent(_context(state, evidence=_good_evidence("t1"), output={"t": 1}))
+    assert adk_consequential_action_allowed(state)
+    adapter.after_agent(_context(state, evidence=_blocking_evidence("t2"), output={"t": 2}))
+    assert not adk_consequential_action_allowed(state)
+    assert state[KEY] == adapter.last_verification.to_dict()
+
+
+@pytest.mark.parametrize("path", FAILURE_PATHS)
+@pytest.mark.parametrize("state_cls", [_MappingWithoutDelete, _MappingWithNoOpDelete],
+                         ids=["no-delitem", "no-op-delitem"])
+def test_pinned_a1_stale_allow_survives_failed_turn_when_state_cannot_delete(path, state_cls):
+    """A1 residual (pinned, open): A1-A needs a state that really deletes the key.
+
+    The state is a ``Mapping``, so the gate trusts it. It has no ``__delitem__``
+    (AttributeError, ignored by A1-A) or one that keeps the value. A later turn
+    fails, the earlier ALLOW stays, and the gate is open for the failed turn.
+    """
+    adapter, error = _failing_adapter(path)
+    state = state_cls()
+    adapter.after_agent(
+        _context(state, evidence=_good_evidence("prior"), output={"p": 1}, fail=False)
+    )
+    prior_id = state[KEY]["checkpoint_id"]
+    with pytest.raises(error):
+        adapter.after_agent(_failing_turn(adapter, state))
+    assert adk_consequential_action_allowed(state)
+    assert state[KEY]["checkpoint_id"] == prior_id
+
+
+def test_pinned_a1_delete_error_propagates_before_factories_and_keeps_stale_allow():
+    """A1 residual (pinned, open): a ``del`` that raises another error class aborts the turn.
+
+    The error propagates out of ``after_agent`` before any factory runs, so the
+    earlier ALLOW stays and ``last_verification`` is unchanged.
+    """
+    calls: list[str] = []
+
+    def evidence(ctx: Any) -> list[EvidenceRecord]:
+        calls.append("evidence")
+        return ctx.evidence
+
+    adapter = _adapter(evidence_factory=evidence)
+    backing = _MappingWithoutDelete()
+    adapter.after_agent(_context(backing, evidence=_good_evidence("t1"), output={"t": 1}))
+    first = adapter.last_verification
+    state = _MappingWithFailingDelete()
+    state.data = backing.data
+    calls.clear()
+    with pytest.raises(Boom, match="delete rejected"):
+        adapter.after_agent(_context(state, evidence=_blocking_evidence("t2"), output={"t": 2}))
+    assert calls == []
+    assert adapter.last_verification is first
+    assert adk_consequential_action_allowed(state)
 
 
 def test_failure_does_not_swallow_the_exception_class():
@@ -393,12 +542,12 @@ def test_finding_a3_identical_repeat_raises_and_keeps_previous_result(prior):
     evidence = _good_evidence("same") if prior == "ALLOW" else _blocking_evidence("same")
     adapter.after_agent(_context(state, evidence=evidence, output={"same": True}))
     first = adapter.last_verification
-    snapshot = dict(state)
     with pytest.raises(ValueError, match="duplicate checkpoint id"):
         adapter.after_agent(_context(state, evidence=evidence, output={"same": True}))
     assert adapter.last_verification is first
-    assert state == snapshot
-    assert adk_consequential_action_allowed(state) is (prior == "ALLOW")
+    # Since A1-A the failed repeat clears the previous result: the gate is closed.
+    assert KEY not in state
+    assert not adk_consequential_action_allowed(state)
 
 
 def test_repeat_with_changed_output_is_a_new_checkpoint_and_replaces_state():

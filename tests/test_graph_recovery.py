@@ -101,11 +101,12 @@ def test_consequential_action_blocked_until_path_reverification_succeeds():
         consequential={"B"},
     )
     assert plan.reverification_requirements["B"] == ("A", "B")
-    assert action_after_recovery("B", plan, reverified={}) is ActionDecision.BLOCK
+    cps = {node: graph.get(node) for node in ("A", "B")}
+    assert action_after_recovery("B", plan, reverified={}, checkpoints=cps) is ActionDecision.BLOCK
     allowed_a = verify_checkpoint(graph.get("A"))
     allowed_b = verify_checkpoint(graph.get("B"))
     assert (
-        action_after_recovery("B", plan, reverified={"B": allowed_b})
+        action_after_recovery("B", plan, reverified={"B": allowed_b}, checkpoints=cps)
         is ActionDecision.BLOCK
     )
     wrong_id = verify_checkpoint(cp("wrong"))
@@ -114,6 +115,7 @@ def test_consequential_action_blocked_until_path_reverification_succeeds():
             "B",
             plan,
             reverified={"A": allowed_a, "B": wrong_id},
+            checkpoints=cps,
         )
         is ActionDecision.BLOCK
     )
@@ -122,6 +124,7 @@ def test_consequential_action_blocked_until_path_reverification_succeeds():
             "B",
             plan,
             reverified={"A": allowed_a, "B": allowed_b},
+            checkpoints=cps,
         )
         is ActionDecision.ALLOW
     )
@@ -140,4 +143,9 @@ def test_unrelated_invalidation_does_not_block_verified_other_branch():
     assert plan.requires_verification == ("Y",)
     assert plan.reverification_requirements["Y"] == ("Y",)
     allowed_y = verify_checkpoint(graph.get("Y"))
-    assert action_after_recovery("Y", plan, reverified={"Y": allowed_y}) is ActionDecision.ALLOW
+    assert (
+        action_after_recovery(
+            "Y", plan, reverified={"Y": allowed_y}, checkpoints={"Y": graph.get("Y")}
+        )
+        is ActionDecision.ALLOW
+    )

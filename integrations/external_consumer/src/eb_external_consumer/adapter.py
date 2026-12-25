@@ -107,4 +107,5 @@ def gate(
         step_id,
         plan,
         reverified={key: record.verification for key, record in reverified.items()},
+        checkpoints={key: record.checkpoint for key, record in reverified.items()},
     )

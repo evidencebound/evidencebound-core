@@ -139,10 +139,18 @@ def test_concrete_results_have_the_modelled_shape() -> None:
     assert results[VState.ALLOW_WRONG_ID].checkpoint_id != "b"
     assert results[VState.REVIEW].action is ActionDecision.REVIEW_REQUIRED
     assert results[VState.BLOCK].action is ActionDecision.BLOCK
-    # Only ALLOW_BOUND yields reusable when unaffected.
+    # Only ALLOW_BOUND yields reusable when unaffected (with a reusable parent, F2-B).
+    for state in PLAN_STATES:
+        plan = plan_recovery(
+            dep_graph,
+            {},
+            verification=_concrete(graph, {"a": VState.ALLOW_BOUND, "b": state}),
+        )
+        assert ("b" in plan.reusable) is (state is VState.ALLOW_BOUND)
+    # F2-B: with the parent absent, b is never reusable.
     for state in PLAN_STATES:
         plan = plan_recovery(dep_graph, {}, verification=_concrete(graph, {"b": state}))
-        assert ("b" in plan.reusable) is (state is VState.ALLOW_BOUND)
+        assert "b" not in plan.reusable
 
 
 def test_model_order_matches_implementation_on_all_small_dags() -> None:
@@ -215,12 +223,16 @@ def test_gate_equals_model_exhaustively_up_to_three_nodes() -> None:
             invalidations = {root: InvalidationReason.EVIDENCE_CHANGED for root in roots}
             plan = plan_recovery(dep_graph, invalidations, consequential=set(nodes))
             mplan = _as_model(plan)
+            checkpoints = {node: dep_graph.get(node) for node in nodes}
             for target in (*nodes, "unknown"):
                 required = plan.reverification_requirements.get(target, ())
                 for combo in itertools.product(REVERIFY_STATES, repeat=len(required)):
                     states = dict(zip(required, combo, strict=True))
                     got = action_after_recovery(
-                        target, plan, reverified=_concrete(graph, states)
+                        target,
+                        plan,
+                        reverified=_concrete(graph, states),
+                        checkpoints=checkpoints,
                     )
                     assert got in (ActionDecision.ALLOW, ActionDecision.BLOCK)
                     want = model_action(target, mplan, states)
@@ -293,8 +305,11 @@ class RecoveryMachine(RuleBasedStateMachine):
         )
         mplan = _as_model(plan)
         concrete = _concrete(self.graph, self.reverified)
+        checkpoints = {node: self.dep_graph.get(node) for node in self.graph}
         for target in (*sorted(self.graph), "unknown"):
-            got = action_after_recovery(target, plan, reverified=concrete)
+            got = action_after_recovery(
+                target, plan, reverified=concrete, checkpoints=checkpoints
+            )
             assert (got is ActionDecision.ALLOW) is model_action(
                 target, mplan, self.reverified
             )
@@ -310,5 +325,5 @@ TestRecoveryMachine.settings = settings(
 def test_model_and_implementation_agree_on_unknown_gate_target(bad: str) -> None:
     graph: Graph = {"a": frozenset()}
     plan = plan_recovery(_dependency_graph(graph), {"a": InvalidationReason.WORKER_FAILED})
-    assert action_after_recovery(bad, plan, reverified={}) is ActionDecision.BLOCK
+    assert action_after_recovery(bad, plan, reverified={}, checkpoints={}) is ActionDecision.BLOCK
     assert model_action(bad, _as_model(plan), {}) is False

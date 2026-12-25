@@ -165,7 +165,7 @@ SQLite is not claimed immutable or authenticated. For attackers able to rewrite 
 `plan_recovery()` distinguishes:
 
 - `recompute`: checkpoints in the exact invalidation blast radius;
-- `reusable`: unaffected checkpoints with an `ALLOW` verification result cryptographically bound to the exact checkpoint currently in the graph;
+- `reusable`: unaffected checkpoints with an `ALLOW` verification result cryptographically bound to the exact checkpoint currently in the graph, whose ancestors are all reusable too;
 - `requires_verification`: unaffected state that cannot yet be trusted for reuse;
 - `blocked`: consequential actions that may not proceed.
 

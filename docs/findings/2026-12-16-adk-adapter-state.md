@@ -1,6 +1,17 @@
 # Finding 2026-12-16: ADK adapter failure paths and stale callback state
 
-- Status: **A1–A4 open, awaiting owner decision** (control issue #80, night task T14)
+- Status: **A1 partly fixed; A1 early-stop case and A2–A4 open, awaiting owner decision**
+  (control issue #80, night task T14). Owner decision A1-A (#82) was applied on night
+  2026-12-17 in commit 9c6aa83: `after_agent` removes the state key before it calls any
+  factory, so a failed later turn leaves the gate closed. A later turn that is early-stopped
+  never runs the callback, so an earlier `ALLOW` still stays in session state; closing that
+  needs A1-B (turn binding) or a documented caller-side clear. The night 2026-12-17 T8
+  re-check pinned a second residual: the A1-A clearing only works when the state really
+  deletes the key. A `Mapping` state with no `__delitem__` (the `AttributeError` is ignored)
+  or a no-op one keeps the earlier `ALLOW` after a failed turn, and a `__delitem__` that
+  raises another error class aborts the turn before any factory runs, also keeping it
+  (`tests/test_adapter_faults.py::test_pinned_a1_*`). Whether ADK's own session state type
+  supports deletion was not checked here (ADK is not installed locally).
 - Scope: `src/evidencebound/adapters/google_adk.py` (`AdkCallbackAdapter.after_agent`,
   `adk_consequential_action_allowed`)
 - Pinned by: `tests/test_adapter_faults.py`
@@ -33,7 +44,10 @@ fresh session (`compat/google_adk_v2_7.py::early_stopped_lifecycle_is_blocked`),
 not cover this case.
 
 Reproduction: `test_finding_a1_stale_allow_survives_a_failed_later_turn[*]` (6 paths) and
-`test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state`.
+`test_finding_a1_early_stopped_later_turn_leaves_earlier_allow_in_session_state`. Since A1-A
+the first test asserts the fixed behaviour and is named
+`test_a1a_failed_later_turn_closes_the_gate_an_earlier_allow_opened` (renamed night
+2026-12-17, T10); the early-stop test still pins the open case.
 
 Options:
 - **A1-A**: at the start of `after_agent`, remove (or set to a non-ALLOW marker) `state[state_key]`
