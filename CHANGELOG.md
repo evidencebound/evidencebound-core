@@ -23,8 +23,9 @@ Proposed version: **0.5.0**. The changes to `action_after_recovery` and `plan_re
 
 ### Known limitations
 - Google ADK integrations that register only `after_agent` can still read an earlier turn's `ALLOW` from the stored session after a failed or early-stopped turn. Register `before_agent` too.
-- `action_after_recovery` cannot tell whether a re-verification result was produced after the invalidation (finding F3, open), and it trusts the `RecoveryPlan` it is given (finding O1, open). Pass fresh results and the unmodified output of `plan_recovery`.
-- The full list is in `docs/findings/README.md`.
+- `action_after_recovery` cannot tell whether a re-verification result was produced after the invalidation (finding F3), and it trusts the `RecoveryPlan` it is given (finding O1). Pass fresh results and the unmodified output of `plan_recovery`.
+- A store migration through the `PersistenceStore` protocol loses replay protection unless the original operation payloads are supplied (finding M1).
+- F3, O1 and M1 are kept by owner decision. The full list is in `docs/findings/README.md`.
 
 ## [0.4.0] - 2026-10-05
 

@@ -32,7 +32,8 @@ finding, the decision and the pinning tests:
   `before_agent` callback resets the stored result before each turn (invariant 12). The stored
   session is protected only when both callbacks are registered.
 
-Open register rows are pinned current behaviour awaiting an owner decision, not accepted risk.
+Open register rows are pinned current behaviour awaiting an owner decision. Rows marked `accepted`
+(F3, O1, M1) are behaviour the owner decided to keep and document.
 `docs/SECURITY_INVARIANT_COVERAGE.md` says which of them are known gaps against an invariant.
 
 ## What EvidenceBound is intended to enforce

@@ -16,14 +16,14 @@ every input.
 - every row lists at least one pytest node ID, and every node ID must be collected and carry no
   `skip`/`skipif`/`xfail` mark (the same machinery as `docs/THREAT_COVERAGE.md`);
 - every register ID cited must exist in the register, and a "Known gap" ID must be a row whose
-  status is `open`;
+  status is `open` or `accepted`;
 - "Status" is `known gap` exactly when the "Known gaps" cell is not empty, otherwise `covered`;
 - every repository path written in backticks in the scope document must exist.
 
 Column meanings:
 
 - **Tests**: tests that drive the invariant and assert the stated outcome.
-- **Known gaps**: open register rows where current, pinned behaviour falls short of the invariant
+- **Known gaps**: open or accepted register rows where current, pinned behaviour falls short of the invariant
   as worded, or where the night run could not rule that out. These invariants are **not**
   claimed to hold in full.
 - **Related**: register rows that touch the invariant but fail closed or sit outside its wording
@@ -62,19 +62,15 @@ The register rows hold severity, options and the pinning tests. In short:
   binding check mandatory: the gate takes `checkpoints=` and blocks unless every required result
   passes `verify_verification_receipt` against its checkpoint. F1 is now listed as related. F2
   stays related to invariant 7 because the plan's requirements are what the gate enforces.
-- **Invariant 7, F3 (open).** The gate checks that a result is bound to its checkpoint, not that it
+- **Invariant 7, F3 (accepted, still a gap).** The gate checks that a result is bound to its checkpoint, not that it
   was produced after the invalidation. Results from before the invalidation, passed with the old
   checkpoints, open the gate without any re-verification. The invariant holds only when the
-  caller passes fresh results. `OWNER: F3-<A|B>` decides.
-- **Invariant 7, O1 (open, related).** The tests above cover plans returned by
-  `plan_recovery`. The gate does not check the plan itself: a hand-built or edited
+  caller passes fresh results. Owner decision F3-A keeps this and documents it.
+- **Invariant 7, O1 (accepted, related).** The gate does not check the plan itself: a hand-built or edited
   `RecoveryPlan` that lists the target as reusable, or that drops path requirements, opens the
-  gate without re-verification (`tests/test_recovery_gate_findings.py::test_pinned_o1_*`).
-  So invariant 7 holds only when the caller passes the planner's output unchanged. O1 is listed
-  as related, not as a known gap, because the docs never said the plan argument is checked;
-  the owner decides with `OWNER: O1-<A|B>` whether it is caller-trusted input (O1-A) or the
-  gate must check it (O1-B). If O1-B is chosen, this row should cite O1 as a known gap until
-  the fix lands.
+  gate without re-verification (`tests/test_recovery_gate_findings.py::test_pinned_o1_*`). By owner
+  decision O1-A the plan is caller-trusted input, as SPEC §7 states, so invariant 7 holds only when
+  the caller passes the output of `plan_recovery` unchanged.
 - **Invariant 11, S1 and P2.** S1: non-canonical base64url signature strings (17 per receipt)
   verify, because they decode to the same bytes; authenticity of the bytes is unaffected, but a
   "malformed signature" in the encoding sense is accepted. P2: the key-state check is a

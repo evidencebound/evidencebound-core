@@ -1,6 +1,6 @@
 # Finding 2026-12-16: recovery gate trusts unbound results and non-transitive reuse
 
-- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **fixed** (owner decision F2-B, night 2026-12-17, T4); F3 **open** (found 2026-12-25). Recorded in control issue #80, night task T4
+- Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **fixed** (owner decision F2-B, night 2026-12-17, T4); F3 **accepted** (owner decision F3-A, 2026-12-25). Recorded in control issue #80, night task T4
 - Scope: `src/evidencebound/recovery.py` (`plan_recovery`, `action_after_recovery`), SPEC §7
 - Pinned by: `tests/test_recovery_gate_findings.py`
 - Trust semantics: changed for F1 (F1-C) and F2 (F2-B), see below. The Behaviour and Reproduction sections describe the behaviour before each fix.
@@ -84,7 +84,8 @@ For F1-B and F1-C the owner should also decide whether the gate should require
 
 ## F3 — replayed pre-invalidation results open the gate
 
-**Status: open.** Found 2026-12-25 while reviewing the F1-C change. **Proposed severity:** medium.
+**Status: accepted** (owner decision F3-A, 2026-12-25: keep and document). Found 2026-12-25 while
+reviewing the F1-C change. **Proposed severity:** medium.
 
 ### Behaviour
 

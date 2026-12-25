@@ -15,11 +15,11 @@ F2  Fixed by owner decision F2-B (#82): reuse is transitive. A checkpoint is
     ``requires_verification`` (reason ``ancestor_not_reusable:<ids>`` when its
     own result is a bound ALLOW) and gets path requirements. The F2 tests below
     are regression tests for that rule.
-F3  Open (register row F3, pinned): the binding check does not show that a result was
+F3  Accepted (owner decision F3-A, pinned): the binding check does not show that a result was
     produced after the invalidation, so replayed pre-invalidation results pass.
-O1  Open (register row O1, pinned): ``action_after_recovery`` trusts the
+O1  Accepted (owner decision O1-A, pinned): ``action_after_recovery`` trusts the
     ``RecoveryPlan`` it is given and never checks it against a graph. The
-    ``test_pinned_o1_*`` tests flip if the owner picks O1-B.
+    ``test_pinned_o1_*`` tests flip if O1-B is ever chosen instead.
 """
 from __future__ import annotations
 
@@ -237,7 +237,7 @@ def test_f1_rebuilt_checkpoint_results_open_gate_only_with_the_rebuilt_checkpoin
     )
 
 
-# --- F3: replayed pre-invalidation results (register row F3, open) -------------------------
+# --- F3: replayed pre-invalidation results (owner decision F3-A) ---------------------------
 
 
 @pytest.mark.parametrize("reason", list(InvalidationReason))
@@ -398,10 +398,10 @@ def test_f2_control_non_reusable_ancestor_is_required_for_an_affected_descendant
     assert plan.reverification_requirements["decision"] == ("source", "analysis", "decision")
 
 
-# --- O1: the gate trusts the RecoveryPlan it is given (register row O1, open) --------------
+# --- O1: the gate trusts the RecoveryPlan it is given (owner decision O1-A) ----------------
 #
-# PINNED current behaviour, semantics unchanged pending an owner decision (O1-A document the
-# plan as caller-trusted input; O1-B check the plan against a graph in the gate).
+# PINNED behaviour, kept by owner decision O1-A: the plan is caller-trusted input (SPEC 7).
+# O1-B would check the plan against a graph in the gate.
 # ``action_after_recovery`` reads ``plan.reusable`` and ``plan.reverification_requirements``
 # and nothing else; it never re-derives them from a graph. Only plans returned by
 # ``plan_recovery`` give the invariant-7 guarantee.

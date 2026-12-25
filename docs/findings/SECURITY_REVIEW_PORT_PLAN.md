@@ -73,7 +73,7 @@ claim re-cited to this repository's code and tests):
 
 1. `SECURITY_REVIEW/TCB.md` → `docs/security-review/TCB.md`. Keep only the 4 Core rows from part 1
    row 3, state that the caller is in the TCB for the `RecoveryPlan` it passes (register row O1;
-   the wording depends on the owner's O1-A/O1-B decision), and describe GitHub-hosted CI as the
+   O1-A was chosen on 2026-12-25), and describe GitHub-hosted CI as the
    evidence TCB.
 2. `SECURITY_REVIEW/KEY_TRUST_MODEL.md` → `docs/security-review/KEY_TRUST_MODEL.md`. Keep the
    4-state key model and its 7 tested behaviours (part 1 row 5); add the open register rows S1,

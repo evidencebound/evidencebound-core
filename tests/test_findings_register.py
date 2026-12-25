@@ -32,7 +32,7 @@ REGISTER = FINDINGS / "README.md"
 HEADING = "## Register"
 COLUMNS = ["ID", "Item", "Source", "Severity", "Status", "Options", "Reply", "Pinned by"]
 SEVERITIES = frozenset({"medium", "low", "info"})
-STATUSES = frozenset({"open", "fixed"})
+STATUSES = frozenset({"open", "fixed", "accepted"})
 FINDING_HEADING = re.compile(r"^## ([A-Z]\d+)\b", re.MULTILINE)
 
 Row = list[str]

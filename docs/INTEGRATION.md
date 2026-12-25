@@ -9,7 +9,7 @@ Keep business/model code unchanged. At a boundary where an output becomes reusab
 3. call `eb.verify(...)` before reuse/action;
 4. persist the checkpoint + receipt through your application or a persistence provider if durable verification is required;
 5. when evidence/policy/work fails, call `invalidate()` and recompute only the plan’s affected nodes;
-6. require successful re-verification before a consequential recovered action: pass `action_after_recovery` both the re-verification results (`reverified=`) and the checkpoints they were produced for (`checkpoints=`, the rebuilt checkpoints after recomputation); a result whose receipt is not bound to its checkpoint keeps the action blocked. Pass only results produced after the invalidation; the gate cannot detect an older result that is passed with its old checkpoint (finding F3).
+6. require successful re-verification before a consequential recovered action: pass `action_after_recovery` both the re-verification results (`reverified=`) and the checkpoints they were produced for (`checkpoints=`, the rebuilt checkpoints after recomputation); a result whose receipt is not bound to its checkpoint keeps the action blocked. Pass only results produced after the invalidation; the gate cannot detect an older result that is passed with its old checkpoint (finding F3). Pass the plan exactly as `plan_recovery` returned it; the gate trusts it (finding O1).
 
 The `run_guarded` helper demonstrates the thinnest callable adapter.
 

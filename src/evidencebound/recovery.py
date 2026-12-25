@@ -145,6 +145,10 @@ def action_after_recovery(
     must have an ``ALLOW`` action and a receipt bound to ``checkpoints[id]``
     (``verify_verification_receipt``). A missing result or checkpoint, a
     checkpoint with another ID, or an unbound result blocks.
+
+    Two inputs are trusted, not checked: ``plan`` must be the unmodified output of
+    ``plan_recovery``, and ``reverified`` must hold only results produced after the
+    invalidation.
     """
     if checkpoint_id in plan.reusable:
         return ActionDecision.ALLOW
