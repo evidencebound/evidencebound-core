@@ -23,7 +23,7 @@ The controlled demo records `externalSideEffect=false`; it does not claim to per
 
 Created and maintained by Ruslan Vrublevskyi.
 
-> Status: this source tree is **v0.5.0**; [`CHANGELOG.md`](https://github.com/evidencebound/evidencebound-core/blob/main/CHANGELOG.md) lists its breaking changes, and [GitHub Releases](https://github.com/evidencebound/evidencebound-core/releases) shows what is published. **EvidenceBound Core v0.4.0 was published on GitHub and PyPI on 2026-10-05** from exact source commit `91bbc620a0676c7ce54adaf32527ee90c963d1b9`. It includes signed receipts, durable persistence/restart, EBCJ-1 conformance and Google ADK compatibility evidence. The earlier GitHub v0.3.0 source release (2026-08-17, `2477164acfbdca6a843bf7b2eac5fa21ce9901b2`) remains separate historical evidence. Pre-1.0 API compatibility is not guaranteed.
+> Status: **EvidenceBound Core v0.5.0 was published on GitHub and PyPI on 2026-12-25** from exact source commit `616007d60442fad37b970042aad29eb0ad9b9e24`. It has breaking changes; [`CHANGELOG.md`](https://github.com/evidencebound/evidencebound-core/blob/main/CHANGELOG.md) has the migration notes. The project is now in [maintenance mode](https://github.com/evidencebound/evidencebound-core/blob/main/ROADMAP.md). The previous release, v0.4.0 (2026-10-05, `91bbc620a0676c7ce54adaf32527ee90c963d1b9`), added signed receipts, durable persistence/restart, EBCJ-1 conformance and Google ADK compatibility evidence. The GitHub v0.3.0 source release (2026-08-17, `2477164acfbdca6a843bf7b2eac5fa21ce9901b2`) remains separate historical evidence. Pre-1.0 API compatibility is not guaranteed.
 
 ## Why EvidenceBound?
 

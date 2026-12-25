@@ -1,26 +1,16 @@
-# v0.5.0 Release Preparation
+# v0.5.0 Release Record
 
-**Status: prepared, not published.** This section does not show that a tag, a GitHub Release or a
-PyPI release exists. The dates in `CHANGELOG.md` and `CITATION.cff` are the intended release date;
-update them if publication happens on another day.
+**Status: published on GitHub and PyPI on 2026-12-25** from source commit
+`616007d60442fad37b970042aad29eb0ad9b9e24` (tag `v0.5.0`).
 
-Release delta: the changes listed under `0.5.0` in `CHANGELOG.md`. Package metadata, runtime
-version, the supply-chain validator and `CITATION.cff` say `0.5.0`.
+- Release workflow: [run 51801068997](https://github.com/evidencebound/evidencebound-core/actions/runs/51801068997),
+  jobs `build`, `tag`, `publish-pypi` and `release` all succeeded.
+- The `CI` push run on that commit succeeded before publication; the workflow requires it.
+- Checked after publication: the tag resolves to that commit, PyPI serves
+  `evidencebound_core-0.5.0-py3-none-any.whl` and `evidencebound_core-0.5.0.tar.gz`, and a clean
+  install of `evidencebound-core==0.5.0` from PyPI imports as `0.5.0`.
 
-Before publication:
-
-1. the release pull request is merged and the `CI` push run on that exact `main` SHA succeeds;
-2. PyPI has a Trusted Publisher for project `evidencebound-core`: owner `evidencebound`, repository
-   `evidencebound-core`, workflow **`release-v0.5.0.yml`**, environment `pypi`. The publisher set up
-   for `release-v0.4.0.yml` does not cover the new file name;
-3. the owner approves publication and runs `release-v0.5.0.yml` from `main` with that SHA as
-   `accepted_sha` and the confirmation string `publish-v0.5.0`.
-
-The workflow has the same guards as the v0.4.0 one described below. It creates the tag, publishes to
-PyPI, reads PyPI back, and only then creates the GitHub Release.
-
-After publication: update the README status line, `site/data/claim-ledger.json` and the site pages
-that name v0.4.0 as the released version.
+The changes and migration notes are under `0.5.0` in `CHANGELOG.md`.
 
 ---
 

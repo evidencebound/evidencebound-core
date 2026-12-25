@@ -10,7 +10,7 @@ EvidenceBound targets a reusable gap between agent memory/tracing and consequent
 
 ## Existing engineering evidence
 
-The project has a historical GitHub source release `v0.3.0` (2026-08-17, `2477164acfbdca6a843bf7b2eac5fa21ce9901b2`) and a subsequent GitHub/PyPI release `v0.4.0` (2026-10-05, `91bbc620a0676c7ce54adaf32527ee90c963d1b9`). The v0.3.0 source passed its recorded Python 3.10–3.13, clean-room, typing/build, benchmark and security CI before publication.
+The project has a historical GitHub source release `v0.3.0` (2026-08-17, `2477164acfbdca6a843bf7b2eac5fa21ce9901b2`) and subsequent GitHub/PyPI releases `v0.4.0` (2026-10-05, `91bbc620a0676c7ce54adaf32527ee90c963d1b9`) and `v0.5.0` (2026-12-25, `616007d60442fad37b970042aad29eb0ad9b9e24`). The v0.3.0 source passed its recorded Python 3.10–3.13, clean-room, typing/build, benchmark and security CI before publication.
 
 The following post-v0.3 hardening was included in the published `v0.4.0` release and is **not** retroactively attributed to `v0.3.0`:
 
@@ -56,7 +56,7 @@ Future funding proposals may still fund audits, additional providers/adapters, f
 **Risk:** a maintainer-authored fixture is not external adoption; keep that distinction explicit.
 
 ### Medium — Security and release hardening
-**Problem:** v0.4.0 has a guarded GitHub/PyPI release workflow, but external security review and independent downstream provenance verification remain outstanding.  
+**Problem:** v0.4.0 and v0.5.0 were published through guarded GitHub/PyPI release workflows, but external security review and independent downstream provenance verification remain outstanding.  
 **Deliverables:** external security review, remediation tracking, independently executable artifact verification, persistence/provider conformance, migration tests and a release verification guide.  
 **Acceptance:** an external reviewer can check exact published artifact provenance and audit findings are resolved or documented.  
 **Risk:** do not retrofit v0.4.0 attestations to the historical v0.3.0 release.
