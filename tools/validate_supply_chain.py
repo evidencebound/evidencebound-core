@@ -12,7 +12,7 @@ from pathlib import Path
 
 _SHA256_LINE = re.compile(r"^([0-9a-f]{64})  ([^/\\]+)$")
 _EXPECTED_NAME = "evidencebound-core"
-_EXPECTED_VERSION = "0.4.0"
+_EXPECTED_VERSION = "0.5.0"
 
 
 def sha256(path: Path) -> str:

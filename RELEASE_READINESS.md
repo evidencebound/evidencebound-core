@@ -1,3 +1,29 @@
+# v0.5.0 Release Preparation
+
+**Status: prepared, not published.** This section does not show that a tag, a GitHub Release or a
+PyPI release exists. The dates in `CHANGELOG.md` and `CITATION.cff` are the intended release date;
+update them if publication happens on another day.
+
+Release delta: the changes listed under `0.5.0` in `CHANGELOG.md`. Package metadata, runtime
+version, the supply-chain validator and `CITATION.cff` say `0.5.0`.
+
+Before publication:
+
+1. the release pull request is merged and the `CI` push run on that exact `main` SHA succeeds;
+2. PyPI has a Trusted Publisher for project `evidencebound-core`: owner `evidencebound`, repository
+   `evidencebound-core`, workflow **`release-v0.5.0.yml`**, environment `pypi`. The publisher set up
+   for `release-v0.4.0.yml` does not cover the new file name;
+3. the owner approves publication and runs `release-v0.5.0.yml` from `main` with that SHA as
+   `accepted_sha` and the confirmation string `publish-v0.5.0`.
+
+The workflow has the same guards as the v0.4.0 one described below. It creates the tag, publishes to
+PyPI, reads PyPI back, and only then creates the GitHub Release.
+
+After publication: update the README status line, `site/data/claim-ledger.json` and the site pages
+that name v0.4.0 as the released version.
+
+---
+
 # v0.4.0 Release Candidate Evidence (Historical)
 
 > **Current status (verified 2026-10-11):** EvidenceBound Core v0.4.0 was published on GitHub and PyPI on 2026-10-05 from source commit `91bbc620a0676c7ce54adaf32527ee90c963d1b9`. This file retains the original prepublication preparation and acceptance record; the preparation status below is not current release status.

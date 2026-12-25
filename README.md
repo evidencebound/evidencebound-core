@@ -1,7 +1,7 @@
 # EvidenceBound Core
 
 [![CI](https://github.com/evidencebound/evidencebound-core/actions/workflows/ci.yml/badge.svg)](https://github.com/evidencebound/evidencebound-core/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/evidencebound/evidencebound-core)](https://github.com/evidencebound/evidencebound-core/releases/tag/v0.4.0)
+[![Release](https://img.shields.io/github/v/release/evidencebound/evidencebound-core)](https://github.com/evidencebound/evidencebound-core/releases)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License: Apache-2.0](https://img.shields.io/github/license/evidencebound/evidencebound-core)](LICENSE)
 
@@ -23,7 +23,7 @@ The controlled demo records `externalSideEffect=false`; it does not claim to per
 
 Created and maintained by Ruslan Vrublevskyi.
 
-> Status: **EvidenceBound Core v0.4.0 was published on GitHub and PyPI on 2026-10-05** from exact source commit `91bbc620a0676c7ce54adaf32527ee90c963d1b9`. It includes signed receipts, durable persistence/restart, EBCJ-1 conformance and Google ADK compatibility evidence. The earlier GitHub v0.3.0 source release (2026-08-17, `2477164acfbdca6a843bf7b2eac5fa21ce9901b2`) remains separate historical evidence. Pre-1.0 API compatibility is not guaranteed.
+> Status: this source tree is **v0.5.0**; [`CHANGELOG.md`](https://github.com/evidencebound/evidencebound-core/blob/main/CHANGELOG.md) lists its breaking changes, and [GitHub Releases](https://github.com/evidencebound/evidencebound-core/releases) shows what is published. **EvidenceBound Core v0.4.0 was published on GitHub and PyPI on 2026-10-05** from exact source commit `91bbc620a0676c7ce54adaf32527ee90c963d1b9`. It includes signed receipts, durable persistence/restart, EBCJ-1 conformance and Google ADK compatibility evidence. The earlier GitHub v0.3.0 source release (2026-08-17, `2477164acfbdca6a843bf7b2eac5fa21ce9901b2`) remains separate historical evidence. Pre-1.0 API compatibility is not guaranteed.
 
 ## Why EvidenceBound?
 
@@ -176,7 +176,7 @@ Re-verification requirements are dependency-path-specific, so an unrelated inval
 Core never imports an agent framework. Included integration seams:
 
 - `evidencebound.adapters.run_guarded` — plain Python callable hook.
-- `evidencebound.adapters.google_adk.AdkCallbackAdapter` — dependency-free Google ADK seam. Current Unreleased `main` also includes `adk_consequential_action_allowed()`, a fail-closed application gate that requires explicit serialized EvidenceBound `ALLOW` callback state.
+- `evidencebound.adapters.google_adk.AdkCallbackAdapter` — dependency-free Google ADK seam. Register `before_agent` as well as `after_agent`, so that an earlier turn's result cannot outlive a failed or early-stopped turn. The module also has `adk_consequential_action_allowed()`, a fail-closed application gate that requires explicit serialized EvidenceBound `ALLOW` callback state.
 
 The maintained compatibility CI currently installs **exactly `google-adk==2.7.0` on Python 3.13** in an isolated job after installing EvidenceBound without integration dependencies. A credential-free synthetic real ADK `BaseAgent`/`Runner` scenario proves runtime `callback_context` keyword invocation, persisted callback state on completed lifecycle, emitted state delta, and blocked consequential state when the async event stream is closed before `after_agent_callback`. This is evidence for the exact tested ADK version, not a blanket compatibility claim for other releases.
 

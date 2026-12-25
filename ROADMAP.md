@@ -22,7 +22,7 @@ Public API curation, threat model/spec/docs, reproducible benchmark, CI, clean-i
 
 These capabilities belong to `v0.4.0` and are not retroactively part of the original `v0.3.0` source release.
 
-## Maintenance mode (from v0.5.0, proposed)
+## Maintenance mode (from v0.5.0)
 
 After `v0.5.0`, EvidenceBound Core is in maintenance mode:
 
