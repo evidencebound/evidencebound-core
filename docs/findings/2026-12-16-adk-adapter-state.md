@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: ADK adapter failure paths and stale callback state"
+description: "Google ADK adapter findings A1-A4: A1 (a stale ALLOW from an earlier turn kept the gate open after a failed later turn) is fixed and needs both callbacks registered; A2-A4 remain open: inconsistent state after a rejected write, a repeated identical turn raising, and expired evidence allowed because now is never supplied."
+service: _core
+status: active
+updated: 2026-12-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../src/evidencebound/adapters/google_adk.py, ../../tests/test_adapter_faults.py]
+---
 # Finding 2026-12-16: ADK adapter failure paths and stale callback state
 
 - Status: **A1 fixed by owner decisions A1-A and A1-D; A2-A4 open, awaiting owner decision**

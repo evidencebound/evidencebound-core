@@ -1,3 +1,12 @@
+---
+node_type: reference
+title: "EvidenceBound Public Site Carve-Out Design"
+description: "Design for evidencebound.org as the canonical home of EvidenceBound research, maintainer identity and assurance mappings, keeping SignalReview a separate product: constraints, routes, claim model and migration boundary."
+service: _core
+status: archived
+updated: 2026-08-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+---
 # EvidenceBound Public Site Carve-Out Design
 
 Date: 2026-08-25

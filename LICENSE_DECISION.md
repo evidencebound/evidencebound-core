@@ -1,3 +1,12 @@
+---
+node_type: decision
+title: "License Decision"
+description: "Why EvidenceBound Core is licensed under Apache-2.0: explicit patent grant and broad reuse; MIT and copyleft were considered and rejected. Engineering rationale, not legal advice."
+service: _core
+status: active
+updated: 2026-08-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+---
 # License Decision
 
 ## Decision: Apache License 2.0

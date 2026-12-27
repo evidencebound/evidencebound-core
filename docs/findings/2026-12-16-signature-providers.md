@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: misbehaving signature providers"
+description: "Signature provider findings P1-P3: a verifier returning a non-SignatureCheck raises instead of PROVIDER_ERROR; the key-state check is a deny-list, so unrecognised states verify as ACTIVE, also through the shipped Ed25519 provider when a keyring uses plain strings; a non-enum status with an empty reason raises."
+service: _core
+status: active
+updated: 2026-12-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../src/evidencebound/signing.py, ../../src/evidencebound/providers/ed25519.py, ../../tests/test_signing_providers.py]
+---
 # Finding 2026-12-16: misbehaving signature providers
 
 - Status: **open, awaiting owner decision** (control issue #80, night task T15)

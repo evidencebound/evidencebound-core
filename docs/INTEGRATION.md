@@ -1,3 +1,12 @@
+---
+node_type: guide
+title: "Integration Guide"
+description: "How to add EvidenceBound to an existing Python workflow or multi-agent system: checkpoint after a worker returns, verify before reuse, invalidate and recompute on failure; covers multi-turn ADK sessions and the clean-room external consumer check."
+service: _core
+status: active
+updated: 2026-12-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+---
 # Integration Guide
 
 ## Existing Python workflow

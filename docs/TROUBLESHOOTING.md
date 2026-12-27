@@ -1,3 +1,12 @@
+---
+node_type: gotcha
+title: "Troubleshooting"
+description: "Short answers to common surprises: BLOCK on plausible output, REVIEW_REQUIRED instead of REFUTED, an old receipt still VERIFIED after evidence changed, unexpected recompute nodes, storing receipts beside checkpoints."
+service: _core
+status: active
+updated: 2026-08-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+---
 # Troubleshooting
 
 **Why is action BLOCK with apparently valid output?** EvidenceBound evaluates evidence/provenance/policy, not output plausibility. Required provenance or current evidence may be missing.
