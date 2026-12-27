@@ -154,7 +154,6 @@ Pre-existing work is explicitly disclosed in [`../2026-preexisting-work-ledger.m
 - [`PRODUCTION_ACCEPTANCE.md`](PRODUCTION_ACCEPTANCE.md) — post-merge CI/deployment/HTTP evidence.
 - [`CLAIMS_LEDGER.md`](CLAIMS_LEDGER.md) — allowed/prohibited wording.
 - [`../2026-preexisting-work-ledger.md`](../2026-preexisting-work-ledger.md) — conservative prior-work disclosure.
-- [`../../superpowers/specs/2026-08-31-webmcp-authority-compiler-design.md`](../../superpowers/specs/2026-08-31-webmcp-authority-compiler-design.md) — architecture tournament and design freeze.
 
 ## Winner-gap status
 
