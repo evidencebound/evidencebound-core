@@ -1,0 +1,33 @@
+name: Docs lint gate
+# Trial: a ratchet on the Markdown knowledge base. It fails only when a pull request
+# raises the number of gitmark lint findings (broken links, orphaned typed docs, missing
+# code paths) above the base branch. Existing findings do not fail it.
+on:
+  pull_request:
+    paths:
+      - "**/*.md"
+      - ".github/workflows/docs-lint.yml"
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Fetch gitmark at a pinned commit (not vendored into this repository)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vakovalskii/ontoship
+          ref: 86705443a76e6018ed236aa77cc6fa57adbbea7d # gitmark 0.3.1, 2026-12-25
+          path: .gitmark-tool
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Findings must not grow against the base branch
+        env:
+          PYTHONUTF8: "1"
+          BASE_REF: ${{ github.base_ref }}
+        run: python -I -X utf8 .gitmark-tool/skills/kb-search/gitmark.py lint --baseline "origin/$BASE_REF"
