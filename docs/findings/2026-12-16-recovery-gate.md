@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: recovery gate trusts unbound results and non-transitive reuse"
+description: "Recovery gate findings F1-F3: F1 (no receipt-binding check on re-verification results) and F2 (a reusable checkpoint depending on a non-reusable ancestor) are fixed; F3 (ALLOW results from before the invalidation are accepted when they come with the old checkpoints) is accepted and documented."
+service: _core
+status: active
+updated: 2026-12-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: closed
+links:
+  documents: [../../src/evidencebound/recovery.py, ../../tests/test_recovery_gate_findings.py]
+---
 # Finding 2026-12-16: recovery gate trusts unbound results and non-transitive reuse
 
 - Status: F1 **fixed** (owner decision F1-C, night 2026-12-17, commit e92ba6c); F2 **fixed** (owner decision F2-B, night 2026-12-17, T4); F3 **accepted** (owner decision F3-A, 2026-12-25). Recorded in control issue #80, night task T4

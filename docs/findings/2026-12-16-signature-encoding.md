@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: signed-receipt signature string is not canonical; decision binding needs the result"
+description: "Signed receipt findings S1-S2: several non-canonical base64url strings decode to the same signature bytes and verify (not a forgery), and without a verification result the verification_digest is only format-checked."
+service: _core
+status: active
+updated: 2026-12-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../src/evidencebound/signing.py, ../../tests/test_signing_properties.py]
+---
 # Finding 2026-12-16: signed-receipt signature string is not canonical; decision binding needs the result
 
 - Status: **open, awaiting owner decision** (control issue #80, night task T12)

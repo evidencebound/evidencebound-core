@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: concurrent access to one SQLite file"
+description: "SQLite concurrency findings K1-K2: a concurrent first open of a fresh file fails for the losers, some with a misleading schema error, and lock contention past 5 s surfaces as a raw sqlite3.OperationalError. No double apply or lost write was observed."
+service: _core
+status: active
+updated: 2026-12-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../src/evidencebound/providers/sqlite.py, ../../tests/test_persistence_concurrency.py]
+---
 # Finding 2026-12-16: concurrent access to one SQLite file
 
 - Status: **K1–K2 open, awaiting owner decision** (control issue #80, night task T20)

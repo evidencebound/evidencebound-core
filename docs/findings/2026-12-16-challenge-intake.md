@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: challenge intake validator contract"
+description: "Challenge intake validator findings I1-I5: it accepts any JSON type and template placeholders in required string fields, crashes on some malformed input instead of reporting INVALID, accepts NaN and duplicate keys, and skips path and disclosure checks."
+service: _core
+status: active
+updated: 2026-12-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../tests/test_agent_control_challenge_intake.py]
+---
 # Finding 2026-12-16: challenge intake validator contract
 
 - Status: **I1–I5 open, awaiting owner decision** (control issue #80, night task T27)

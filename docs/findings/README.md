@@ -1,3 +1,12 @@
+---
+node_type: index
+title: "Findings: owner decision register"
+description: "Register of every behaviour the night runs pinned with tests pending an owner decision: ID, severity, status (open, fixed or accepted), options and the OWNER reply syntax for each finding."
+service: _core
+status: active
+updated: 2026-12-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+---
 # Findings: owner decision register
 
 This register lists every behaviour that the 2026-12-16 night run (control issue #80) pinned

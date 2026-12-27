@@ -1,3 +1,14 @@
+---
+node_type: plan
+title: "LinkedIn Onboarding Public Surface Implementation Plan"
+description: "Task-by-task plan to add static privacy and OAuth-callback pages to the site so evidencebound.org can be the public origin for the EvidenceBound LinkedIn Developer App."
+service: _core
+status: archived
+updated: 2026-08-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+links:
+  depends_on: [../specs/2026-08-25-linkedin-onboarding-surface-design.md]
+---
 # LinkedIn Onboarding Public Surface Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

@@ -1,3 +1,14 @@
+---
+node_type: runbook
+title: "Release Checklist"
+description: "Checklist to run for every EvidenceBound Core release at the exact release commit: source and semantics checks, executable gates (tests, lint, types, builds, clean-room install), the publication and security audit, tagging and optional registry publication."
+service: _core
+status: active
+updated: 2026-10-11
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+links:
+  relates_to: [../CHANGELOG.md]
+---
 # Release Checklist
 
 Canonical repository: https://github.com/evidencebound/evidencebound-core

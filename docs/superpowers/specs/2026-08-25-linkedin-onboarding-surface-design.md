@@ -1,3 +1,12 @@
+---
+node_type: reference
+title: "LinkedIn Onboarding Public Surface — Design"
+description: "Design for the public privacy policy and OAuth callback information pages needed by the EvidenceBound LinkedIn Developer App: scope, privacy commitments and the no-secrets callback boundary."
+service: _core
+status: archived
+updated: 2026-08-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+---
 # LinkedIn Onboarding Public Surface — Design
 
 Date: 2026-08-25

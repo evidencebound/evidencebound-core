@@ -1,3 +1,14 @@
+---
+node_type: plan
+title: "EvidenceBound Public Site Carve-Out Implementation Plan"
+description: "Nine-step implementation plan to make evidencebound.org the version-controlled canonical EvidenceBound site without touching the frozen SignalReview submission."
+service: _core
+status: archived
+updated: 2026-08-25
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+links:
+  depends_on: [../specs/2026-08-25-evidencebound-site-carveout-design.md]
+---
 # EvidenceBound Public Site Carve-Out Implementation Plan
 
 > Goal: make evidencebound.org the version-controlled canonical EvidenceBound site without touching the frozen SignalReview submission.

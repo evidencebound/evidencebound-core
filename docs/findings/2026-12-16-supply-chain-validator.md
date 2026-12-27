@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: supply-chain validator contract"
+description: "Supply-chain validator findings B1-B4: every check is an assert, so python -O reports VALID for 25 of 40 negative cases; a loose Requires-Dist test; a boolean SBOM version is accepted; the sdist is not opened."
+service: _core
+status: active
+updated: 2026-12-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../tests/test_supply_chain_validator.py]
+---
 # Finding 2026-12-16: supply-chain validator contract
 
 - Status: **B1–B4 open, awaiting owner decision** (control issue #80, night task T28)

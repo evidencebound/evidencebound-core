@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: malformed inputs to `verify_checkpoint` / `verify_receipt`"
+description: "Malformed-input findings for verify_checkpoint and verify_receipt: V0 (empty evidence did not BLOCK) is fixed; V1-V4 remain open and cover wrong-typed digests, non-string valid_until and exceptions outside ValueError."
+service: _core
+status: active
+updated: 2026-12-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../src/evidencebound/verification.py, ../../tests/test_verification_fuzz.py]
+---
 # Finding 2026-12-16: malformed inputs to `verify_checkpoint` / `verify_receipt`
 
 - Status: **V0 fixed** (SPEC conformance, fail-closed tightening); **V1–V4 open, awaiting owner decision**

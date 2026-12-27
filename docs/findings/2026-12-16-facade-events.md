@@ -1,3 +1,15 @@
+---
+node_type: report
+title: "Finding 2026-12-16: facade state and the event sink"
+description: "Facade and event sink findings G1-G3: a raising sink fails a call after its state change is committed; verify with a foreign same-ID checkpoint replaces the stored result (fail-closed); invalidate with an unknown ID emits an event before raising."
+service: _core
+status: active
+updated: 2026-12-16
+generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
+finding_status: open
+links:
+  documents: [../../src/evidencebound/api.py, ../../src/evidencebound/events.py, ../../src/evidencebound/adapters/plain.py, ../../tests/test_facade_events.py]
+---
 # Finding 2026-12-16: facade state and the event sink
 
 - Status: **G1–G3 open, awaiting owner decision** (control issue #80, night task T19)
