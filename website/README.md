@@ -1,7 +1,8 @@
-# EvidenceBound institutional site
+# Earlier EvidenceBound site (kept as a record)
 
-Source for the compact public site intended for `https://evidencebound.org`.
+This directory holds the source of an earlier EvidenceBound site. The current source of
+[evidencebound.org](https://evidencebound.org) is [`site/`](../site/). Make site changes there.
 
-The site mirrors only claims supported by the public `evidencebound-core` repository. It distinguishes the published `v0.3.0` source-release evidence from additional unreleased hardening on current `main`, and preserves explicit non-claims from the threat/security documentation.
-
-Primary contact: `Ruslan Vrublevskyi <ruslan@evidencebound.org>`.
+The pages here describe the project as it was when they were written. They name `v0.3.0` as the
+published release. For the current release, see the [README](../README.md) and the
+[CHANGELOG](../CHANGELOG.md).
