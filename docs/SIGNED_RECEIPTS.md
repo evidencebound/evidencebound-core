@@ -1,10 +1,10 @@
 # Signed Receipts
 
-Status: **Unreleased on `main` after v0.3.0**. The published `v0.3.0` tag does not contain this API.
+Status: **released in `v0.4.0`** (2026-10-05). The `v0.3.0` tag does not contain this API.
 
 EvidenceBound's base `ProofReceipt` is deterministic and tamper-evident when retained independently enough for the application threat model. A base receipt does not authenticate an issuer.
 
-Current `main` adds a provider-neutral signed-envelope layer without changing the underlying receipt format.
+`v0.4.0` added a provider-neutral signed-envelope layer without changing the underlying receipt format.
 
 ## Install
 

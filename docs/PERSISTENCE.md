@@ -1,15 +1,15 @@
 ---
 node_type: reference
 title: "Durable Persistence"
-description: "Durable persistence layer: the provider-neutral PersistenceStore protocol and the stdlib SQLiteStore reference, covering the trust rule on load, atomic bundles, restart recovery and replay. Unreleased on main after v0.3.0."
+description: "Durable persistence layer: the provider-neutral PersistenceStore protocol and the stdlib SQLiteStore reference, covering the trust rule on load, atomic bundles, restart recovery and replay. Released in v0.4.0."
 service: _core
 status: active
-updated: 2026-12-25
+updated: 2026-12-28
 generated: { by: claude-code/fable-5-2, at: 2026-12-27T12:00:00Z }
 ---
 # Durable Persistence
 
-Status: **Unreleased on `main` after v0.3.0**. The published `v0.3.0` tag does not contain this persistence API.
+Status: **released in `v0.4.0`** (2026-10-05). The `v0.3.0` tag does not contain this persistence API.
 
 EvidenceBound persistence has two layers:
 
