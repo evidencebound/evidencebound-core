@@ -22,7 +22,7 @@
     {"strong": "Format sample, not a client engagement."},
     " No client is involved and nothing here is anonymized client data. The target is synthetic. The facts come from the published ",
     {"a": "RAB-1 result", "href": "/rab1/"},
-    ". A reviewed, anonymized client case will replace this sample after the first pilots, and only with the client’s written approval."
+    ". A reviewed, anonymized client case will replace this sample after the first client engagements, and only with the client’s written approval."
   ],
   "header": [
     ["Report", "SAMPLE-RAB1, format sample"],
