@@ -54,6 +54,7 @@ class AgentSitePreviewTest(unittest.TestCase):
             'https://evidencebound.org/owasp-nist-mapping/',
             'https://evidencebound.org/sample-report/',
             'https://evidencebound.org/services/',
+            'https://evidencebound.org/impressum/',
             'https://evidencebound.org/technology/ebci/',
         })
 

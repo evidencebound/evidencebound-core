@@ -148,7 +148,7 @@
       "name": "Suite run against a third-party engine",
       "href": "https://github.com/evidencebound/evidencebound-core/tree/main/neutrality-run",
       "status": "Published",
-      "summary_html": "The open suite run against the Cedar policy engine, code EvidenceBound did not write, through an adapter EvidenceBound wrote: 7 PASS, 2 FAIL, with the failures reported in the same format. Cedar evaluates each request on its own, so a grant replayed after an uncertain outcome was allowed again. It is not a defect report on Cedar or a rating of it, no AWS service was tested, and no one endorsed it.",
+      "summary_html": "The open suite run against the Cedar policy engine, code EvidenceBound did not write, through an adapter EvidenceBound wrote: 7 PASS, 2 FAIL on nine control transitions, plus a negative control as the tenth, with the failures reported in the same format. Cedar evaluates each request on its own, so a grant replayed after an uncertain outcome was allowed again. It is not a defect report on Cedar or a rating of it, no AWS service was tested, and no one endorsed it.",
       "evidence": ["neutrality-run/README.md", "neutrality-run/results/cedar-policy-direct/verdicts/summary.json", "neutrality-run/requirements.txt", ".github/workflows/neutrality-run.yml"]
     },
     {
@@ -192,7 +192,7 @@
         {"claim": "rab1", "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2. The first attempt failed 2 gates; that record is retained."},
         {"claim": "rab1-verifier", "summary_html": "Recomputes the RAB-1 verdict byte for byte from the 73 retained files, now public with two internal values redacted. EvidenceBound wrote both this verifier and RAB-1."},
         {"claim": "authority-drift-suite", "summary_html": "Ten frozen transitions, a reference and a vulnerable demo control, and an independent verifier. Public source; not yet released as a versioned package."},
-        {"claim": "third-party-run", "summary_html": "The suite against the Cedar policy engine, through an adapter we wrote: 7 PASS, 2 FAIL. Shows the suite can test code we did not write; it does not make our results vendor-independent."},
+        {"claim": "third-party-run", "summary_html": "The suite against the Cedar policy engine, through an adapter we wrote: 7 PASS, 2 FAIL on nine control transitions, plus a negative control as the tenth. Shows the suite can test code we did not write; it does not make our results vendor-independent."},
         {"claim": "evidence-package", "summary_html": "An archive anyone can verify alone: hashes, raw evidence, verdicts, scope and limits. A changed file makes verification fail."},
         {"claim": "report-generator", "summary_html": "Regenerates the sample report byte for byte from the RAB-1 evidence. The build fails if a client name, host, account id or secret is left in."},
         {"claim": "owasp-nist-mapping", "summary_html": "One OWASP entry and three NIST AI RMF subcategories marked partly; the rest no. None is marked yes."},

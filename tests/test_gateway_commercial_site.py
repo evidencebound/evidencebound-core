@@ -64,7 +64,7 @@ def test_protocol_evidence_is_explicitly_local_and_bounded() -> None:
     assert "19/19" in tech and "400 sequential localhost" in tech
     assert "GOOGLE-MANAGED COMPATIBILITY · NOT VERIFIED" in tech
     assert "not been tested against the managed Google service" in tech
-    assert "separately priced pilot" in partner
+    assert "separately priced engagement" in partner
     assert (
         "Pricing, connectivity and acceptance criteria" in partner
         or "price and acceptance criteria" in partner

@@ -26,7 +26,7 @@
 <meta name="twitter:title" content="Independent AI-Agent Control Assurance | EvidenceBound">
 <meta name="twitter:description" content="Independent tests of whether an AI agent&#39;s action is still authorized after approval, policy or outcome changes. Fixed-fee checks from $4,900, backed by RAB-1.">
 <meta name="twitter:image" content="https://evidencebound.org/assets/evidencebound-social-card.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://evidencebound.org/#organization","name":"EvidenceBound","url":"https://evidencebound.org/","description":"Research and engineering in adaptive software intelligence, composition of competencies and independent technical assurance for consequential AI-agent action control.","logo":{"@type":"ImageObject","url":"https://evidencebound.org/assets/evidencebound-icon-primary.png"},"email":"ruslan@evidencebound.org","sameAs":["https://github.com/evidencebound/evidencebound-core"]},{"@type":"WebSite","@id":"https://evidencebound.org/#website","url":"https://evidencebound.org/","name":"EvidenceBound","inLanguage":"en","publisher":{"@id":"https://evidencebound.org/#organization"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://evidencebound.org/#organization","name":"EvidenceBound","url":"https://evidencebound.org/","address":{"@type":"PostalAddress","addressLocality":"Vienna","addressCountry":"AT"},"description":"Research and engineering in adaptive software intelligence, composition of competencies and independent technical assurance for consequential AI-agent action control.","logo":{"@type":"ImageObject","url":"https://evidencebound.org/assets/evidencebound-icon-primary.png"},"email":"ruslan@evidencebound.org","sameAs":["https://github.com/evidencebound/evidencebound-core"]},{"@type":"WebSite","@id":"https://evidencebound.org/#website","url":"https://evidencebound.org/","name":"EvidenceBound","inLanguage":"en","publisher":{"@id":"https://evidencebound.org/#organization"}}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -49,13 +49,15 @@
 <header class="h-hero">
 <div class="wrap h-hero-grid">
 <div class="h-hero-copy">
-<h1>Independent assurance for consequential AI&#8209;agent control.</h1>
-<p class="h-hero-sub">Prove your AI agent is still authorized when conditions change. We test whether a consequential action is still permitted after approval, policy or outcome changes, and publish the evidence together with its limits.</p>
+<h1>Know whether your AI agent still has permission to act.</h1>
+<p class="h-hero-sub">Prove your AI agent is still authorized when conditions change. We test whether a consequential action is still permitted after approval, policy or outcome changes, and give you the evidence together with its limits.</p>
+<p class="h-hero-sub"><b>Action-Control Check: $4,900 fixed fee.</b> One protected action on staging or synthetic systems. Target 2&ndash;3 business days once access and prerequisites are ready.</p>
 <div class="h-actions">
-<a class="h-btn primary" href="#pricing">See prices and scope</a>
-<a class="h-btn secondary" href="/rab1/">Inspect RAB-1 evidence</a>
+<a class="h-btn primary" href="mailto:ruslan@evidencebound.org?subject=Action-Control%20Check">Request a check</a>
+<a class="h-btn secondary" href="/sample-report/">See a sample report</a>
+<a class="h-textlink" href="#pricing">Prices and scope</a>
 </div>
-<p class="h-boundary">EvidenceBound is an independent technical assurance practice for consequential AI-agent control. We sell assessment, not a runtime protection product, so we can test the controls you already use. Tests run on staging or synthetic systems. We do not certify products and do not guarantee outcomes. Our <a href="/independence/">independence policy</a> covers conflicts of interest and disputes.</p>
+<p class="h-boundary">EvidenceBound is an independent technical assurance practice for consequential AI-agent control. We sell assessment, not a runtime protection product, so we can test the controls you already use. Tests run on staging or synthetic systems. We do not certify products and do not guarantee outcomes. Our <a href="/independence/">independence policy</a> covers conflicts of interest and disputes. Inspect the <a href="/rab1/">RAB-1 evidence</a>.</p>
 </div>
 
 <figure class="b-bench" id="bus" aria-labelledby="bench-title">
@@ -143,7 +145,7 @@
 <h2 id="stack-title">Runtimes and frameworks under test</h2>
 <ul>
 <li><a href="/rab1/"><img src="/assets/nvidia-mark.svg" alt="" width="26" height="26"><span><b>NVIDIA OpenShell v0.1.2</b><small>RAB-1 benchmark runtime, stock install</small></span></a><!--claim:rab1--><span class="h-status s-benchmark">Benchmark</span></li>
-<li><a href="/technology/google-adk-external-reproduction/"><span><b>Google ADK 2.7.0</b><small>Synthetic authority-replay pilot, run twice by an external participant</small></span></a><!--claim:google-adk-reproduction--><span class="h-status s-demo">Demonstration</span></li>
+<li><a href="/technology/google-adk-external-reproduction/"><span><b>Google ADK 2.7.0</b><small>Synthetic authority-replay pilot: an external participant reported two runs made by their assistant</small></span></a><!--claim:google-adk-reproduction--><span class="h-status s-demo">Demonstration</span></li>
 <li><a href="/webmcp/"><span><b>WebMCP</b><small>Release tool that appears only with a current human approval</small></span></a><!--claim:webmcp-demo--><span class="h-status s-demo">Demonstration</span></li>
 </ul>
 <p>Names identify the runtime or framework a test ran on. No vendor has reviewed, validated or endorsed this work.</p>
@@ -277,19 +279,6 @@ An agent updates a customer record and the call times out. The agent retries. If
 </div>
 </section>
 
-<section class="h-section" id="public-interest" aria-labelledby="pi-title">
-<div class="wrap">
-<h2 id="pi-title">Public-interest program.</h2>
-<p class="h-lead">We are making part of this work public. The test suite and the OWASP and NIST reading aid exist; the no-fee checks are planned, subject to funding, and no dates are promised.</p>
-<div class="h-cols h-cols-3">
-<article class="h-col"><h3>Open authority-drift test suite</h3><p>The RAB-1 transition families as a reusable suite, so that others can run the same questions against their own controls. The <a href="https://github.com/evidencebound/evidencebound-core/tree/main/authority-drift" rel="noopener">source is public</a>; a versioned release comes next.</p><!--claim:authority-drift-suite--><span class="h-status s-dev">In development</span></article>
-<article class="h-col"><h3>OWASP and NIST reading aid</h3><p>Each test related to the OWASP Top 10 for Agentic Applications and the NIST AI Risk Management Framework, row by row. Most rows are marked no. <a href="/owasp-nist-mapping/">Read the mapping</a>; it is a reading aid, not a compliance statement.</p><!--claim:owasp-nist-mapping--><span class="h-status s-released">Published</span></article>
-<article class="h-col"><h3>No-fee checks for critical infrastructure</h3><p>A limited number of checks for operators of energy and utility systems, where an agent error can reach people. Selection criteria and capacity are published before the first check.</p><!--claim:no-fee-checks--><span class="h-status s-planned">Planned</span></article>
-</div>
-<p class="h-note">Details, boundaries and what exists today: <a href="/public-interest/">Public-interest program</a>.</p>
-</div>
-</section>
-
 <section class="h-section" id="fit" aria-labelledby="fit-title">
 <div class="wrap">
 <h2 id="fit-title">Who this is for.</h2>
@@ -308,17 +297,8 @@ An agent updates a customer record and the call times out. The agent retries. If
 
 <section class="h-section" id="research" aria-labelledby="research-title">
 <div class="wrap">
-<div class="h-research">
-<h2 id="research-title">Research track and collaboration</h2>
-<p class="h-lead">EvidenceBound also researches composition of qualified capabilities into executable solutions (EBCI). It is research. No claim of production-ready general autonomy or LLM-free intelligence is made, and it is separate from the assessment.</p>
-<p>Open to joint research, industrial pilots and subcontract or OEM delivery of the control checks.</p>
-<div class="h-links">
-<a href="/technology/ebci/">EBCI research</a>
-<a href="/applications/">Applications</a>
-<a href="/partners/">Partners</a>
-<a href="/partners/oem/">OEM / Partners</a>
-</div>
-</div>
+<h2 id="research-title">Research and public-interest work</h2>
+<p class="h-lead">Separate from the paid assessment: the <a href="/public-interest/">public-interest program</a> (no-fee checks are planned, subject to funding), <a href="/technology/ebci/">EBCI research</a>, <a href="/applications/">applications</a>, <a href="/partners/">partners</a> and <a href="/partners/oem/">OEM delivery</a>.</p>
 </div>
 </section>
 
@@ -338,9 +318,9 @@ An agent updates a customer record and the call times out. The agent retries. If
 
 <footer class="footer">
 <div class="wrap footerin">
-<div>EvidenceBound · Independent technical assurance for AI-agent control.</div>
+<div>EvidenceBound · Independent technical assurance for AI-agent control. Vienna, Austria.</div>
 <div>
-<a href="/assessment/">Assessment</a> · <a href="/partners/oem/">OEM / Partners</a> · <a href="/privacy/">Privacy</a> · <a href="/linkedin/oauth/callback/">LinkedIn integration</a> · <a href="mailto:ruslan@evidencebound.org">ruslan@evidencebound.org</a>
+<a href="/assessment/">Assessment</a> · <a href="/partners/oem/">OEM / Partners</a> · <a href="/privacy/">Privacy</a> · <a href="/linkedin/oauth/callback/">LinkedIn integration</a> · <a href="mailto:ruslan@evidencebound.org">ruslan@evidencebound.org</a> · <a href="/impressum/">Impressum</a> · <a href="https://audit.evidencebound.org/">App security audit</a>
 </div>
 </div>
 </footer>
