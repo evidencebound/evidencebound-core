@@ -135,8 +135,8 @@ class AgentSitePreviewTest(unittest.TestCase):
             nav = re.search(r'<div class="navlinks">(.*?)</div>', html, re.S)
             self.assertIsNotNone(nav)
             self.assertEqual(re.findall(r">([^<]+)</a>", nav.group(1)), [
-                "Technology", "Applications", "Research &amp; Evidence",
-                "Services", "Partners", "Contact"
+                "App audit", "Agent check", "Sample report",
+                "Evidence", "Services", "Contact"
             ])
 
     def test_no_new_scripts_inline_styles_or_personal_data_capture(self):

@@ -17,7 +17,7 @@
     "canonical": "https://evidencebound.org/sample-report/"
   },
   "heading": "What an Action‑Control Check report looks like.",
-  "lead": "This is the report format, filled in with the public RAB-1 benchmark. A client report has the same sections, with the client’s own action, environment and evidence.",
+  "lead": "In plain words: in a controlled test, an agent without an authority check acted twice after one uncertain call; with the check in place, the requests it denied never reached the target. This is the report format, filled in with the public RAB-1 benchmark. A client report has the same sections, with the client’s own action, environment and evidence.",
   "banner": [
     {"strong": "Format sample, not a client engagement."},
     " No client is involved and nothing here is anonymized client data. The target is synthetic. The facts come from the published ",
@@ -131,7 +131,7 @@
     }
   ],
   "evidence": {
-    "lead": "A second party can check the claims without trusting us. Frozen identities for the sample:",
+    "lead": "Identifiers of the frozen run. The tag, commit and Actions run are in a private repository; what you can check yourself is the redacted public copy of the evidence with its second verifier.",
     "rows": [
       ["Runtime release", "OpenShell {{fact:release_tag}}"],
       ["Runtime source commit", [{"code": "{{fact:runtime_source_commit}}"}]],
@@ -143,7 +143,8 @@
     ],
     "note": [
       {"b": "Methodology integrity."},
-      " An earlier attempt failed two hard gates. That attempt is retained, the oracle, protocol, scenarios and verifier were not changed, and the harness was corrected and rerun."
+      " An earlier attempt failed two hard gates. That attempt is retained, the oracle, protocol, scenarios and verifier were not changed, and the harness was corrected and rerun. ",
+      {"a": "Public copy and second verifier", "href": "https://github.com/evidencebound/evidencebound-core/tree/main/rab1-verifier"}
     ]
   },
   "closing": "sample-closing"

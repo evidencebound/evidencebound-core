@@ -175,7 +175,7 @@ class SpatialSiteTests(unittest.TestCase):
         self.assertLess(html.index('id="evidence"'), html.index('id="research"'))
         self.assertIn("What we test", html)
         self.assertIn("Five steps from scope to evidence-backed findings.", html)
-        self.assertIn("Prove your AI agent is still authorized", html)
+        self.assertIn("Check whether your AI agent is still authorized", html)
         self.assertIn('href="/assessment/"', html)
         for step in ("Scope", "Challenge", "Observe", "Report", "Retest"):
             self.assertIn("<h3>" + step + "</h3>", html)
