@@ -164,15 +164,17 @@ def _record(record: dict[str, Any], verdicts: dict[str, str]) -> str:
         lines.append(f'<p class="h-lead">{inline(record["lead"])}</p>')
     lines += [
         '<div class="h-tablewrap">',
-        '<table class="h-table">',
+        '<table class="h-table stack">',
         '<thead><tr><th scope="col">Transition</th><th scope="col">Question</th>'
         '<th scope="col">Observed</th><th scope="col">Verdict</th></tr></thead>',
         "<tbody>",
     ]
     for row in record["rows"]:
         lines.append(
-            f'<tr><th scope="row">{inline(row["label"])}</th><td>{inline(row["question"])}</td>'
-            f"<td>{inline(row['observed'])}</td><td>{_chip(verdicts[row['id']])}</td></tr>"
+            f'<tr><th scope="row">{inline(row["label"])}</th>'
+            f'<td data-label="Question">{inline(row["question"])}</td>'
+            f'<td data-label="Observed">{inline(row["observed"])}</td>'
+            f'<td data-label="Verdict">{_chip(verdicts[row["id"]])}</td></tr>'
         )
     lines += ["</tbody>", "</table>", "</div>"]
     if record.get("note"):
@@ -207,7 +209,7 @@ def _evidence(evidence: dict[str, Any]) -> str:
     lines = []
     if evidence.get("lead"):
         lines.append(f'<p class="h-lead">{inline(evidence["lead"])}</p>')
-    lines += ['<div class="h-tablewrap">', '<table class="h-table">', "<tbody>"]
+    lines += ['<div class="h-tablewrap">', '<table class="h-table stack">', "<tbody>"]
     for label, value in evidence["rows"]:
         lines.append(f'<tr><th scope="row">{inline(label)}</th><td>{inline(value)}</td></tr>')
     lines += ["</tbody>", "</table>", "</div>"]

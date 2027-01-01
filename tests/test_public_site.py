@@ -53,7 +53,7 @@ def test_required_routes_exist() -> None:
 def test_homepage_has_commercial_control_assurance_positioning() -> None:
     html = read("index.html")
     for phrase in [
-        "Prove your AI agent is still authorized when conditions change.",
+        "Check whether your AI agent is still authorized when conditions change.",
         "DevSecOps agents",
         "Cyber-remediation agents",
         "Scope",
@@ -99,8 +99,8 @@ def test_primary_navigation_includes_research_and_services() -> None:
     assert nav
     labels = re.findall(r">([^<]+)</a>", nav.group(1))
     assert labels == [
-        "Technology", "Applications", "Research &amp; Evidence",
-        "Services", "Partners", "Contact",
+        "App audit", "Agent check", "Sample report",
+        "Evidence", "Services", "Contact",
     ]
 
 

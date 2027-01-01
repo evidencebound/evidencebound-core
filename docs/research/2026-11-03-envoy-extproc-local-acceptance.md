@@ -38,3 +38,5 @@ Official Google documentation still describes extension bindings as coming soon 
 ## Reproducibility boundary and stop condition
 
 Reproduction requires the retained private archive. The above public digest allows integrity comparison but cannot substitute for access to the code and fixture; no third-party reproducibility is claimed. Do not extend this adapter for production until there is an authorized customer-owned staging sink, preview access where relevant and an externally accepted paid scope. The existing [$1,000 Action-Control Check](https://evidencebound.org/assessment/) remains the current commercial entry offer.
+
+**Note added 2027-01-01:** the price in the paragraph above is the one that applied on the date of this record. The current price of the Action-Control Check is on https://evidencebound.org/assessment/.

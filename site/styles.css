@@ -281,3 +281,6 @@ h1,h2{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:5
 .metric,.sales-price{font-family:"Source Serif 4",Georgia,serif;font-weight:500;letter-spacing:-.02em}
 .brand{font-family:"Geist",Inter,system-ui,sans-serif;font-weight:650}
 .btn{border-radius:5px}
+
+/* Phones: the menu scrolls away with the page instead of covering it. */
+@media(max-width:700px){body:not(.eb-showroom-homepage) .nav{position:static}.footer .footerin a{line-height:2.2}}
