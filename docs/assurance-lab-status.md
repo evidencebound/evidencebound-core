@@ -73,11 +73,14 @@ vocabulary.
 | `third-party-run` | Published | `neutrality-run/README.md`, `neutrality-run/results/cedar-policy-direct/verdicts/summary.json`, `neutrality-run/requirements.txt`, `.github/workflows/neutrality-run.yml` |
 | `owasp-nist-mapping` | Published | `mapping/owasp-asi.json`, `mapping/nist-ai-rmf.json`, `tools/standards_mapping.py`, `site/owasp-nist-mapping/index.html` |
 | `no-fee-checks` | Planned | `site/public-interest/index.html` |
+| `app-security-audit` | Available | `site/services/index.html` |
 
 Fixed figures that pages may state are pinned as ledger facts: 12/12 hard gates, 8/8
 frozen scenarios, 73 retained files, OpenShell v0.1.2, EvidenceBound Core v0.4.0, the
 prices $4,900 and $15,000, the tier name Extended Assessment, and the third-party result
 7 PASS, 2 FAIL.
+
+Added 2027-01-01: the `app-security-audit` row and its two pinned prices, €390 and €790.
 
 ## 4. Still Planned or not done
 
