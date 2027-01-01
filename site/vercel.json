@@ -18,6 +18,11 @@
       "source": "/research/audit-compliance-platform-for-high-stakes-ai",
       "destination": "/research/audit-evidence-for-high-stakes-ai/",
       "permanent": true
+    },
+    {
+      "source": "/research/audit-compliance-platform-for-high-stakes-ai/",
+      "destination": "/research/audit-evidence-for-high-stakes-ai/",
+      "permanent": true
     }
   ]
 }

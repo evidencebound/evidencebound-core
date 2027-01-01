@@ -28,7 +28,7 @@
       "name": "RAB-1 benchmark",
       "href": "/rab1/",
       "status": "Benchmark",
-      "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2, regenerated from the exact tag. The retained evidence is public and recomputes byte for byte.",
+      "summary_html": "12/12 hard gates and 8/8 frozen scenarios on stock OpenShell v0.1.2, regenerated from the exact tag in a private repository. A redacted copy of the retained evidence is public and recomputes byte for byte.",
       "evidence": ["site/rab1/index.html", "authority-drift/suite/transitions.json", "rab1-verifier/evidence/rab1-full/verdict.json", "rab1-verifier/README.md"]
     },
     {
@@ -52,7 +52,7 @@
       "name": "Google ADK reproduction",
       "href": "/technology/google-adk-external-reproduction/",
       "status": "Demonstration",
-      "summary_html": "External reproduction with bounded claims.",
+      "summary_html": "Externally reported run of a synthetic pilot, with bounded claims.",
       "evidence": ["site/technology/google-adk-external-reproduction/index.html", "compat/google_adk_v2_7.py"]
     },
     {
@@ -166,6 +166,14 @@
       "status": "Planned",
       "summary_html": "A limited number of checks for operators of energy and utility systems.",
       "evidence": ["site/public-interest/index.html"]
+    },
+    {
+      "id": "app-security-audit",
+      "name": "App security audit",
+      "href": "https://audit.evidencebound.org/",
+      "status": "Available",
+      "summary_html": "Fixed-price audit of apps built with AI tools.",
+      "evidence": ["site/services/index.html"]
     }
   ],
   "views": {
@@ -207,6 +215,7 @@
     {"id": "rab1-retained-files", "claim": "rab1", "pattern": "\\b\\d+ retained files", "allowed": ["73 retained files"]},
     {"id": "rab1-runtime-version", "claim": "rab1", "pattern": "OpenShell v\\d+(?:\\.\\d+)+", "allowed": ["OpenShell v0.1.2"]},
     {"id": "core-version", "claim": "evidencebound-core", "pattern": "EvidenceBound Core v\\d+(?:\\.\\d+)+", "allowed": ["EvidenceBound Core v0.5.0"]},
+    {"id": "app-audit-prices", "claim": "app-security-audit", "pattern": "€\\d{1,3}(?:[.,]\\d{3})*", "allowed": ["€390", "€790"]},
     {"id": "prices", "claim": "action-control-check", "pattern": "\\$\\d{1,3}(?:,\\d{3})*", "allowed": ["$4,900", "$15,000"]},
     {"id": "third-party-run-result", "claim": "third-party-run", "pattern": "\\b\\d+ PASS, \\d+ FAIL\\b", "allowed": ["7 PASS, 2 FAIL"]},
     {"id": "top-tier-name", "claim": "action-control-check", "pattern": "Assurance Pack|Extended Assessment", "allowed": ["Extended Assessment"]}
