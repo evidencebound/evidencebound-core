@@ -332,6 +332,9 @@ def test_seo_aeo_discovery_and_buyer_answers() -> None:
     for page in SITE.rglob("*.html"):
         path = str(page.relative_to(SITE)).replace("\\", "/")
         html = page.read_text(encoding="utf-8")
+        if path == "404.html":  # the error page has no address of its own
+            assert '<meta name="robots" content="noindex">' in html
+            continue
         canonical = re.findall(r'<link rel="canonical" href="([^"]+)"', html)
         assert len(canonical) == 1, path
         assert '<meta name="description" content="' in html, path
